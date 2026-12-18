@@ -1240,6 +1240,128 @@ def documents_complet(th, etat="type"):
     return s
 
 
+# ----- « Ta commune ? » et écran Sources (catalogue des flux)
+
+COMMUNES = ["Arboussols", "Baillestavy", "Campôme", "Catllar", "Codalet", "Corneilla-de-Conflent", "Fillols",
+            "Fontpédrouse", "Fuilla", "Joch", "Los Masos", "Marquixanes", "Nohèdes", "Nyer", "Oreilla", "Prades", "Py",
+            "Ria-Sirach", "Villefranche-de-Conflent", "Vinça"]
+COCHE = '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+
+
+def champ(s, y, texte, aide):
+    c = s.c
+    s.rect(16, y, 380, 48, 24, c.card)
+    dessin(s, LOUPE, 32, y + 12, c.muted)
+    if texte:
+        s.add(t(66, y + 30, texte, 15, c.text))
+        s.add(f'<rect x="{68 + len(texte) * 7.6}" y="{y + 14}" width="1.6" height="20" fill="{c.accent}"/>')
+        dessin(s, EFFACER, 356, y + 12, c.muted)
+    else:
+        s.add(t(66, y + 30, aide, 15, c.muted))
+
+
+def ta_commune(th, recherche=None):
+    s = S(th); c = s.c
+    s.statusbar()
+    s.mp(186, 60, 40, c.text, 1.2)
+    s.add(t(206, 140, "Ta commune ?", 24, c.text, 500, "middle"))
+    s.add(t(206, 168, "L'appli suivra sa mairie, la CC Conflent Canigó", 13.5, c.muted, 400, "middle"))
+    s.add(t(206, 187, "et les alertes. On peut en choisir plusieurs.", 13.5, c.muted, 400, "middle"))
+    champ(s, 208, recherche, "Chercher une commune")
+    choisies = {"Fillols", "Prades"}
+    if recherche:
+        noms = [n for n in COMMUNES if n.lower().startswith(recherche.lower())]
+        s.add(t(26, 284, f"{len(noms)} communes", 13, c.muted))
+        y = 296
+    else:
+        noms = COMMUNES[:9]
+        y = 272
+    h = 52
+    s.rect(16, y, 380, h * len(noms), 16, c.card)
+    for i, n in enumerate(noms):
+        yy = y + h * i
+        if i:
+            s.sep(yy, 32, 348)
+        choisie = n in choisies
+        s.add(t(32, yy + 32, n, 16, c.text, 500 if choisie else 400))
+        if choisie:
+            dessin(s, COCHE, 350, yy + 14, c.accent, 24, 2.2)
+    s.rect(0, 712, W, 203, 0, c.bg)
+    s.add(t(206, 736, "Choisies : Fillols, Prades", 13.5, c.text, 500, "middle"))
+    s.primary("Suivre ces 2 communes", 752)
+    s.add(t(206, 846, "Passer pour l'instant", 15, c.accent, 500, "middle"))
+    s.add(t(206, 872, "Tu pourras changer ce choix dans Réglages.", 12.5, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
+def fil_sans_commune(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    y = 124
+    s.rect(16, y, 380, 156, 16, c.card)
+    s.add(f'<circle cx="50" cy="{y + 36}" r="18" fill="{c.soft}"/>')
+    dessin(s, MAIRIE, 38, y + 24, c.softText)
+    s.add(t(80, y + 32, "Aucune mairie suivie", 15, c.text, 500))
+    s.add(t(80, y + 51, "pour l'instant", 15, c.text, 500))
+    s.add(t(32, y + 82, "Choisis ta commune pour voir ici les annonces", 13, c.muted))
+    s.add(t(32, y + 100, "de sa mairie.", 13, c.muted))
+    s.rect(196, y + 114, 184, 36, 18, c.accent)
+    s.add(t(288, y + 137, "Choisir une commune", 14, c.on, 500, "middle"))
+    y = carte(s, y + 168, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"],
+              ["Retour des horaires habituels le 5 janvier."], mairie=False)
+    y = carte(s, y, "CC Conflent Canigó", "15 déc.", ["Collecte des sapins de Noël", "du 4 au 15 janvier"], mairie=False)
+    s.add(t(206, 768, "Vérifié aujourd'hui à 18:00", 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 788, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    onglets(s, 0)
+    return s
+
+
+def ligne_source(s, yy, ic, nom, sous, on, h=60):
+    c = s.c
+    dessin(s, ic, 32, yy + 18, c.text)
+    s.add(t(68, yy + 27, nom, 16, c.text)); s.add(t(68, yy + 46, sous, 13, c.muted))
+    s.add(f'<g transform="translate(0,{yy + 30 - 34}) translate(356,34) scale(0.9) translate(-356,-34)">')
+    cloche(s, 356, 34, on)
+    s.add('</g>')
+
+
+def groupes_sources(s, y, groupes, h=60):
+    c = s.c
+    for titre, lignes in groupes:
+        s.section(y, titre)
+        y += 12
+        s.rect(16, y, 380, h * len(lignes), 16, c.card)
+        for i, l in enumerate(lignes):
+            if i:
+                s.sep(y + h * i)
+            ligne_source(s, y + h * i, *l)
+        y += h * len(lignes) + 22
+    return y
+
+
+def sources_communes(th, recherche=None):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Sources")
+    champ(s, 112, recherche, "Chercher une commune ou une source")
+    if recherche:
+        s.add(t(26, 190, "2 résultats", 13, c.muted))
+        groupes_sources(s, 222, [("Mairies", [(MAIRIE, "Codalet", "Pas sur l'accueil", False),
+                                             (MAIRIE, "Corneilla-de-Conflent", "Pas sur l'accueil", False)])])
+    else:
+        groupes_sources(s, 190, [
+            ("Alertes", [(NUAGE, "Vigilance météo", "Sur l'accueil", True), (FLAMME, "Feux de forêt", "Sur l'accueil", True),
+                         (VAGUE, "Crues de la Têt", "Sur l'accueil", True)]),
+            ("Intercommunalité", [(MONTAGNE, "CC Conflent Canigó", "Sur l'accueil", True)]),
+            ("Tes communes", [(MAIRIE, "Fillols", "Sur l'accueil", True), (MAIRIE, "Prades", "Sur l'accueil", False)]),
+            ("Autres communes · 18", [(MAIRIE, "Arboussols", "Pas sur l'accueil", False),
+                                      (MAIRIE, "Baillestavy", "Pas sur l'accueil", False)])])
+        s.rect(16, 880, 380, 35, 0, c.bg)
+    s.rect(0, 880, W, 35, 0, c.bg)
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -1290,7 +1412,12 @@ def main():
               ("53-documents-onglet", documents_onglet),
               ("54-documents-type", documents_complet),
               ("55-documents-recherche", lambda th: documents_complet(th, "recherche")),
-              ("56-documents-aucun", lambda th: documents_complet(th, "aucun"))]
+              ("56-documents-aucun", lambda th: documents_complet(th, "aucun")),
+              ("57-ta-commune", ta_commune),
+              ("58-ta-commune-recherche", lambda th: ta_commune(th, "vi")),
+              ("59-fil-sans-commune", fil_sans_commune),
+              ("60-sources-communes", sources_communes),
+              ("61-sources-recherche", lambda th: sources_communes(th, "co"))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
