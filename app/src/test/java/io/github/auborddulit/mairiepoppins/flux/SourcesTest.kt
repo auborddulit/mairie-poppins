@@ -13,8 +13,9 @@ class SourcesTest {
         assertEquals("https://catllar.fr/feed/", Sources.CATLLAR.adresseFlux)
         assertEquals("https://www.conflentcanigo.fr/blog-feed.xml", Sources.CONFLENT_CANIGO.adresseFlux)
         assertEquals("https://auborddulit.github.io/flux-conflent/crues-tet.xml", Sources.CRUES_TET.adresseFlux)
+        assertEquals("https://auborddulit.github.io/flux-conflent/feux-66.xml", Sources.FEUX_66.adresseFlux)
         assertTrue(Sources.FILLOLS.fluxFabrique)
-        assertEquals(4, Sources.TOUTES.map { it.id }.distinct().size)
+        assertEquals(5, Sources.TOUTES.map { it.id }.distinct().size)
         assertEquals(Sources.CATLLAR, Sources.parId("catllar"))
     }
 
@@ -50,7 +51,7 @@ class SourcesAVerifierTest {
     fun chaqueSourceASaFicheDansLAnnuaire() {
         // Les mairies et l'intercommunalité ont leur fiche ; les alertes (crues) n'en ont pas.
         assertTrue(Sources.TOUTES.filter { it.genre != Genre.ALERTE }.all { !it.annuaire.isNullOrEmpty() })
-        assertTrue(Sources.TOUTES.filter { it.genre == Genre.ALERTE }.all { it.annuaire == null })
+        assertTrue(Sources.TOUTES.filter { it.genre == Genre.ALERTE }.all { it.annuaire == null && it.alerte != null })
         assertEquals("https://auborddulit.github.io/flux-conflent/fillols-documents.xml", Sources.FILLOLS.adresseDocuments)
     }
 
@@ -61,6 +62,8 @@ class SourcesAVerifierTest {
         // Les crues arrivent après : à choisir soi-même.
         assertFalse(Sources.CRUES_TET.parDefaut)
         assertFalse(Sources.CRUES_TET.fluxFabrique)
+        assertFalse(Sources.FEUX_66.parDefaut)
+        assertFalse(Sources.FEUX_66.fluxFabrique)
     }
 
     @Test

@@ -13,9 +13,13 @@ object Adresses {
     const val ANNUAIRE = "https://api-lannuaire.service-public.gouv.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records"
 
     /** Page du jeu de données de l'annuaire, citée dans « À propos » (Licence Ouverte 2.0). */
+    const val ANNUAIRE_JEU = "https://www.data.gouv.fr/datasets/service-public-gouv-fr-annuaire-de-ladministration-base-de-donnees-locales"
+
     /** Vigicrues, d'où viennent les couleurs de vigilance crues (cité dans « À propos »). */
     const val VIGICRUES = "https://www.vigicrues.gouv.fr/"
-    const val ANNUAIRE_JEU = "https://www.data.gouv.fr/datasets/service-public-gouv-fr-annuaire-de-ladministration-base-de-donnees-locales"
+
+    /** Météo des forêts de Météo-France, d'où vient le danger de feux (écran de la source, « À propos »). */
+    const val METEO_FORETS = "https://meteofrance.com/meteo-des-forets"
 
     /** Carte d'OpenStreetMap dans le navigateur, quand le téléphone n'a pas d'appli de cartes. */
     fun carteOsm(latitude: Double, longitude: Double): String =

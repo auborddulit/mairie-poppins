@@ -156,7 +156,7 @@ private fun Tete(a: Annonce, source: Source?, onSource: (String) -> Unit) {
     } else Modifier
     Row(versSource.padding(vertical = 4.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (source != null) {
-            RondSource(source.genre)
+            RondSource(source)
             Spacer(Modifier.width(10.dp))
         }
         Column {

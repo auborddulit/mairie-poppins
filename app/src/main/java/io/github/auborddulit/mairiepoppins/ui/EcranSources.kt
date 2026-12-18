@@ -88,7 +88,7 @@ private fun LigneSource(source: Source, nom: String, suivie: Boolean, cloche: Bo
             .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icones.pour(source.genre), contentDescription = null, tint = c.texte)
+        Icon(Icones.pour(source), contentDescription = null, tint = c.texte)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(nom, style = MaterialTheme.typography.bodyLarge, color = c.texte)

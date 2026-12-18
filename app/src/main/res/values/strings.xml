@@ -219,4 +219,32 @@
     <string name="derniers_changements">Latest changes</string>
     <string name="donnees_crues_titre">Floods: © Vigicrues and Hub’Eau</string>
     <string name="donnees_crues_texte">Flood warnings and water levels, under the Licence Ouverte</string>
+
+    <string name="source_feux">Forest fires</string>
+    <string name="source_feux_court">Fires</string>
+    <string name="feux_massif_orange">Conflent massif at orange</string>
+    <string name="feux_massif_rouge">Conflent massif at red</string>
+    <string name="feux_danger_modere">Moderate fire danger</string>
+    <string name="feux_danger_eleve">High fire danger</string>
+    <string name="feux_danger_tres_eleve">Very high fire danger</string>
+    <string name="feux_vehicules_interdits">Vehicles banned on the tracks · %1$s</string>
+    <string name="feux_acces_interdit">No access for anyone · %1$s</string>
+    <string name="feux_meteo_france">%1$s · Météo-France</string>
+    <string name="feux_aujourdhui">today</string>
+    <string name="feux_demain">tomorrow</string>
+    <string name="feux_le">on %1$s</string>
+    <string name="feux_jusqu_a_demain">until tomorrow</string>
+    <string name="feux_jusqu_au">until %1$s</string>
+    <string name="feux_du_au">from %1$s to %2$s</string>
+    <string name="en_ce_moment">Right now</string>
+    <string name="feux_rien">Nothing to report</string>
+    <string name="feux_rien_detail">No high danger, no closed massif</string>
+    <string name="feux_regle_orange">High risk: motor vehicles banned on the massif’s unpaved tracks; equipment that can make sparks only from 6 am to 1 pm.</string>
+    <string name="feux_regle_rouge">Exceptional risk: the massif’s tracks and paths are closed to everyone, on foot, on horseback, by bike or by vehicle (except residents); equipment that can make sparks is banned.</string>
+    <string name="feux_hors_saison">Out of season, from mid-September to May, the sources publish nothing.</string>
+    <string name="feux_sources">Sources: Météo-France and the prefecture, Licence Ouverte, via flux-conflent, rebuilt 4 times a day.</string>
+    <string name="feux_carte_massifs">Massif access map</string>
+    <string name="feux_meteo_des_forets">Forest weather</string>
+    <string name="donnees_feux_titre">Forest fires: Météo-France and the prefecture</string>
+    <string name="donnees_feux_texte">Forest weather and massif access in the Pyrénées-Orientales, under the Licence Ouverte</string>
 </resources>

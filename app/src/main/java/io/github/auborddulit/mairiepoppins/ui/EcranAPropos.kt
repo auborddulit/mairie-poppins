@@ -169,6 +169,12 @@ fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: ()
                         onClick = { ouvrirLien(Adresses.VIGICRUES) },
                     )
                     Separateur()
+                    // Licence Ouverte : Météo des forêts (Météo-France) et carte d'accès aux massifs (préfecture).
+                    LigneReglage(
+                        stringResource(R.string.donnees_feux_titre), sousTitre = stringResource(R.string.donnees_feux_texte),
+                        onClick = { ouvrirLien(Adresses.METEO_FORETS) },
+                    )
+                    Separateur()
                     LigneBibliotheques(bibliothequesOuvertes, onClick = { bibliothequesOuvertes = !bibliothequesOuvertes })
                     if (bibliothequesOuvertes) {
                         BIBLIOTHEQUES.forEach { b ->
