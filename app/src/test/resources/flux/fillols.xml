@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Exemple inventé, dans la forme des flux fabriqués par auborddulit/flux-conflent. -->
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>Mairie de Fillols</title>
+    <link>https://www.fillols.fr/</link>
+    <description>Calendrier et actualités de fillols.fr (non officiel).</description>
+    <language>fr</language>
+    <generator>flux-conflent/0.1 (+https://github.com/auborddulit/flux-conflent)</generator>
+    <atom:link href="https://auborddulit.github.io/flux-conflent/fillols.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Fri, 18 Dec 2026 11:20:00 +0000</lastBuildDate>
+    <item>
+      <title>Coupure d'eau mardi 22 décembre, de 9 h à 12 h</title>
+      <link>https://www.fillols.fr/actualites/coupure-d-eau/accueil/fr</link>
+      <guid isPermaLink="false">fillols-actualite-coupure-d-eau</guid>
+      <pubDate>Fri, 18 Dec 2026 10:20:00 +0000</pubDate>
+      <category>Actualité</category>
+      <description>Travaux sur le réseau, route du Col. Pensez à faire des réserves.</description>
+    </item>
+    <item>
+      <title>Loto de l'association, samedi 9 janvier à la salle des fêtes</title>
+      <link>https://www.fillols.fr/calendrier/loto/le-village/fr</link>
+      <guid isPermaLink="false">fillols-calendrier-loto</guid>
+      <pubDate>Sat, 12 Dec 2026 08:00:00 +0000</pubDate>
+      <category>Calendrier</category>
+      <description>Le 09/01/2027. Ouverture des portes à 20 h.</description>
+      <media:content url="https://www.fillols.fr/medias/affiche-loto.pdf" type="application/pdf" medium="document" />
+    </item>
+    <item>
+      <title>Compte rendu du conseil du 6 octobre</title>
+      <link>/comptes-rendus-du-conseil-municipal/la-mairie/fr</link>
+      <guid isPermaLink="false">fillols-documents-cr-6-octobre</guid>
+      <pubDate>Fri, 09 Oct 2026 08:00:00 +0000</pubDate>
+      <category>Comptes rendus du conseil municipal</category>
+      <media:content url="/medias/cr-2026-10-06.pdf" type="application/pdf" medium="document" />
+    </item>
+  </channel>
+</rss>

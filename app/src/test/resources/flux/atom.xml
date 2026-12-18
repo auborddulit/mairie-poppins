@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exemple inventé de flux Atom. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Exemple Atom</title>
+  <link href="https://exemple.fr/"/>
+  <updated>2026-12-18T10:00:00+01:00</updated>
+  <id>urn:exemple</id>
+  <entry>
+    <title type="html">Travaux &amp;amp; déviation</title>
+    <link rel="alternate" href="https://exemple.fr/travaux"/>
+    <link rel="enclosure" href="https://exemple.fr/plan.pdf" type="application/pdf"/>
+    <id>urn:exemple:travaux</id>
+    <updated>2026-12-18T10:00:00+01:00</updated>
+    <summary>Route barrée &lt;b&gt;lundi&lt;/b&gt;.</summary>
+  </entry>
+</feed>
