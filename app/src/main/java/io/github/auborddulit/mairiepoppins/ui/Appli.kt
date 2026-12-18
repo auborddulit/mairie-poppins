@@ -8,6 +8,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.toMutableStateList
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.mairiepoppins.Reglages
+import io.github.auborddulit.mairiepoppins.flux.Sources
+import io.github.auborddulit.mairiepoppins.flux.sitesDesSources
 
 /** Les écrans de l'appli. */
 enum class Ecran { ACCUEIL, REGLAGES, A_PROPOS, QUOI_DE_NEUF }
@@ -33,7 +35,10 @@ fun Appli(reglages: Reglages) {
         when (pile.last()) {
             Ecran.ACCUEIL -> EcranAccueil(onReglages = { ouvrir(Ecran.REGLAGES) })
             Ecran.REGLAGES -> EcranReglages(reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) })
-            Ecran.A_PROPOS -> EcranAPropos(onRetour = ::retour, onQuoiDeNeuf = { ouvrir(Ecran.QUOI_DE_NEUF) })
+            Ecran.A_PROPOS -> EcranAPropos(
+                sitesDesSources = sitesDesSources(Sources.TOUTES.map(reglages::adresseFlux)),
+                onRetour = ::retour, onQuoiDeNeuf = { ouvrir(Ecran.QUOI_DE_NEUF) },
+            )
             Ecran.QUOI_DE_NEUF -> EcranQuoiDeNeuf(onRetour = ::retour)
         }
     }

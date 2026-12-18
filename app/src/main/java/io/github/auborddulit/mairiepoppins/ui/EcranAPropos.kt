@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.auborddulit.kit.Aide
 import io.github.auborddulit.kit.Carte
 import io.github.auborddulit.kit.EnTeteSecondaire
 import io.github.auborddulit.kit.Kit
@@ -66,7 +67,7 @@ import io.github.auborddulit.kit.base.R as KitR
 
 /** À propos (maquettes 08 et 09), au modèle du guide du kit (§ 8), avec la mention « non officielle ». */
 @Composable
-fun EcranAPropos(onRetour: () -> Unit, onQuoiDeNeuf: () -> Unit) {
+fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: () -> Unit) {
     val c = Kit.couleurs
     val bandeau = remember { SnackbarHostState() }
     val portee = rememberCoroutineScope()
@@ -124,11 +125,16 @@ fun EcranAPropos(onRetour: () -> Unit, onQuoiDeNeuf: () -> Unit) {
                     LigneReglage(stringResource(KitR.string.kit_quoi_de_neuf), onClick = onQuoiDeNeuf)
                 }
 
-                // 3. Ce que l'appli envoie sur Internet (étape 1 : rien du tout)
+                // 3. Ce que l'appli envoie sur Internet
                 TitreSection(stringResource(KitR.string.kit_envoi_internet))
-                Carte {
-                    Text(stringResource(KitR.string.kit_rien_envoye), style = MaterialTheme.typography.bodyLarge, color = c.texte)
+                Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                    LigneEnvoi(stringResource(R.string.envoi_sources_titre), stringResource(R.string.envoi_sources_texte, sitesDesSources))
+                    Separateur()
+                    LigneEnvoi(stringResource(R.string.envoi_images_titre), stringResource(R.string.envoi_images_texte))
+                    Separateur()
+                    LigneEnvoi(stringResource(R.string.envoi_pages_titre), stringResource(R.string.envoi_pages_texte))
                 }
+                Aide(stringResource(R.string.envoi_ua), Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp))
                 Spacer(Modifier.height(12.dp))
 
                 // 4. Licence, code source, auteur ; 5. bibliothèques (à repli)
@@ -171,6 +177,15 @@ fun EcranAPropos(onRetour: () -> Unit, onQuoiDeNeuf: () -> Unit) {
             }
         }
         SnackbarHost(bandeau, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+    }
+}
+
+/** Une connexion à Internet : vers qui, et pourquoi. */
+@Composable
+private fun LigneEnvoi(titre: String, texte: String) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(titre, style = MaterialTheme.typography.bodyLarge, color = Kit.couleurs.texte)
+        Text(texte, style = MaterialTheme.typography.bodySmall, color = Kit.couleurs.texteSecondaire)
     }
 }
 
