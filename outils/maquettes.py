@@ -741,11 +741,11 @@ def sources(th):
     s.statusbar(); entete_titre(s, "Sources")
     s.add(t(26, 124, "La cloche : une notification par nouvelle annonce.", 12.5, c.muted))
     s.add(t(26, 142, "Touche une source pour ses infos et son suivi.", 12.5, c.muted))
-    groupes = [("Mairies", MAIRIE, [("Catllar", "Sur l'accueil", False), ("Eus", "Pas sur l'accueil", False),
-                                     ("Fillols", "Sur l'accueil", True), ("Prades", "Pas sur l'accueil", False),
-                                     ("Ria-Sirach", "Pas sur l'accueil", False), ("Villefranche-de-Conflent", "Pas sur l'accueil", False)]),
+    groupes = [("Alertes", ALERTE, [("Vigilance Météo-France", "Pas sur l'accueil", False), ("Crues de la Têt", "Pas sur l'accueil", False)]),
                ("Intercommunalité", MONTAGNE, [("CC Conflent Canigó", "Sur l'accueil", True)]),
-               ("Alertes", ALERTE, [("Vigilance Météo-France", "Pas sur l'accueil", False), ("Crues de la Têt", "Pas sur l'accueil", False)])]
+               ("Mairies", MAIRIE, [("Catllar", "Sur l'accueil", False), ("Eus", "Pas sur l'accueil", False),
+                                    ("Fillols", "Sur l'accueil", True), ("Prades", "Pas sur l'accueil", False),
+                                    ("Ria-Sirach", "Pas sur l'accueil", False), ("Villefranche-de-Conflent", "Pas sur l'accueil", False)])]
     y = 172
     h = 60
     for titre, ic, lignes in groupes:
