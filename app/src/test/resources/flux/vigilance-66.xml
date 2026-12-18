@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flux de vigilance de flux-conflent, à la forme de ses essais (valeurs inventées). -->
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Vigilance météo · Pyrénées-Orientales</title>
+    <link>https://vigilance.meteofrance.fr/fr/pyrenees-orientales</link>
+    <description>Vigilance Météo-France des Pyrénées-Orientales, aujourd'hui et demain, à partir du jaune (non officiel). Source : Météo-France, Licence Ouverte 2.0.</description>
+    <language>fr</language>
+    <atom:link href="https://auborddulit.github.io/flux-conflent/vigilance-66.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Fri, 18 Dec 2026 15:47:00 +0000</lastBuildDate>
+    <item>
+      <title>Vigilance orange vent · vendredi 18 décembre</title>
+      <link>https://vigilance.meteofrance.fr/fr/pyrenees-orientales</link>
+      <guid isPermaLink="false">vigilance-66-2026-12-18-1-orange</guid>
+      <pubDate>Fri, 18 Dec 2026 15:47:00 +0000</pubDate>
+      <category>Vigilance météo</category>
+      <description>Pyrénées-Orientales. Jaune de 6 h à 14 h, orange de 14 h à minuit. Source : Météo-France, bulletin du 18/12/2026 à 16 h.</description>
+    </item>
+    <item>
+      <title>Vigilance jaune vent · samedi 19 décembre</title>
+      <link>https://vigilance.meteofrance.fr/fr/pyrenees-orientales</link>
+      <guid isPermaLink="false">vigilance-66-2026-12-19-1-jaune</guid>
+      <pubDate>Fri, 18 Dec 2026 15:47:00 +0000</pubDate>
+      <category>Vigilance météo</category>
+      <description>Pyrénées-Orientales. Jaune toute la journée. Source : Météo-France, bulletin du 18/12/2026 à 16 h.</description>
+    </item>
+    <item>
+      <title>Vigilance jaune orages · samedi 19 décembre</title>
+      <link>https://vigilance.meteofrance.fr/fr/pyrenees-orientales</link>
+      <guid isPermaLink="false">vigilance-66-2026-12-19-3-jaune</guid>
+      <pubDate>Fri, 18 Dec 2026 15:47:00 +0000</pubDate>
+      <category>Vigilance météo</category>
+      <description>Pyrénées-Orientales. Jaune de 15 h à 21 h 30. Source : Météo-France, bulletin du 18/12/2026 à 16 h.</description>
+    </item>
+  </channel>
+</rss>
