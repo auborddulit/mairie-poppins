@@ -10,6 +10,26 @@
     <string name="non_officielle_court">Appli non officielle\u00A0: la source fait foi.</string>
     <string name="menu_verifier">Vérifier maintenant</string>
     <string name="menu_tout_lu">Tout marquer comme lu</string>
+    <string name="filtre_tout">Tout</string>
+    <string name="nouveau">Nouveau</string>
+    <string name="ouvrir_annonce">Ouvrir sur le site d\'origine</string>
+    <string name="tout_marque_lu">Tout est marqué comme lu</string>
+    <string name="date_aujourdhui">Aujourd\'hui, %1$s</string>
+    <string name="date_hier">Hier</string>
+    <string name="verifie_aujourdhui">Vérifié aujourd\'hui à %1$s</string>
+    <string name="verifie_hier">Vérifié hier à %1$s</string>
+    <string name="verifie_le">Vérifié le %1$s à %2$s</string>
+    <string name="pas_de_connexion">Pas de connexion</string>
+    <string name="reessayer">Réessayer</string>
+    <string name="annonces_verif_aujourdhui">Annonces de la vérification d\'aujourd\'hui à %1$s.</string>
+    <string name="annonces_verif_hier">Annonces de la vérification d\'hier à %1$s.</string>
+    <string name="annonces_verif_le">Annonces de la vérification du %1$s à %2$s.</string>
+    <string name="site_muet">%1$s\u00A0: le site ne répond pas</string>
+    <string name="flux_illisible">%1$s\u00A0: le flux d\'annonces est illisible</string>
+    <string name="source_jamais_lue">Aucune annonce lue pour l\'instant.</string>
+    <string name="premiere_verif_titre">Première vérification…</string>
+    <string name="premiere_verif_texte">L\'appli lit les annonces de Fillols, de Catllar et du Conflent Canigó.</string>
+    <string name="premiere_hors_ligne_texte">Les annonces s\'afficheront dès que le téléphone sera connecté à Internet.</string>
 
     <!-- Réglages -->
     <string name="langue_aide">«\u00A0Système\u00A0» suit la langue du téléphone.</string>
@@ -22,6 +42,13 @@
     <string name="bibliotheque_kit">Kit graphisme d\'auborddulit</string>
     <string name="bibliotheque_compose">Jetpack Compose et Material 3</string>
     <string name="bibliotheque_kotlin">Kotlin et kotlinx.coroutines</string>
+    <string name="envoi_sources_titre">Les sites des sources</string>
+    <string name="envoi_sources_texte">%1$s · pour lire les annonces, à l\'ouverture de l\'appli (au plus toutes les 3\u00A0h) ou quand tu le demandes.</string>
+    <string name="envoi_images_titre">Les images des annonces</string>
+    <string name="envoi_images_texte">Le serveur qui les héberge, parfois un autre que celui de la source · en même temps que les annonces.</string>
+    <string name="envoi_pages_titre">Les pages d\'origine</string>
+    <string name="envoi_pages_texte">Quand tu touches une annonce, ton navigateur ouvre sa page.</string>
+    <string name="envoi_ua">Chaque demande dit «\u00A0MairiePoppins\u00A0» et la version de l\'appli, rien d\'autre sur toi.</string>
     <string name="liste_ouverte">Liste ouverte</string>
     <string name="liste_fermee">Liste fermée</string>
     <string name="lien_impossible">Aucune appli ne peut ouvrir ce lien. Installe un navigateur pour l\'ouvrir.</string>

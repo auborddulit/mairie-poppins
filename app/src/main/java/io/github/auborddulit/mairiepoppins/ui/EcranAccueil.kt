@@ -1,9 +1,16 @@
 package io.github.auborddulit.mairiepoppins.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,77 +18,433 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.auborddulit.kit.BoutonSecondaire
 import io.github.auborddulit.kit.EnTeteAccueil
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.mairiepoppins.R
+import io.github.auborddulit.mairiepoppins.flux.Annonce
+import io.github.auborddulit.mairiepoppins.flux.Echec
+import io.github.auborddulit.mairiepoppins.flux.Genre
+import io.github.auborddulit.mairiepoppins.flux.Source
+import io.github.auborddulit.mairiepoppins.flux.Sources
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import io.github.auborddulit.kit.base.R as KitR
 
-/** Accueil (maquettes 01 et 05) : l'en-tête du kit, puis les annonces. À l'étape 1, pas encore d'annonce. */
+/**
+ * Accueil (maquettes 11 à 15) : l'en-tête du kit, les puces de filtre, puis les annonces de la plus
+ * récente à la plus ancienne. Sans réseau, l'appli montre ce qu'elle a, avec « Réessayer ».
+ */
 @Composable
-fun EcranAccueil(onReglages: () -> Unit) {
+fun EcranAccueil(onReglages: () -> Unit, modele: AccueilModele = viewModel()) {
+    val etat by modele.etat.collectAsState()
     val c = Kit.couleurs
-    Column(Modifier.fillMaxSize().background(c.fond).safeDrawingPadding()) {
-        EnTeteAccueil(
-            icone = painterResource(R.drawable.ic_trait),
-            debutNom = stringResource(R.string.nom_debut),
-            finNom = stringResource(R.string.nom_fin),
-            onReglages = onReglages,
-            actions = { MenuAccueil() },
-        )
-        Column(
-            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(painterResource(R.drawable.ic_trait), contentDescription = null, tint = c.texteAttenue, modifier = Modifier.size(80.dp))
-            Spacer(Modifier.height(16.dp))
-            Text(
-                stringResource(R.string.accueil_vide_titre), style = MaterialTheme.typography.titleLarge,
-                color = c.texte, textAlign = TextAlign.Center,
+    val bandeau = remember { SnackbarHostState() }
+    val portee = rememberCoroutineScope()
+    val liens = LocalUriHandler.current
+    var filtre by rememberSaveable { mutableStateOf<String?>(null) }
+    val texteToutLu = stringResource(R.string.tout_marque_lu)
+    val texteAnnuler = stringResource(KitR.string.kit_annuler)
+    val texteLienImpossible = stringResource(R.string.lien_impossible)
+    val annonces = etat.memoire.annonces
+
+    fun ouvrir(a: Annonce) {
+        modele.marquerLue(a.id)
+        if (a.lien.isEmpty()) return
+        try {
+            liens.openUri(a.lien)
+        } catch (_: Exception) {
+            portee.launch { bandeau.showSnackbar(texteLienImpossible) }
+        }
+    }
+
+    fun toutLu() {
+        val ids = modele.toutMarquerLu()
+        portee.launch {
+            val r = bandeau.showSnackbar(texteToutLu, actionLabel = texteAnnuler, duration = SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) modele.annulerToutLu(ids)
+        }
+    }
+
+    Box(Modifier.fillMaxSize().background(c.fond).safeDrawingPadding()) {
+        Column(Modifier.fillMaxSize()) {
+            EnTeteAccueil(
+                icone = painterResource(R.drawable.ic_trait),
+                debutNom = stringResource(R.string.nom_debut),
+                finNom = stringResource(R.string.nom_fin),
+                onReglages = onReglages,
+                actions = {
+                    MenuAccueil(
+                        peutVerifier = !etat.enCours,
+                        peutToutLire = annonces.any { !it.lue },
+                        onVerifier = modele::verifier,
+                        onToutLu = ::toutLu,
+                    )
+                },
             )
+            when {
+                !etat.chargee -> Unit
+                annonces.isEmpty() && etat.enCours -> PremiereVerification()
+                annonces.isEmpty() && etat.horsLigne -> PremiereHorsLigne(onReessayer = modele::verifier)
+                else -> ListeAnnonces(etat, filtre, { filtre = it }, modele, ::ouvrir)
+            }
+        }
+        SnackbarHost(bandeau, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ColumnScope.ListeAnnonces(
+    etat: EtatAccueil,
+    filtre: String?,
+    onFiltre: (String?) -> Unit,
+    modele: AccueilModele,
+    onOuvrir: (Annonce) -> Unit,
+) {
+    val memoire = etat.memoire
+    val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
+    val visibles = memoire.annonces.filter { filtre == null || it.source == filtre }
+    val enEchec = if (etat.horsLigne) emptyList() else Sources.TOUTES.filter { memoire.sources[it.id]?.echec != null }
+
+    Puces(filtre, onFiltre)
+    PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (etat.horsLigne) {
+                item(key = "hors-ligne") {
+                    Bandeau(
+                        Icones.HorsLigne, stringResource(R.string.pas_de_connexion),
+                        memoire.derniereVerification?.let { annoncesDeLaVerification(it, maintenant) },
+                        onReessayer = modele::verifier,
+                    )
+                }
+            }
+            items(enEchec, key = { "echec-" + it.id }) { s ->
+                val e = memoire.sources[s.id]
+                val nom = stringResource(s.nom)
+                Bandeau(
+                    Icones.Alerte,
+                    stringResource(if (e?.echec == Echec.FLUX_ILLISIBLE) R.string.flux_illisible else R.string.site_muet, nom),
+                    e?.derniereReussite?.let { annoncesDeLaVerification(it, maintenant) } ?: stringResource(R.string.source_jamais_lue),
+                    onReessayer = modele::verifier,
+                )
+            }
+            if (visibles.isEmpty()) item(key = "vide") { ListeVide(filtre == null) }
+            items(visibles, key = { it.id }) { a ->
+                val source = Sources.parId(a.source)
+                if (source != null) {
+                    CarteAnnonce(
+                        a, source, maintenant,
+                        vignette = a.image?.let { modele.vignettes.fichier(it) },
+                        versionVignettes = memoire.derniereVerification,
+                        onClick = { onOuvrir(a) },
+                    )
+                }
+            }
+            item(key = "pied") { Pied(memoire.derniereVerification, maintenant) }
+        }
+    }
+}
+
+/** « Tout », puis une puce par source suivie, avec son icône. La rangée défile de côté. */
+@Composable
+private fun Puces(filtre: String?, onFiltre: (String?) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(bottom = 12.dp),
+    ) {
+        item { Puce(stringResource(R.string.filtre_tout), null, filtre == null) { onFiltre(null) } }
+        items(Sources.TOUTES, key = { it.id }) { s ->
+            Puce(stringResource(s.nomCourt), Icones.pour(s.genre), filtre == s.id) { onFiltre(s.id) }
+        }
+    }
+}
+
+@Composable
+private fun Puce(texte: String, icone: ImageVector?, choisie: Boolean, onClick: () -> Unit) {
+    val c = Kit.couleurs
+    FilterChip(
+        selected = choisie,
+        onClick = onClick,
+        label = { Text(texte, style = MaterialTheme.typography.bodyMedium, fontWeight = if (choisie) FontWeight.Medium else FontWeight.Normal) },
+        leadingIcon = (if (choisie) KitIcones.Fait else icone)?.let { i ->
+            { Icon(i, contentDescription = null, modifier = Modifier.size(18.dp)) }
+        },
+        shape = RoundedCornerShape(10.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = c.fond, labelColor = c.texte, iconColor = c.texte,
+            selectedContainerColor = c.accentDoux, selectedLabelColor = c.texteAccentDoux, selectedLeadingIconColor = c.texteAccentDoux,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true, selected = choisie,
+            borderColor = c.texteAttenue, selectedBorderColor = c.accentDoux, borderWidth = 1.dp, selectedBorderWidth = 0.dp,
+        ),
+    )
+}
+
+/** Une annonce : le rond de la source, son nom et la date, « Nouveau », le titre, le début du texte, la vignette. */
+@Composable
+private fun CarteAnnonce(
+    a: Annonce,
+    source: Source,
+    maintenant: Long,
+    vignette: File?,
+    versionVignettes: Long?,
+    onClick: () -> Unit,
+) {
+    val c = Kit.couleurs
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte)
+            .clickable(onClickLabel = stringResource(R.string.ouvrir_annonce), onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RondSource(source.genre)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(source.nom), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
+                Text(dateDeCarte(a.date, maintenant), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
+            }
+            if (!a.lue) PastilleNouveau()
+        }
+        Spacer(Modifier.height(12.dp))
+        Row {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    a.titre, style = MaterialTheme.typography.titleMedium, color = c.texte,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis,
+                )
+                if (a.extrait.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        a.extrait, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
+                        maxLines = if (vignette != null) 2 else 3, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (vignette != null) {
+                Spacer(Modifier.width(12.dp))
+                Vignette(vignette, versionVignettes)
+            }
+        }
+    }
+}
+
+/** Rond de la source : plein (accent doux) pour une mairie, à contour pour l'intercommunalité. */
+@Composable
+private fun RondSource(genre: Genre) {
+    val c = Kit.couleurs
+    val mairie = genre == Genre.MAIRIE
+    Box(
+        Modifier.size(36.dp).clip(CircleShape)
+            .then(if (mairie) Modifier.background(c.accentDoux) else Modifier.border(1.5.dp, c.texteAttenue, CircleShape)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icones.pour(genre), contentDescription = null, tint = if (mairie) c.texteAccentDoux else c.texte, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** « Nouveau » : pastille à bordure d'accent, tant que l'annonce n'a pas été ouverte. */
+@Composable
+private fun PastilleNouveau() {
+    val c = Kit.couleurs
+    Text(
+        stringResource(R.string.nouveau), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = c.accent,
+        modifier = Modifier.border(1.5.dp, c.accent, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp),
+    )
+}
+
+/** Vignette gardée sur le téléphone ; tant qu'elle n'est pas là, un dessin d'image. */
+@Composable
+private fun Vignette(fichier: File, version: Long?) {
+    val c = Kit.couleurs
+    val image by produceState<ImageBitmap?>(null, fichier.path, version) {
+        value = withContext(Dispatchers.IO) {
+            if (fichier.exists()) BitmapFactory.decodeFile(fichier.path)?.asImageBitmap() else null
+        }
+    }
+    Box(
+        Modifier.size(width = 68.dp, height = 56.dp).clip(RoundedCornerShape(10.dp)).background(c.fond),
+        contentAlignment = Alignment.Center,
+    ) {
+        val i = image
+        if (i != null) {
+            Image(i, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            Icon(Icones.Image, contentDescription = null, tint = c.texteSecondaire)
+        }
+    }
+}
+
+/** Bandeau en haut de la liste : pas de connexion, ou un site qui ne répond pas. */
+@Composable
+private fun Bandeau(icone: ImageVector, titre: String, texte: String?, onReessayer: () -> Unit) {
+    val c = Kit.couleurs
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icone, contentDescription = null, tint = c.texte)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(titre, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
+            if (texte != null) Text(texte, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
+        }
+        TextButton(onClick = onReessayer) {
+            Text(stringResource(R.string.reessayer), style = MaterialTheme.typography.labelLarge, color = c.accent)
+        }
+    }
+}
+
+/** Aucune annonce (ou aucune pour la source choisie). */
+@Composable
+private fun ListeVide(tout: Boolean) {
+    val c = Kit.couleurs
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(painterResource(R.drawable.ic_trait), contentDescription = null, tint = c.texteAttenue, modifier = Modifier.size(80.dp))
+        Spacer(Modifier.height(16.dp))
+        Text(stringResource(R.string.accueil_vide_titre), style = MaterialTheme.typography.titleLarge, color = c.texte, textAlign = TextAlign.Center)
+        if (tout) {
             Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.accueil_vide_texte), style = MaterialTheme.typography.bodyMedium,
                 color = c.texteSecondaire, textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+/** Bas de la liste : l'heure de la dernière vérification et la mention « non officielle ». */
+@Composable
+private fun Pied(derniere: Long?, maintenant: Long) {
+    val c = Kit.couleurs
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (derniere != null) {
+            Text(verifieLe(derniere, maintenant), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire, textAlign = TextAlign.Center)
+        }
         Text(
             stringResource(R.string.non_officielle_court), style = MaterialTheme.typography.bodySmall,
             color = c.texteSecondaire, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
         )
     }
 }
 
-/** Menu ⋮ de l'accueil. Ses deux actions arrivent avec la lecture des annonces (étape 2) : grisées d'ici là. */
+/** Premier lancement : la première vérification est en cours. */
 @Composable
-private fun MenuAccueil() {
+private fun ColumnScope.PremiereVerification() {
+    EtatCentral {
+        CircularProgressIndicator(color = Kit.couleurs.accent, trackColor = Kit.couleurs.accentDoux)
+        Spacer(Modifier.height(24.dp))
+        TexteCentral(stringResource(R.string.premiere_verif_titre), stringResource(R.string.premiere_verif_texte))
+    }
+}
+
+/** Premier lancement sans connexion. */
+@Composable
+private fun ColumnScope.PremiereHorsLigne(onReessayer: () -> Unit) {
+    EtatCentral {
+        Icon(Icones.HorsLigne, contentDescription = null, tint = Kit.couleurs.texteAttenue, modifier = Modifier.size(56.dp))
+        Spacer(Modifier.height(16.dp))
+        TexteCentral(stringResource(R.string.pas_de_connexion), stringResource(R.string.premiere_hors_ligne_texte))
+        Spacer(Modifier.height(20.dp))
+        BoutonSecondaire(stringResource(R.string.reessayer), onReessayer, Modifier.width(180.dp))
+    }
+}
+
+@Composable
+private fun ColumnScope.EtatCentral(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        content = content,
+    )
+    Text(
+        stringResource(R.string.non_officielle_court), style = MaterialTheme.typography.bodySmall,
+        color = Kit.couleurs.texteSecondaire, textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+    )
+}
+
+@Composable
+private fun TexteCentral(titre: String, texte: String) {
+    val c = Kit.couleurs
+    Text(titre, style = MaterialTheme.typography.titleLarge, color = c.texte, textAlign = TextAlign.Center)
+    Spacer(Modifier.height(8.dp))
+    Text(texte, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire, textAlign = TextAlign.Center)
+}
+
+/** Menu ⋮ de l'accueil : « Vérifier maintenant », « Tout marquer comme lu ». */
+@Composable
+private fun MenuAccueil(peutVerifier: Boolean, peutToutLire: Boolean, onVerifier: () -> Unit, onToutLu: () -> Unit) {
     var ouvert by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { ouvert = true }) {
             Icon(KitIcones.PlusDOptions, contentDescription = stringResource(KitR.string.kit_plus_d_options), tint = Kit.couleurs.texte)
         }
         DropdownMenu(expanded = ouvert, onDismissRequest = { ouvert = false }) {
-            DropdownMenuItem(text = { Text(stringResource(R.string.menu_verifier)) }, onClick = {}, enabled = false)
-            DropdownMenuItem(text = { Text(stringResource(R.string.menu_tout_lu)) }, onClick = {}, enabled = false)
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_verifier)) }, enabled = peutVerifier,
+                onClick = { ouvert = false; onVerifier() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.menu_tout_lu)) }, enabled = peutToutLire,
+                onClick = { ouvert = false; onToutLu() },
+            )
         }
     }
 }
