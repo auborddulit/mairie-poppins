@@ -1,0 +1,81 @@
+# Mairie Poppins — cahier des charges
+
+*Un panneau de sucre aide la nouvelle à passer.* (signature à confirmer)
+
+## 1. Le but
+
+Mairie Poppins rassemble sur le téléphone les annonces publiques de la commune et de la communauté de communes : coupures d'eau, travaux, fermetures, animations, vigilance météo, crues. Elle prévient par une notification, **sans services Google, sans compte et sans traceur**.
+
+C'est une appli **non officielle** : elle le dit sur l'accueil et dans « À propos », et renvoie toujours vers la source. La source fait foi.
+
+## 2. Les sources de départ
+
+| Source | Ce que l'appli lit | Comment |
+|---|---|---|
+| Mairie de Fillols | Actualités et calendrier de [fillols.fr](https://www.fillols.fr/) | Les pages publiques « Actualités » et « Calendrier » (le site n'a pas de flux RSS) |
+| CC Conflent Canigó | Actualités de [conflentcanigo.fr](https://www.conflentcanigo.fr/) | Le flux RSS `https://www.conflentcanigo.fr/blog-feed.xml` |
+| Mairie de Catllar | Actualités de [catllar.fr](https://catllar.fr/) | Le flux RSS `https://catllar.fr/feed/` |
+| Vigilance Météo-France | Niveau de vigilance des Pyrénées-Orientales (aujourd'hui et demain) | L'API publique « Bulletin Vigilance » de Météo-France (voir question 1) |
+| Crues de la Têt | Niveau de vigilance crues et hauteur d'eau à Prades | Vigicrues et l'API Hub'Eau Hydrométrie (sans compte), station Prades [Pont amont Seuges] |
+
+- **PanneauPocket** : les 45 communes de la CC y publient. Ses mentions légales interdisent de reprendre son contenu sans autorisation : l'appli ne le lit **pas** tant que PanneauPocket n'a pas donné son accord par écrit. Un message leur demandant cette autorisation a été rédigé en décembre 2026.
+- Le relevé des 45 communes et des organismes publics du secteur (site, flux RSS, page PanneauPocket) est dans la feuille « Sources publiques du Conflent Canigó ».
+
+## 3. Les écrans
+
+Maquettes : `docs/maquettes/` (clair et sombre).
+
+1. **Accueil** (`01-accueil`) : en-tête du kit (icône, « Mairie **Poppins** », menu ⋮, ⚙). Dessous, des puces pour filtrer : « Tout », puis une puce par source suivie, avec son icône. Puis les annonces, de la plus récente à la plus ancienne, sur des cartes :
+   - en haut, le rond de la source (son icône), son nom et la date ;
+   - « Nouveau » à droite, en pastille à bordure d'accent, tant que l'annonce n'a pas été ouverte ;
+   - le titre, le début du texte, et une vignette s'il y a une image.
+   - En bas : « Vérifié à 12:00 · prochaine vérification vers 18:00 » et « Appli non officielle : la source fait foi. »
+   - Menu ⋮ : « Vérifier maintenant », « Tout marquer comme lu ».
+2. **Annonce** (`02-annonce`) : flèche retour, « Annonce », bouton Partager. La source et la date, le titre, l'image, le texte entier, les pièces jointes (PDF), et le bouton principal « Voir sur le site d'origine ».
+3. **Réglages** (`03-reglages`), dans l'ordre du guide du kit :
+   - **Sources suivies** : une ligne par source, avec son icône, son nom, son adresse et une **cloche** à droite. Toucher la cloche active ou coupe les notifications de cette source seule ; les annonces restent sur l'accueil dans tous les cas. Toucher la ligne ouvre l'écran de la source. Dernière ligne : « Ajouter une source ».
+   - **Notifications** : « Vérifié 4 fois par jour, vers 8 h, 12 h, 18 h et 21 h » et « Vérifier ».
+   - **Apparence** (section commune du kit), puis **L'appli** → « À propos ».
+4. **Écran d'une source** (`04-source`) : l'icône et l'adresse de la source, puis deux interrupteurs : « Suivre cette source » (ses annonces sur l'accueil) et « Me prévenir » (une notification par annonce). Dessous : la dernière vérification et le nombre de nouvelles annonces.
+5. **À propos** : modèle commun du kit (version, quoi de neuf, ce que l'appli envoie sur Internet, licences, code source), plus la mention « non officielle ».
+
+## 4. Les notifications
+
+- L'appli vérifie les sources **4 fois par jour**, vers 8 h, 12 h, 18 h et 21 h, et seulement quand il y a du réseau (WorkManager). Pas de service Google : rien ne pousse les annonces vers le téléphone, c'est l'appli qui va voir.
+- **Les notifications se règlent source par source** : la cloche dans Réglages, ou « Me prévenir » sur l'écran de la source. Les deux règlent la même chose.
+- Une notification par nouvelle annonce, avec le nom de la source et le titre. Toucher la notification ouvre l'annonce. Chaque source a son propre canal de notification Android, pour qu'on puisse aussi la régler depuis les réglages du téléphone.
+- Au premier lancement, rien n'est notifié pour les annonces déjà publiées : seules les suivantes le sont.
+- Une vigilance Météo-France ou crues n'est notifiée que lorsque le niveau passe au jaune ou plus, ou change.
+
+## 5. Règles
+
+- Kotlin, Jetpack Compose, Material 3 et le kit graphisme commun (sous-module `kit-graphisme-app/`, jamais modifié d'ici). Android 8.0 minimum (API 26).
+- Identifiant : `io.github.auborddulit.mairiepoppins`.
+- Licence AGPL-3.0-or-later. Dessin Arcticons de l'icône : CC BY-SA 4.0.
+- Aucun service Google, aucune publicité, aucune mesure d'audience, aucun compte.
+- Français et anglais (`values/` en anglais, `values-fr/` en français), **tutoiement**, aucun texte en dur dans le code.
+- Chaque requête porte un `User-Agent` qui dit « Mairie Poppins » et sa version. L'appli ménage les sites des communes : 4 vérifications par jour au plus, plus celles que l'utilisateur demande.
+- Sans réseau, l'appli montre ce qu'elle a déjà, avec l'heure de la dernière vérification et « Réessayer ».
+- Accent par défaut : **Prune** (écart voulu avec le guide, qui dit « Système »).
+- Fabrication et publication : la fabrication commune du kit (guide du kit, § 13), version `0.1.N`, APK `MairiePoppins.apk`.
+
+## 6. Vie privée
+
+| Ce qui part | Vers qui | Quand |
+|---|---|---|
+| Une demande de page ou de flux (l'adresse IP du téléphone est vue par le site) | Chaque source suivie : fillols.fr, conflentcanigo.fr, catllar.fr, Météo-France, Hub'Eau / Vigicrues | À chaque vérification |
+
+Rien d'autre : ni position, ni identifiant, ni statistique. Les annonces et les réglages restent sur le téléphone.
+
+## 7. Plus tard (pas dans la première version)
+
+- PanneauPocket, si l'autorisation arrive.
+- « Ajouter une source » par adresse de flux RSS, pour les autres communes.
+- « Seulement les alertes » : trier les annonces par mots (coupure, travaux, vigilance).
+- Un widget pour l'écran d'accueil.
+
+## 8. Questions ouvertes
+
+1. **Vigilance Météo-France** : l'API publique demande un compte gratuit et une clé. Une clé ne peut pas aller dans le dépôt public. Choix possibles : chaque utilisateur colle sa propre clé dans l'appli, ou on trouve une autre source ouverte. À trancher avant de coder cette source.
+2. **fillols.fr** n'a pas de flux RSS : l'appli lira la page « Actualités ». Un message demandant un flux à la mairie a été rédigé.
+3. **Signature** : « Un panneau de sucre aide la nouvelle à passer. » à confirmer, avec sa version anglaise.
