@@ -78,6 +78,7 @@ import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Annonce
 import io.github.auborddulit.mairiepoppins.flux.Crues
+import io.github.auborddulit.mairiepoppins.flux.Feux
 import io.github.auborddulit.mairiepoppins.flux.Echec
 import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.Source
@@ -206,6 +207,16 @@ private fun ColumnScope.ListeAnnonces(
                     )
                 }
             }
+            // Feux de forêt (maquette 38) : massif du Conflent en orange ou rouge, danger élevé ou plus, aujourd'hui ou demain.
+            if (suivies.any { it.id == Sources.FEUX_66.id }) {
+                val aujourdhui = jourA(maintenant)
+                items(Feux.enCours(memoire.annonces, Sources.FEUX_66.id, aujourdhui).filter { it.forte }, key = { "feux-" + it.serie }) { a ->
+                    Bandeau(
+                        Icones.Flamme, stringResource(titreFeux(a)), detailFeux(a, aujourdhui),
+                        onReessayer = { onOuvrir(a.annonce) }, action = stringResource(R.string.voir), fort = true,
+                    )
+                }
+            }
             if (etat.horsLigne) {
                 item(key = "hors-ligne") {
                     Bandeau(
@@ -252,7 +263,7 @@ private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) ->
     ) {
         item { Puce(stringResource(R.string.filtre_tout), null, filtre == null) { onFiltre(null) } }
         items(suivies, key = { it.id }) { s ->
-            Puce(stringResource(s.nomCourt), Icones.pour(s.genre), filtre == s.id) { onFiltre(s.id) }
+            Puce(stringResource(s.nomCourt), Icones.pour(s), filtre == s.id) { onFiltre(s.id) }
         }
     }
 }
@@ -296,7 +307,7 @@ private fun CarteAnnonce(
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RondSource(source.genre)
+            RondSource(source)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(source.nom), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
@@ -329,15 +340,15 @@ private fun CarteAnnonce(
 
 /** Rond de la source : plein (accent doux) pour une mairie, à contour pour l'intercommunalité. */
 @Composable
-internal fun RondSource(genre: Genre) {
+internal fun RondSource(source: Source) {
     val c = Kit.couleurs
-    val mairie = genre == Genre.MAIRIE
+    val mairie = source.genre == Genre.MAIRIE
     Box(
         Modifier.size(36.dp).clip(CircleShape)
             .then(if (mairie) Modifier.background(c.accentDoux) else Modifier.border(1.5.dp, c.texteAttenue, CircleShape)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icones.pour(genre), contentDescription = null, tint = if (mairie) c.texteAccentDoux else c.texte, modifier = Modifier.size(22.dp))
+        Icon(Icones.pour(source), contentDescription = null, tint = if (mairie) c.texteAccentDoux else c.texte, modifier = Modifier.size(22.dp))
     }
 }
 
