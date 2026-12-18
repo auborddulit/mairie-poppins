@@ -1,27 +1,20 @@
 package io.github.auborddulit.mairiepoppins.ui
 
 import android.app.Application
-import android.util.Xml
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.auborddulit.mairiepoppins.BuildConfig
-import io.github.auborddulit.mairiepoppins.Reglages
-import io.github.auborddulit.mairiepoppins.flux.Depot
+import io.github.auborddulit.mairiepoppins.Services
 import io.github.auborddulit.mairiepoppins.flux.Fusion
 import io.github.auborddulit.mairiepoppins.flux.Memoire
 import io.github.auborddulit.mairiepoppins.flux.Sources
-import io.github.auborddulit.mairiepoppins.flux.Telechargeur
-import io.github.auborddulit.mairiepoppins.flux.Verificateur
-import io.github.auborddulit.mairiepoppins.flux.Vignettes
 import io.github.auborddulit.mairiepoppins.flux.connexionDisponible
-import io.github.auborddulit.mairiepoppins.flux.userAgent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** Ce que montre l'accueil. */
 data class EtatAccueil(
@@ -33,21 +26,21 @@ data class EtatAccueil(
     val horsLigne: Boolean = false,
 )
 
-/** Le « cerveau » de l'accueil : lit la mémoire, lance les vérifications, marque les annonces lues. */
+/** Le « cerveau » de l'accueil : suit la mémoire, lance les vérifications, marque les annonces lues. */
 class AccueilModele(application: Application) : AndroidViewModel(application) {
-    private val reglages = Reglages(application)
-    private val depot = Depot(File(application.filesDir, "annonces.json"))
-    private val telechargeur = Telechargeur(userAgent(BuildConfig.VERSION_NAME))
-    val vignettes = Vignettes(File(application.filesDir, "vignettes"), telechargeur)
-    private val verificateur = Verificateur(depot, telechargeur, { Xml.newPullParser() }, reglages::adresseFlux)
+    private val services = Services.de(application)
+    private val depot = services.depot
+    val vignettes = services.vignettes
 
     private val _etat = MutableStateFlow(EtatAccueil())
     val etat: StateFlow<EtatAccueil> = _etat
 
     init {
         viewModelScope.launch {
+            depot.memoire.filterNotNull().collect { m -> _etat.update { it.copy(memoire = m, chargee = true) } }
+        }
+        viewModelScope.launch {
             val memoire = depot.lire()
-            _etat.update { it.copy(memoire = memoire, chargee = true) }
             if (Fusion.doitVerifierALOuverture(memoire.derniereVerification, System.currentTimeMillis())) verifier()
         }
     }
@@ -61,19 +54,16 @@ class AccueilModele(application: Application) : AndroidViewModel(application) {
         }
         _etat.update { it.copy(enCours = true, horsLigne = false) }
         viewModelScope.launch {
-            val memoire = try {
+            try {
                 withContext(Dispatchers.IO) {
-                    verificateur.verifier(Sources.TOUTES).also { vignettes.preparer(it.annonces) }
+                    services.verificateur.verifier(Sources.TOUTES).also { vignettes.preparer(it.annonces) }
                 }
             } catch (_: Exception) {
-                depot.lire()
+                // La mémoire reste celle d'avant ; chaque source garde son état.
             }
-            _etat.update { it.copy(memoire = memoire, enCours = false) }
+            _etat.update { it.copy(enCours = false) }
         }
     }
-
-    /** L'annonce a été ouverte : plus de « Nouveau ». */
-    fun marquerLue(id: String) = marquer(setOf(id), true)
 
     /** Marque tout comme lu et renvoie ce qui a changé, pour pouvoir l'annuler. */
     fun toutMarquerLu(): Set<String> {
@@ -86,12 +76,8 @@ class AccueilModele(application: Application) : AndroidViewModel(application) {
 
     private fun marquer(ids: Set<String>, lue: Boolean) {
         if (ids.isEmpty()) return
-        _etat.update { e ->
-            e.copy(memoire = e.memoire.copy(annonces = e.memoire.annonces.map { if (it.id in ids) it.copy(lue = lue) else it }))
-        }
         viewModelScope.launch {
-            val memoire = depot.changer { m -> m.copy(annonces = m.annonces.map { if (it.id in ids) it.copy(lue = lue) else it }) }
-            _etat.update { it.copy(memoire = memoire) }
+            depot.changer { m -> m.copy(annonces = m.annonces.map { if (it.id in ids) it.copy(lue = lue) else it }) }
         }
     }
 }
