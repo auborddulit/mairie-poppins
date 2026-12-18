@@ -29,6 +29,8 @@
 - Sur l'accueil, un bandeau dès la vigilance crues jaune ; chaque changement de couleur est une annonce.
 - Nouvelle source « Feux de forêt » : le danger de feux de Météo-France et l'accès au massif du Conflent.
 - Sur l'accueil, un bandeau quand le massif est en orange ou le danger de feux élevé, aujourd'hui ou demain.
+- Nouvelle source « Vigilance météo » : la vigilance Météo-France des Pyrénées-Orientales, phénomène par phénomène.
+- Sur l'accueil, un bandeau dès la vigilance météo jaune, aujourd'hui ou demain.
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -57,3 +59,5 @@
 - On the home screen, a banner from the yellow flood warning on; each colour change is a notice.
 - New “Forest fires” source: the fire danger from Météo-France and access to the Conflent massif.
 - On the home screen, a banner when the massif is at orange or the fire danger is high, today or tomorrow.
+- New “Weather warning” source: the Météo-France warning for the Pyrénées-Orientales, hazard by hazard.
+- On the home screen, a banner from the yellow weather warning on, today or tomorrow.
