@@ -4,8 +4,11 @@ import androidx.annotation.StringRes
 import java.net.URI
 import io.github.auborddulit.mairiepoppins.R
 
-/** Genre d'établissement : il choisit l'icône et le rond de la source sur les cartes. */
-enum class Genre { MAIRIE, INTERCOMMUNALITE }
+/**
+ * Genre de source : il choisit l'icône, le rond de la source sur les cartes, et son groupe dans l'écran
+ * « Sources » (dans l'ordre : alertes, intercommunalité, puis les mairies, les plus nombreuses, en dernier).
+ */
+enum class Genre { ALERTE, INTERCOMMUNALITE, MAIRIE }
 
 /**
  * Une source d'annonces. [adresseFlux] est l'adresse d'origine ; on peut la remplacer dans
@@ -13,6 +16,8 @@ enum class Genre { MAIRIE, INTERCOMMUNALITE }
  * [fluxFabrique] : flux fabriqué par auborddulit/flux-conflent (le texte entier se lit sur la page d'origine).
  * [adresseDocuments] : flux des PDF publiés sur le site (« Documents publiés »), s'il y en a un.
  * [annuaire] : identifiant de la fiche dans l'annuaire du service public (infos pratiques).
+ * [parDefaut] : suivie sur l'accueil et à cloche dès l'installation. Une source ajoutée plus tard arrive
+ * sans (choix de l'étape 5) : on la choisit soi-même.
  */
 data class Source(
     val id: String,
@@ -24,6 +29,7 @@ data class Source(
     val fluxFabrique: Boolean,
     val adresseDocuments: String? = null,
     val annuaire: String? = null,
+    val parDefaut: Boolean = false,
 )
 
 /** Les sources de la première version. **Leurs adresses ne sont écrites qu'ici.** */
@@ -34,18 +40,21 @@ object Sources {
         site = "https://www.fillols.fr/", fluxFabrique = true,
         adresseDocuments = "https://auborddulit.github.io/flux-conflent/fillols-documents.xml",
         annuaire = "d39cfe09-fbf4-471d-aab3-a36fd32fa4d7",
+        parDefaut = true,
     )
     val CATLLAR = Source(
         id = "catllar", nom = R.string.source_catllar, nomCourt = R.string.source_catllar_court, genre = Genre.MAIRIE,
         adresseFlux = "https://catllar.fr/feed/",
         site = "https://catllar.fr/", fluxFabrique = false,
         annuaire = "91b461da-3bfb-42f8-aaa2-14284eab40a1",
+        parDefaut = true,
     )
     val CONFLENT_CANIGO = Source(
         id = "cc-conflent-canigo", nom = R.string.source_cc, nomCourt = R.string.source_cc_court, genre = Genre.INTERCOMMUNALITE,
         adresseFlux = "https://www.conflentcanigo.fr/blog-feed.xml",
         site = "https://www.conflentcanigo.fr/", fluxFabrique = false,
         annuaire = "512d8839-1409-4986-93ea-0235d973b571",
+        parDefaut = true,
     )
 
     /** Dans l'ordre des puces de l'accueil. */

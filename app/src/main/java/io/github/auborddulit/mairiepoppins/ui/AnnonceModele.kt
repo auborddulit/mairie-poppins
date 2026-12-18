@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.mairiepoppins.Services
+import io.github.auborddulit.mairiepoppins.notif.Notifications
 import io.github.auborddulit.mairiepoppins.flux.Annonce
 import io.github.auborddulit.mairiepoppins.flux.LecturePage
 import io.github.auborddulit.mairiepoppins.flux.Sources
@@ -45,6 +46,7 @@ class AnnonceModele(application: Application, private val id: String) : AndroidV
         viewModelScope.launch {
             val a = services.depot.lire().annonces.firstOrNull { it.id == id } ?: return@launch
             if (!a.lue) services.depot.changer { m -> m.copy(annonces = m.annonces.map { if (it.id == id) it.copy(lue = true) else it }) }
+            Notifications.retirer(getApplication(), listOf(id))
             if (Sources.parId(a.source)?.fluxFabrique == true) {
                 if (a.textePage != null) _etat.update { it.copy(page = LecturePageEtat.LUE) } else lirePage()
             }

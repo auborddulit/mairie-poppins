@@ -20,6 +20,11 @@
 - Documents publiés par chaque source, dont tous les PDF de fillols.fr.
 - « Suivre sur l'accueil » : une source peut quitter l'accueil sans être oubliée.
 - L'adresse du flux de chaque source peut être changée, testée, puis rétablie.
+- Notifications : l'appli vérifie les sources 4 fois par jour (vers 8 h, 12 h, 18 h et 21 h), seulement avec du réseau.
+- Une notification par nouvelle annonce des sources à cloche, avec « Marquer comme lu » ; la toucher ouvre l'annonce.
+- Sur l'accueil, une carte propose d'autoriser les notifications (Android 13 et plus).
+- Réglages : « Vérifier » tout de suite, l'heure de la dernière vérification, et un bandeau si le téléphone bloque les notifications.
+- Nouvel écran « Sources » : les alertes, l'intercommunalité puis les mairies, chacune avec sa cloche.
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -34,8 +39,13 @@
 - The full text of Fillols notices is read on fillols.fr, then kept to be read again offline.
 - PDFs download when tapped and open in the phone’s PDF reader.
 - Share a notice: its title and link.
-- Settings: the followed sources, each with its bell (notifications will come next).
+- Settings: the followed sources, each with its bell.
 - Screen for each source: opening hours, phone, email and address, read from the French public service directory.
 - Documents published by each source, including all the PDFs from fillols.fr.
 - “Show on the home screen”: a source can leave the home screen without being forgotten.
 - The feed address of each source can be changed, tested, then restored.
+- Notifications: the app checks the sources 4 times a day (around 8 am, noon, 6 pm and 9 pm), only with a network connection.
+- One notification per new notice from sources with the bell on, with “Mark as read”; tapping it opens the notice.
+- On the home screen, a card offers to allow notifications (Android 13 and later).
+- Settings: “Check” right away, the time of the last check, and a banner if the phone blocks notifications.
+- New “Sources” screen: alerts, the community of communes, then town halls, each with its bell.

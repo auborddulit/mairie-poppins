@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.mairiepoppins.Services
+import io.github.auborddulit.mairiepoppins.notif.Notifications
 import io.github.auborddulit.mairiepoppins.flux.Fusion
 import io.github.auborddulit.mairiepoppins.flux.Memoire
 import io.github.auborddulit.mairiepoppins.flux.connexionDisponible
@@ -70,6 +71,7 @@ class AccueilModele(application: Application) : AndroidViewModel(application) {
     fun toutMarquerLu(suivies: Set<String>): Set<String> {
         val ids = _etat.value.memoire.annonces.filter { !it.lue && it.source in suivies }.map { it.id }.toSet()
         marquer(ids, true)
+        Notifications.retirer(getApplication(), ids)
         return ids
     }
 

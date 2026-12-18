@@ -51,6 +51,7 @@ object Icones {
     fun pour(genre: Genre): ImageVector = when (genre) {
         Genre.MAIRIE -> Mairie
         Genre.INTERCOMMUNALITE -> Montagne
+        Genre.ALERTE -> Alerte
     }
 
     private fun icone(nom: String, vararg chemins: String): ImageVector =

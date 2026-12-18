@@ -2,6 +2,9 @@ package io.github.auborddulit.mairiepoppins.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -10,9 +13,10 @@ import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.sitesDesSources
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Les écrans de l'appli. */
-enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX }
+enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES }
 
 /** Un écran de la pile, avec ce qu'il montre : l'annonce (écran Annonce) ou la source (écrans d'une source). */
 data class Page(val ecran: Ecran, val cle: String? = null) {
@@ -31,7 +35,7 @@ data class Page(val ecran: Ecran, val cle: String? = null) {
  * La flèche de retour et le geste « retour » du téléphone font la même chose.
  */
 @Composable
-fun Appli(reglages: Reglages) {
+fun Appli(reglages: Reglages, annonceAOuvrir: MutableStateFlow<String?> = MutableStateFlow(null)) {
     KitTheme(mode = reglages.theme, accent = reglages.accent) {
         val pile = rememberSaveable(
             saver = listSaver(save = { liste -> liste.map { it.enTexte() } }, restore = { it.map(Page::depuisTexte).toMutableStateList() }),
@@ -45,6 +49,16 @@ fun Appli(reglages: Reglages) {
 
         BackHandler(enabled = pile.size > 1) { retour() }
 
+        // Une notification touchée : l'annonce s'ouvre au-dessus de l'accueil (retour = l'accueil).
+        val aOuvrir by annonceAOuvrir.collectAsState()
+        LaunchedEffect(aOuvrir) {
+            val id = aOuvrir ?: return@LaunchedEffect
+            pile.clear()
+            pile.add(Page(Ecran.ACCUEIL))
+            pile.add(Page(Ecran.ANNONCE, id))
+            annonceAOuvrir.value = null
+        }
+
         val haut = pile.last()
         when (haut.ecran) {
             Ecran.ACCUEIL -> EcranAccueil(
@@ -56,8 +70,9 @@ fun Appli(reglages: Reglages) {
                 id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
             )
             Ecran.REGLAGES -> EcranReglages(
-                reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
+                reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSources = { ouvrir(Ecran.SOURCES) },
             )
+            Ecran.SOURCES -> EcranSources(reglages, onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) })
             Ecran.SOURCE -> EcranSource(
                 id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour,
                 onDocuments = { ouvrir(Page(Ecran.DOCUMENTS, haut.cle)) },

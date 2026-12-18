@@ -49,4 +49,15 @@ class SourcesAVerifierTest {
         assertTrue(Sources.TOUTES.all { !it.annuaire.isNullOrEmpty() })
         assertEquals("https://auborddulit.github.io/flux-conflent/fillols-documents.xml", Sources.FILLOLS.adresseDocuments)
     }
+
+    @Test
+    fun lesSourcesDeDepartSontSuiviesAvecLaCloche() {
+        // Les trois sources de la première version : sur l'accueil et avec la cloche au départ.
+        assertTrue(listOf(Sources.FILLOLS, Sources.CATLLAR, Sources.CONFLENT_CANIGO).all { it.parDefaut })
+    }
+
+    @Test
+    fun lesGroupesDeLEcranSourcesVontDesAlertesAuxMairies() {
+        assertEquals(listOf(Genre.ALERTE, Genre.INTERCOMMUNALITE, Genre.MAIRIE), Genre.entries.toList())
+    }
 }

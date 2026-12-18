@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Textes de Mairie Poppins en anglais (langue par défaut). Le français est dans values-fr. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Noms propres, identiques dans toutes les langues. -->
     <string name="app_name" translatable="false">Mairie Poppins</string>
     <string name="nom_debut" translatable="false">"Mairie "</string>
@@ -19,6 +19,7 @@
     <string name="bibliotheque_core" translatable="false">AndroidX Core</string>
     <string name="bibliotheque_lifecycle" translatable="false">AndroidX Lifecycle</string>
     <string name="bibliotheque_serialization" translatable="false">kotlinx.serialization</string>
+    <string name="bibliotheque_work" translatable="false">AndroidX WorkManager</string>
     <string name="source_fillols" translatable="false">Mairie de Fillols</string>
     <string name="source_fillols_court" translatable="false">Fillols</string>
     <string name="source_catllar" translatable="false">Mairie de Catllar</string>
@@ -160,5 +161,34 @@
     <plurals name="adresse_enregistree">
         <item quantity="one">Address saved: %d notice read.</item>
         <item quantity="other">Address saved: %d notices read.</item>
+    </plurals>
+    <!-- Step 5: notifications and Sources screen -->
+    <string name="titre_sources">Sources</string>
+    <!-- Aucun mot ne change avec le nombre : pas besoin de pluriel. -->
+    <string name="sources_compte" tools:ignore="PluralsCandidate">%1$d of %2$d · %3$d with the bell</string>
+    <string name="sources_reglages_aide">Choose the sources, and the bell for each one.</string>
+    <string name="titre_notifications">Notifications</string>
+    <string name="notifications_bloquees">Notifications blocked</string>
+    <string name="notifications_bloquees_texte">The phone blocks them for the app: the bells have no effect.</string>
+    <string name="autoriser">Allow</string>
+    <string name="plus_tard">Later</string>
+    <string name="verifie_quatre_fois">Checked 4 times a day</string>
+    <string name="verifie_heures">around 8 am, noon, 6 pm and 9 pm</string>
+    <string name="verifier">Check</string>
+    <string name="verification_aujourdhui">Only with a network connection. Last check: today at %1$s.</string>
+    <string name="verification_hier">Only with a network connection. Last check: yesterday at %1$s.</string>
+    <string name="verification_le">Only with a network connection. Last check: %1$s at %2$s.</string>
+    <string name="verification_jamais">Only with a network connection. No check yet.</string>
+    <string name="groupe_alertes">Alerts</string>
+    <string name="groupe_intercommunalite">Community of communes</string>
+    <string name="groupe_mairies">Town halls</string>
+    <string name="sur_accueil">On the home screen</string>
+    <string name="pas_sur_accueil">Not on the home screen</string>
+    <string name="carte_notifications_titre">One notification per new notice?</string>
+    <string name="carte_notifications_texte">The app checks the sources 4 times a day. Each source’s bell is set in Settings.</string>
+    <string name="notif_marquer_lu">Mark as read</string>
+    <plurals name="notif_resume">
+        <item quantity="one">%d new notice</item>
+        <item quantity="other">%d new notices</item>
     </plurals>
 </resources>

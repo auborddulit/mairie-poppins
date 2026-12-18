@@ -69,6 +69,15 @@ fun verifieLe(ms: Long, maintenant: Long): String = when (jour(ms, maintenant)) 
     Jour.AVANT -> stringResource(R.string.verifie_le, jourEtMois(ms, true), heure(ms))
 }
 
+/** Sous « Vérifié 4 fois par jour » : « Seulement avec du réseau. Dernière vérification : aujourd'hui à 12:00. » */
+@Composable
+fun derniereVerification(ms: Long, maintenant: Long): String = when (jour(ms, maintenant)) {
+    Jour.AUJOURDHUI -> stringResource(R.string.verification_aujourdhui, heure(ms))
+    Jour.HIER -> stringResource(R.string.verification_hier, heure(ms))
+    Jour.CETTE_ANNEE -> stringResource(R.string.verification_le, jourEtMois(ms, false), heure(ms))
+    Jour.AVANT -> stringResource(R.string.verification_le, jourEtMois(ms, true), heure(ms))
+}
+
 /** « Annonces de la vérification d'aujourd'hui à 8:02. », etc. */
 @Composable
 fun annoncesDeLaVerification(ms: Long, maintenant: Long): String = when (jour(ms, maintenant)) {
