@@ -91,7 +91,7 @@ class Verificateur(
         val avant = m.documents[s.id].orEmpty().associateBy { it.adresse }
         val documents = lus.mapNotNull { e ->
             val adr = e.pdfs.firstOrNull() ?: return@mapNotNull null
-            Document(e.titre.ifEmpty { Pdfs.nom(adr) }, adr, e.date ?: avant[adr]?.date ?: maintenant)
+            Document(e.titre.ifEmpty { Pdfs.nom(adr) }, adr, e.date ?: avant[adr]?.date ?: maintenant, e.categories)
         }.distinctBy { it.adresse }
         return m.copy(documents = m.documents + (s.id to documents))
     }
