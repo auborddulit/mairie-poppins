@@ -1175,7 +1175,7 @@ EFFACER = '<path d="M7 7l10 10M17 7L7 17"/>'
 
 def puces_types(s, y, choisie):
     c = s.c; x = 16
-    for i, nom in enumerate(["Tous", "Conseil", "Arrêtés et délibérations", "Bulletins"]):
+    for i, nom in enumerate(["Tous", "Conseil", "Actes", "Bulletins"]):
         w = len(nom) * 7.6 + 34
         if i == choisie:
             s.rect(x, y, w, 34, 10, c.soft)
