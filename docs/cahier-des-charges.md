@@ -48,9 +48,14 @@ Maquettes : `docs/maquettes/` (clair et sombre).
    - Menu ⋮ : « Vérifier maintenant », « Tout marquer comme lu ».
    - En ouvrant l'appli, elle vérifie les sources si la dernière vérification date de plus de 3 heures. On peut aussi tirer la liste vers le bas pour vérifier.
    - Une source qui ne répond pas, ou dont le flux est illisible, est signalée par un bandeau au-dessus des annonces ; ses annonces déjà reçues restent affichées.
-   - Avant que l'écran « Annonce » n'existe (étape 3), toucher une carte ouvre la page d'origine dans le navigateur.
+   - Toucher une carte ouvre l'écran « Annonce » et la marque comme lue.
    - Maquettes de l'étape 2 : `11-accueil-annonces`, `12-accueil-hors-ligne`, `13-accueil-site-muet`, `14-premiere-verification`, `15-premiere-hors-ligne`.
 2. **Annonce** (`02-annonce`) : flèche retour, « Annonce », bouton Partager. La source et la date, le titre, l'image, le texte entier, les pièces jointes (PDF), et le bouton principal « Voir sur le site d'origine ».
+   - **Texte entier** : Catllar le donne dans son flux. Pour les flux fabriqués (Fillols), l'appli lit la page d'origine en ouvrant l'annonce (`16-annonce-chargement`) ; sans réseau (`17-annonce-hors-ligne`) ou si la page a changé (`18-annonce-illisible`), elle montre l'extrait du flux. Le texte lu est gardé sur le téléphone : il se relit sans réseau.
+   - **CC Conflent Canigó** : son flux ne donne que le début des annonces (environ 500 caractères). L'appli montre ce début, puis « La suite se lit sur conflentcanigo.fr. » (`19-annonce-cc-debut`) ; la page de la CC, très lourde (environ 1,4 Mo), n'est pas lue.
+   - Les liens du texte se touchent et s'ouvrent dans le navigateur.
+   - **PDF** : un toucher le télécharge (`20-annonce-pdf`) puis l'ouvre dans le lecteur de PDF du téléphone. S'il n'y en a pas : « Aucune appli pour les PDF », avec « Ouvrir dans le navigateur » (`21-annonce-sans-lecteur-pdf`). Les PDF ouverts restent une semaine dans le cache de l'appli.
+   - **Partager** : le titre et le lien de la page d'origine.
 3. **Réglages** (`03-reglages`), dans l'ordre du guide du kit :
    - **Sources suivies** : une ligne par source, avec son icône, son nom, son adresse et une **cloche** à droite. Toucher la cloche active ou coupe les notifications de cette source seule ; les annonces restent sur l'accueil dans tous les cas. Toucher la ligne ouvre l'écran de la source. Dernière ligne : « Ajouter une source ».
    - **Adresse du flux** : sur l'écran de chaque source, l'adresse lue peut être changée (« Enregistrer et tester ») et l'adresse d'origine rétablie (« Rétablir l'adresse d'origine »). De même pour la station des crues. Avec une nouvelle adresse, l'appli repart de zéro pour cette source, sans marquer « Nouveau » ce qui était déjà publié.
@@ -88,7 +93,7 @@ Maquettes : `docs/maquettes/` (clair et sombre).
 |---|---|---|
 | Une demande de flux (l'adresse IP du téléphone est vue par le site) | Chaque source suivie : conflentcanigo.fr, catllar.fr, Météo-France, Hub'Eau / Vigicrues, et GitHub Pages pour les flux fabriqués | À chaque vérification |
 | Une demande d'image, pour la vignette d'une carte | Le site qui publie l'image (par exemple `static.wixstatic.com` pour la CC) | À la vérification, une seule fois par image ; elle est ensuite gardée, réduite, sur le téléphone |
-| Une demande de la page d'une annonce | Le site d'origine de l'annonce | Quand on ouvre une annonce d'un flux fabriqué |
+| Une demande de la page d'une annonce | Le site d'origine de l'annonce | Quand on ouvre une annonce d'un flux fabriqué, une seule fois (le texte est ensuite gardé) |
 | Une demande de PDF | Le site qui publie le PDF | Quand on touche un document |
 | Une demande des infos pratiques | L'annuaire du service public | Au plus une fois par semaine, par source |
 

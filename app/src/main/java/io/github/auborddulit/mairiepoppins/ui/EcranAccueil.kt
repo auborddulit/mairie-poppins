@@ -1,6 +1,5 @@
 package io.github.auborddulit.mairiepoppins.ui
 
-import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,7 +55,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +72,7 @@ import io.github.auborddulit.mairiepoppins.flux.Echec
 import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
+import io.github.auborddulit.mairiepoppins.flux.Vignettes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -85,27 +84,17 @@ import io.github.auborddulit.kit.base.R as KitR
  * récente à la plus ancienne. Sans réseau, l'appli montre ce qu'elle a, avec « Réessayer ».
  */
 @Composable
-fun EcranAccueil(onReglages: () -> Unit, modele: AccueilModele = viewModel()) {
+fun EcranAccueil(onReglages: () -> Unit, onAnnonce: (String) -> Unit, modele: AccueilModele = viewModel()) {
     val etat by modele.etat.collectAsState()
     val c = Kit.couleurs
     val bandeau = remember { SnackbarHostState() }
     val portee = rememberCoroutineScope()
-    val liens = LocalUriHandler.current
     var filtre by rememberSaveable { mutableStateOf<String?>(null) }
     val texteToutLu = stringResource(R.string.tout_marque_lu)
     val texteAnnuler = stringResource(KitR.string.kit_annuler)
-    val texteLienImpossible = stringResource(R.string.lien_impossible)
     val annonces = etat.memoire.annonces
 
-    fun ouvrir(a: Annonce) {
-        modele.marquerLue(a.id)
-        if (a.lien.isEmpty()) return
-        try {
-            liens.openUri(a.lien)
-        } catch (_: Exception) {
-            portee.launch { bandeau.showSnackbar(texteLienImpossible) }
-        }
-    }
+    fun ouvrir(a: Annonce) = onAnnonce(a.id)
 
     fun toutLu() {
         val ids = modele.toutMarquerLu()
@@ -286,7 +275,7 @@ private fun CarteAnnonce(
 
 /** Rond de la source : plein (accent doux) pour une mairie, à contour pour l'intercommunalité. */
 @Composable
-private fun RondSource(genre: Genre) {
+internal fun RondSource(genre: Genre) {
     val c = Kit.couleurs
     val mairie = genre == Genre.MAIRIE
     Box(
@@ -314,7 +303,7 @@ private fun Vignette(fichier: File, version: Long?) {
     val c = Kit.couleurs
     val image by produceState<ImageBitmap?>(null, fichier.path, version) {
         value = withContext(Dispatchers.IO) {
-            if (fichier.exists()) BitmapFactory.decodeFile(fichier.path)?.asImageBitmap() else null
+            Vignettes.lireReduite(fichier, 240)?.asImageBitmap()
         }
     }
     Box(
@@ -332,7 +321,7 @@ private fun Vignette(fichier: File, version: Long?) {
 
 /** Bandeau en haut de la liste : pas de connexion, ou un site qui ne répond pas. */
 @Composable
-private fun Bandeau(icone: ImageVector, titre: String, texte: String?, onReessayer: () -> Unit) {
+internal fun Bandeau(icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?) {
     val c = Kit.couleurs
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
@@ -344,8 +333,12 @@ private fun Bandeau(icone: ImageVector, titre: String, texte: String?, onReessay
             Text(titre, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
             if (texte != null) Text(texte, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
         }
-        TextButton(onClick = onReessayer) {
-            Text(stringResource(R.string.reessayer), style = MaterialTheme.typography.labelLarge, color = c.accent)
+        if (onReessayer != null) {
+            TextButton(onClick = onReessayer) {
+                Text(stringResource(R.string.reessayer), style = MaterialTheme.typography.labelLarge, color = c.accent)
+            }
+        } else {
+            Spacer(Modifier.width(12.dp))
         }
     }
 }

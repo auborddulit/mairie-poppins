@@ -47,7 +47,7 @@
     <string name="envoi_images_titre">Les images des annonces</string>
     <string name="envoi_images_texte">Le serveur qui les héberge, parfois un autre que celui de la source · en même temps que les annonces.</string>
     <string name="envoi_pages_titre">Les pages d\'origine</string>
-    <string name="envoi_pages_texte">Quand tu touches une annonce, ton navigateur ouvre sa page.</string>
+    <string name="envoi_pages_texte">Pour un flux fabriqué (Fillols), l\'appli lit la page d\'une annonce quand tu l\'ouvres, pour en montrer le texte entier. «\u00A0Voir sur le site d\'origine\u00A0» l\'ouvre dans ton navigateur.</string>
     <string name="envoi_ua">Chaque demande dit «\u00A0MairiePoppins\u00A0» et la version de l\'appli, rien d\'autre sur toi.</string>
     <string name="liste_ouverte">Liste ouverte</string>
     <string name="liste_fermee">Liste fermée</string>
@@ -55,4 +55,25 @@
 
     <!-- Quoi de neuf -->
     <string name="journal_illisible">Le journal des changements n\'a pas pu être lu. Il est aussi sur la page du code source.</string>
+    <string name="annonce_titre">Annonce</string>
+    <string name="partager">Partager</string>
+    <string name="voir_site_origine">Voir sur le site d\'origine</string>
+    <string name="pdf_nom">%1$s (PDF)</string>
+    <string name="pdf_telechargement">Téléchargement…</string>
+    <string name="pdf_rate">Le PDF n\'a pas pu être téléchargé.</string>
+    <string name="pas_de_lecteur_pdf_titre">Aucune appli pour les PDF</string>
+    <string name="pas_de_lecteur_pdf_texte">Ce téléphone n\'a pas d\'appli pour ouvrir les PDF. Le navigateur peut l\'afficher.</string>
+    <string name="ouvrir_navigateur">Ouvrir dans le navigateur</string>
+    <string name="fermer">Fermer</string>
+    <string name="lecture_page">Lecture du texte entier sur %1$s…</string>
+    <string name="texte_entier_sur">Le texte entier se lit sur %1$s.</string>
+    <string name="site_ne_repond_pas">Le site ne répond pas</string>
+    <string name="texte_introuvable_titre">Texte entier introuvable</string>
+    <string name="texte_introuvable">La page de %1$s a peut-être changé. Elle reste lisible sur le site.</string>
+    <string name="suite_sur">La suite se lit sur %1$s.</string>
+    <string name="annonce_introuvable">Cette annonce n\'est plus sur le téléphone.</string>
+    <string name="envoi_pdf_titre">Les PDF</string>
+    <string name="envoi_pdf_texte">Le site qui les publie · seulement quand tu touches un document.</string>
+    <string name="piece_jointe">Pièce jointe</string>
+    <string name="pieces_jointes">Pièces jointes</string>
 </resources>

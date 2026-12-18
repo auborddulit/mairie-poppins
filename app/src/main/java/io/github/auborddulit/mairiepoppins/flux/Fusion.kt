@@ -32,6 +32,9 @@ object Fusion {
                 vueLe = a?.vueLe ?: maintenant,
                 extrait = e.extrait, image = e.image, pdfs = e.pdfs,
                 lue = a?.lue ?: premiereLecture,
+                texte = e.texte, texteComplet = e.complet,
+                // Le texte lu sur la page d'origine reste, tant que l'annonce pointe vers la même page.
+                textePage = a?.textePage?.takeIf { a.lien == e.lien },
             )
         }
         val sorties = avant.values.filter { it.id !in vus && maintenant - it.date < DUREE_GARDE }

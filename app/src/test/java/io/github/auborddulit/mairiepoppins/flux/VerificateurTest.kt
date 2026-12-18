@@ -60,6 +60,8 @@ class VerificateurTest {
             assertEquals(listOf("fillols:fillols-n"), m2.annonces.filter { !it.lue }.map { it.id })
             // Rangé sur le téléphone : relu tel quel.
             assertEquals(m2, Depot(File(dossier.root, "annonces.json")).lire())
+            // Les écrans qui suivent la mémoire voient la même chose.
+            assertEquals(m2, depot.memoire.value)
         }
     }
 

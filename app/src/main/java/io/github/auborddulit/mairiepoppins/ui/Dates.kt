@@ -68,3 +68,14 @@ fun annoncesDeLaVerification(ms: Long, maintenant: Long): String = when (jour(ms
     Jour.CETTE_ANNEE -> stringResource(R.string.annonces_verif_le, jourEtMois(ms, false), heure(ms))
     Jour.AVANT -> stringResource(R.string.annonces_verif_le, jourEtMois(ms, true), heure(ms))
 }
+
+/** Date de l'écran Annonce : « mardi 15 décembre » (ou « mardi 15 décembre 2025 » pour une autre année). */
+@Composable
+fun dateLongue(ms: Long, maintenant: Long): String {
+    val l = langue()
+    val zone = ZoneId.systemDefault()
+    val d = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+    val memeAnnee = d.year == Instant.ofEpochMilli(maintenant).atZone(zone).year
+    val motif = DateFormat.getBestDateTimePattern(l, if (memeAnnee) "EEEEdMMMM" else "EEEEdMMMMy")
+    return DateTimeFormatter.ofPattern(motif, l).format(d)
+}

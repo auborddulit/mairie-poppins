@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seuls les PDF téléchargés (cache de l'appli, dossier « pdf ») peuvent être donnés à une autre appli. -->
+<paths>
+    <cache-path name="pdf" path="pdf/" />
+</paths>

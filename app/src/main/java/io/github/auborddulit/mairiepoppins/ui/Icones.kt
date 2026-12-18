@@ -28,6 +28,11 @@ object Icones {
         icone("HorsLigne", "M7 18h10.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.6 9.2 4.4 4.4 0 0 0 7 18z", "M4 4l16 16")
     }
     val Alerte: ImageVector by lazy { icone("Alerte", "M12 4l9 16H3z", "M12 10v4.5M12 17.2v.1") }
+    val Partager: ImageVector by lazy {
+        icone("Partager", "M14.7 5.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0z", "M4.2 12a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0z",
+            "M14.7 18.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0z", "M8.6 10.8l6.3-4M8.6 13.2l6.3 4")
+    }
+    val Fichier: ImageVector by lazy { icone("Fichier", "M6 3h8l4 4v14H6z", "M14 3v4h4") }
 
     fun pour(genre: Genre): ImageVector = when (genre) {
         Genre.MAIRIE -> Mairie

@@ -19,6 +19,12 @@ data class Annonce(
     val pdfs: List<String> = emptyList(),
     /** Ouverte au moins une fois : plus de pastille « Nouveau ». */
     val lue: Boolean = false,
+    /** Le texte donné par le flux, en paragraphes. */
+    val texte: List<Paragraphe> = emptyList(),
+    /** Le flux donne le texte entier (sinon : un résumé, peut-être coupé). */
+    val texteComplet: Boolean = false,
+    /** Le texte entier lu sur la page d'origine (flux fabriqués), gardé pour le relire sans réseau. */
+    val textePage: List<Paragraphe>? = null,
 )
 
 /** Pourquoi la dernière lecture d'une source a échoué. */

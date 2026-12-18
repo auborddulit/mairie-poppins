@@ -24,6 +24,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Donne au lecteur de PDF du téléphone le PDF téléchargé (cache de l'appli), le temps de l'ouvrir. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fichiers"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/fichiers" />
+        </provider>
+
         <!-- Langue choisie dans l'appli, gardée par AppCompat sur Android 12 et moins. -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

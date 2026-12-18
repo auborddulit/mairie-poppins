@@ -72,7 +72,7 @@
     <string name="envoi_images_titre">Notice images</string>
     <string name="envoi_images_texte">The server hosting them, sometimes not the source’s own · along with the notices.</string>
     <string name="envoi_pages_titre">Original pages</string>
-    <string name="envoi_pages_texte">When you tap a notice, your browser opens its page.</string>
+    <string name="envoi_pages_texte">For a built feed (Fillols), the app reads a notice’s page when you open it, to show its full text. “View on the original website” opens it in your browser.</string>
     <string name="envoi_ua">Each request says “MairiePoppins” and the app version, nothing else about you.</string>
     <string name="liste_ouverte">List open</string>
     <string name="liste_fermee">List closed</string>
@@ -80,4 +80,26 @@
 
     <!-- Quoi de neuf -->
     <string name="journal_illisible">The change log could not be read. It is also on the source code page.</string>
+    <string name="annonce_titre">Notice</string>
+    <string name="partager">Share</string>
+    <string name="voir_site_origine">View on the original website</string>
+    <string name="pdf_nom">%1$s (PDF)</string>
+    <string name="pdf_telechargement">Downloading…</string>
+    <string name="pdf_rate">The PDF could not be downloaded.</string>
+    <string name="pas_de_lecteur_pdf_titre">No app for PDFs</string>
+    <string name="pas_de_lecteur_pdf_texte">This phone has no app to open PDFs. The browser can show it.</string>
+    <string name="ouvrir_navigateur">Open in the browser</string>
+    <string name="fermer">Close</string>
+    <string name="lecture_page">Reading the full text on %1$s…</string>
+    <string name="texte_entier_sur">The full text is on %1$s.</string>
+    <string name="site_ne_repond_pas">The website is not responding</string>
+    <string name="texte_introuvable_titre">Full text not found</string>
+    <string name="texte_introuvable">The page on %1$s may have changed. It can still be read on the website.</string>
+    <string name="suite_sur">The rest is on %1$s.</string>
+    <string name="annonce_introuvable">This notice is no longer on the phone.</string>
+    <string name="envoi_pdf_titre">PDFs</string>
+    <string name="envoi_pdf_texte">The website publishing them · only when you tap a document.</string>
+    <string name="piece_jointe">Attachment</string>
+    <string name="pieces_jointes">Attachments</string>
+    <string name="bibliotheque_jsoup" translatable="false">jsoup</string>
 </resources>

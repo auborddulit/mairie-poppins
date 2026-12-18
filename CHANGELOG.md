@@ -11,6 +11,10 @@
 - Vérification en ouvrant l'appli (si la dernière date de plus de 3 h), en tirant la liste vers le bas, ou par le menu.
 - Sans réseau, l'appli montre ce qu'elle a déjà, avec l'heure de la dernière vérification et « Réessayer ».
 - « À propos » dit à quels sites l'appli s'adresse.
+- Écran Annonce : le texte entier, l'image, les liens, les PDF et « Voir sur le site d'origine ».
+- Le texte entier des annonces de Fillols est lu sur fillols.fr, puis gardé pour être relu sans réseau.
+- Les PDF se téléchargent au toucher et s'ouvrent dans le lecteur de PDF du téléphone.
+- Partager une annonce : son titre et son lien.
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -21,3 +25,7 @@
 - Checks when opening the app (if the last one is over 3 hours old), by pulling the list down, or from the menu.
 - Without a network, the app shows what it already has, with the time of the last check and “Retry”.
 - “About” says which sites the app talks to.
+- Notice screen: full text, image, links, PDFs and “View on the original website”.
+- The full text of Fillols notices is read on fillols.fr, then kept to be read again offline.
+- PDFs download when tapped and open in the phone’s PDF reader.
+- Share a notice: its title and link.
