@@ -697,21 +697,15 @@ def reglages_notifications(th, bloquees=False):
     s = S(th); c = s.c
     s.statusbar(); s.sub_header("Réglages")
     y = 128
-    s.section(y, "Sources suivies")
+    s.section(y, "Sources")
     y += 12
-    s.rect(16, y, 380, 204, 16, c.card)
-    for i, (ic, nom, site, on) in enumerate([(MAIRIE, "Mairie de Fillols", "fillols.fr", True),
-                                              (MONTAGNE, "CC Conflent Canigó", "conflentcanigo.fr", True),
-                                              (MAIRIE, "Mairie de Catllar", "catllar.fr", False)]):
-        yy = y + 68 * i
-        if i:
-            s.sep(yy)
-        dessin(s, ic, 32, yy + 22, c.text)
-        s.add(t(68, yy + 31, nom, 16, c.text)); s.add(t(68, yy + 51, site, 13, c.muted))
-        cloche(s, 356, yy + 34, on)
-    s.add(t(26, y + 226, "La cloche : une notification par nouvelle annonce, ou rien.", 12.5, c.muted))
-    s.add(t(26, y + 244, "Touche une source pour ses infos et ses réglages.", 12.5, c.muted))
-    y = 420
+    s.rect(16, y, 380, 68, 16, c.card)
+    dessin(s, MAIRIE, 32, y + 22, c.text)
+    s.add(t(68, y + 31, "Sources suivies", 16, c.text))
+    s.add(t(68, y + 51, "3 sur 20 · 2 avec la cloche", 13, c.muted))
+    dessin(s, CHEVRON, 360, y + 22, c.faded)
+    s.add(t(26, y + 90, "Le choix des sources, et la cloche de chacune.", 12.5, c.muted))
+    y = 262
     s.section(y, "Notifications")
     y += 12
     if bloquees:
@@ -731,6 +725,43 @@ def reglages_notifications(th, bloquees=False):
     s.add(t(32, y + 118, "« Système » suit le mode clair ou sombre du téléphone.", 12.5, c.muted))
     s.add(t(32, y + 150, "Couleur d'accent", 16, c.text, 500))
     s.swatches(32, y + 182, 3)
+    s.add(t(32, y + 232, "Prune", 12.5, c.muted))
+    y += 276
+    if y < 860:
+        s.section(y, "Langue")
+        s.rect(16, y + 12, 380, 92, 16, c.card)
+        s.segmented(32, y + 24, 348, ["Système", "Français", "English"], 0)
+    s.rect(0, 880, W, 35, 0, c.bg)
+    s.navpill()
+    return s
+
+
+def sources(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Sources")
+    s.add(t(26, 124, "La cloche : une notification par nouvelle annonce.", 12.5, c.muted))
+    s.add(t(26, 142, "Touche une source pour ses infos et son suivi.", 12.5, c.muted))
+    groupes = [("Mairies", MAIRIE, [("Catllar", "Sur l'accueil", False), ("Eus", "Pas sur l'accueil", False),
+                                     ("Fillols", "Sur l'accueil", True), ("Prades", "Pas sur l'accueil", False),
+                                     ("Ria-Sirach", "Pas sur l'accueil", False), ("Villefranche-de-Conflent", "Pas sur l'accueil", False)]),
+               ("Intercommunalité", MONTAGNE, [("CC Conflent Canigó", "Sur l'accueil", True)]),
+               ("Alertes", ALERTE, [("Vigilance Météo-France", "Pas sur l'accueil", False), ("Crues de la Têt", "Pas sur l'accueil", False)])]
+    y = 172
+    h = 60
+    for titre, ic, lignes in groupes:
+        s.section(y, titre)
+        y += 12
+        s.rect(16, y, 380, h * len(lignes), 16, c.card)
+        for i, (nom, sous, on) in enumerate(lignes):
+            yy = y + i * h
+            if i:
+                s.sep(yy)
+            dessin(s, ic, 32, yy + 18, c.text)
+            s.add(t(68, yy + 27, nom, 16, c.text)); s.add(t(68, yy + 46, sous, 13, c.muted))
+            s.add(f'<g transform="translate(0,{yy + 30 - 34}) translate(356,34) scale(0.9) translate(-356,-34)">')
+            cloche(s, 356, 34, on)
+            s.add('</g>')
+        y += h * len(lignes) + 22
     s.rect(0, 880, W, 35, 0, c.bg)
     s.navpill()
     return s
@@ -801,7 +832,8 @@ def main():
               ("30-accueil-autoriser-notifications", accueil_autoriser),
               ("31-reglages-notifications", reglages_notifications),
               ("32-reglages-notifications-bloquees", lambda th: reglages_notifications(th, True)),
-              ("33-notifications", notifications)]
+              ("33-notifications", notifications),
+              ("34-sources", sources)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
