@@ -975,6 +975,69 @@ def source_meteo(th, vigilance=True):
         changements, "auborddulit.github.io/flux-conflent/vigilance-66.xml")
 
 
+
+# ----- Rubriques et notifications
+
+RUBRIQUES_FILLOLS = [("Les annonces", "coupures, travaux, fermetures, avis", True),
+                     ("L'agenda", "fêtes, concerts, sorties", True),
+                     ("Le conseil municipal", "convocations et procès-verbaux", True),
+                     ("Les arrêtés et délibérations", "décisions officielles de la mairie", False),
+                     ("Le bulletin", "La Fulla", True)]
+
+
+def source_rubriques(th, cloche_active=True):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Mairie de Fillols", cloche_active)
+    s.section(128, "Me prévenir pour")
+    y = 140; h = 68
+    s.rect(16, y, 380, h * len(RUBRIQUES_FILLOLS), 16, c.card)
+    if not cloche_active:
+        s.add('<g opacity="0.38">')
+    for i, (titre, sous, on) in enumerate(RUBRIQUES_FILLOLS):
+        yy = y + i * h
+        if i:
+            s.sep(yy)
+        s.add(t(32, yy + 30, titre, 16, c.text)); s.add(t(32, yy + 50, sous, 13, c.muted))
+        s.switch(328, yy + 18, on)
+    if not cloche_active:
+        s.add('</g>')
+    y += h * len(RUBRIQUES_FILLOLS)
+    if cloche_active:
+        aide = ["Rien n'est notifié pour ce qui était déjà publié.", "La cloche en haut coupe tout d'un coup."]
+    else:
+        aide = ["Cloche coupée : aucune notification de cette source.", "Touche la cloche pour choisir à nouveau."]
+    s.add(t(26, y + 22, aide[0], 12.5, c.muted)); s.add(t(26, y + 40, aide[1], 12.5, c.muted))
+    y += 72
+    s.section(y, "Infos pratiques")
+    y = lignes_carte(s, y + 12, [(HORLOGE, "Lundi et jeudi, 9 h – 12 h", None, None, False),
+                                 (TELEPHONE, "04 68 00 00 00", None, "Appeler", False),
+                                 (COURRIEL, "mairie@exemple.fr", None, "Écrire", False),
+                                 (LIEU, "1 place de la Mairie", None, "Carte", False)], 52)
+    s.add(t(26, y + 20, "Source : annuaire du service public · vérifié le 14 déc.", 12.5, c.muted))
+    y += 52
+    s.section(y, "Documents publiés")
+    lignes_carte(s, y + 12, [(FICHIER, "Pv conseil municipal du 09 juin 2026", "PDF · Conseil municipal", None, True),
+                             (FICHIER, "La Fulla n° 12", "PDF · Bulletin", None, True)], 60)
+    s.navpill()
+    return s
+
+
+def notifications_rubriques(th):
+    s = S(th); c = s.c
+    s.rect(0, 0, W, H, 0, c.bg)
+    s.statusbar()
+    s.add(t(28, 92, "18:04", 44, c.text, 400))
+    s.add(t(30, 122, "vendredi 18 décembre", 15, c.muted))
+    y = 150
+    y = notification(s, y, "Conseil municipal", ["Pv conseil municipal du 15 décembre 2026"],
+                     entete="Mairie Poppins · Mairie de Fillols · maintenant")
+    y = notification(s, y, "L'agenda", ["Marché de Noël, dimanche 20 décembre"], x=62)
+    y = notification(s, y, "Le bulletin", ["La Fulla n° 13"], x=62)
+    s.add(t(206, y + 34, "Le titre dit la rubrique. Les arrêtés, coupés, ne préviennent pas.", 13, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -1014,7 +1077,10 @@ def main():
               ("42-source-meteo", source_meteo),
               ("43-source-meteo-vert", lambda th: source_meteo(th, False)),
               ("44-accueil-alertes", lambda th: accueil_alertes(th, [ALERTE_FEUX, ALERTE_METEO, ALERTE_CRUES], hors_ligne=True)),
-              ("45-accueil-filtre-alertes", accueil_filtre_alertes)]
+              ("45-accueil-filtre-alertes", accueil_filtre_alertes),
+              ("46-source-rubriques", source_rubriques),
+              ("47-source-rubriques-cloche-coupee", lambda th: source_rubriques(th, False)),
+              ("48-notifications-rubriques", notifications_rubriques)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
