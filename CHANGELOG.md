@@ -31,6 +31,10 @@
 - Sur l'accueil, un bandeau quand le massif est en orange ou le danger de feux élevé, aujourd'hui ou demain.
 - Nouvelle source « Vigilance météo » : la vigilance Météo-France des Pyrénées-Orientales, phénomène par phénomène.
 - Sur l'accueil, un bandeau dès la vigilance météo jaune, aujourd'hui ou demain.
+- Sur l'accueil, une seule carte « Alertes en cours » remplace les bandeaux d'alerte, dans le rouge d'alerte du kit.
+- Les alertes sont désormais sous une puce « Alertes » : « Tout » montre les mairies et la CC.
+- Les trois écrans d'alerte ont la même disposition ; les crues ont une icône d'eau.
+- « Nouveau » prend la pastille du kit.
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -61,3 +65,7 @@
 - On the home screen, a banner when the massif is at orange or the fire danger is high, today or tomorrow.
 - New “Weather warning” source: the Météo-France warning for the Pyrénées-Orientales, hazard by hazard.
 - On the home screen, a banner from the yellow weather warning on, today or tomorrow.
+- On the home screen, a single “Current alerts” card replaces the alert banners, in the kit’s warning red.
+- The alerts are now under an “Alerts” chip: “All” shows the town halls and the CC.
+- The three alert screens share the same layout; the floods get a water icon.
+- “New” uses the kit’s pill.
