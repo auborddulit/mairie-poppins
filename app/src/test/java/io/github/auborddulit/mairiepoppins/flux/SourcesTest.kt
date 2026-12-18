@@ -14,8 +14,9 @@ class SourcesTest {
         assertEquals("https://www.conflentcanigo.fr/blog-feed.xml", Sources.CONFLENT_CANIGO.adresseFlux)
         assertEquals("https://auborddulit.github.io/flux-conflent/crues-tet.xml", Sources.CRUES_TET.adresseFlux)
         assertEquals("https://auborddulit.github.io/flux-conflent/feux-66.xml", Sources.FEUX_66.adresseFlux)
+        assertEquals("https://auborddulit.github.io/flux-conflent/vigilance-66.xml", Sources.VIGILANCE_66.adresseFlux)
         assertTrue(Sources.FILLOLS.fluxFabrique)
-        assertEquals(5, Sources.TOUTES.map { it.id }.distinct().size)
+        assertEquals(6, Sources.TOUTES.map { it.id }.distinct().size)
         assertEquals(Sources.CATLLAR, Sources.parId("catllar"))
     }
 
@@ -64,6 +65,8 @@ class SourcesAVerifierTest {
         assertFalse(Sources.CRUES_TET.fluxFabrique)
         assertFalse(Sources.FEUX_66.parDefaut)
         assertFalse(Sources.FEUX_66.fluxFabrique)
+        assertFalse(Sources.VIGILANCE_66.parDefaut)
+        assertFalse(Sources.VIGILANCE_66.fluxFabrique)
     }
 
     @Test

@@ -212,6 +212,7 @@ MONTAGNE = '<path d="M2.5 19.5l6.5-10 3.5 5 2.5-3.5 6.5 8.5z"/><path d="M7 12.6l
 IMAGE = '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 2.5-2 4.5 3.5"/>'
 HORS_LIGNE = '<path d="M7 18h10.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.6 9.2 4.4 4.4 0 0 0 7 18z"/><path d="M4 4l16 16"/>'
 ALERTE = '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>'
+NUAGE = '<path d="M7 15h10.5a3.5 3.5 0 0 0 .3-7 5.5 5.5 0 0 0-10.6 1A3 3 0 0 0 7 15z"/><path d="M12.5 12.5l-2 4h3l-2 4"/>'
 FLAMME = '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.9 1.6 1.2 2.9 1.1 4.2 1.7-1.3 2.9-3.6 2.7-7.2 3.2 2.3 5.6 6 5.6 10.6 0 4-2.7 6.9-6.5 6.9z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.8 1.6-2.7 2.3-4.3 1.6 1.2 3.3 2.5 3.3 4.4 0 1.6-1.1 2.7-2.8 2.7z"/>'
 
 
@@ -221,10 +222,10 @@ def dessin(s, chemins, x, y, color, size=24, sw=1.8):
           f'stroke-linecap="round" stroke-linejoin="round">{chemins}</g>')
 
 
-def puces(s, y, choisie=0, crues=False, feux=False):
+def puces(s, y, choisie=0, crues=False, feux=False, meteo=False):
     c = s.c
     x = 16
-    liste = [("Tout", None)] + ([("Feux", FLAMME)] if feux else []) + ([("Crues", ALERTE)] if crues else []) + [("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]
+    liste = [("Tout", None)] + ([("Météo", NUAGE)] if meteo else []) + ([("Feux", FLAMME)] if feux else []) + ([("Crues", ALERTE)] if crues else []) + [("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]
     for i, (nom, ic) in enumerate(liste):
         w = len(nom) * 8 + (40 if ic or i == choisie else 28) + 6
         if i == choisie:
@@ -953,6 +954,81 @@ def source_feux(th, saison=True):
     return s
 
 
+# ----- Vigilance météo (question n° 1)
+
+def accueil_meteo(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118, meteo=True)
+    y = bandeau(s, 168, NUAGE, ["Vigilance orange vent", "Aujourd'hui · Météo-France"], "Voir", fort=True)
+    y = carte(s, y, "Vigilance météo", "Aujourd'hui, 16:47", ["Vigilance orange vent · vendredi", "18 décembre"],
+              ["Pyrénées-Orientales. Jaune de 6 h à 14 h,", "orange de 14 h à minuit. Source : Météo…"],
+              nouveau=True, mairie=False, icone=NUAGE)
+    y = carte(s, y, "Vigilance météo", "Aujourd'hui, 16:47", ["Vigilance jaune orages · samedi", "19 décembre"],
+              ["Pyrénées-Orientales. Jaune de 15 h à 21 h 30.", "Source : Météo-France, bulletin du 18/12…"],
+              nouveau=True, mairie=False, icone=NUAGE)
+    s.rect(0, 806, W, 109, 0, c.bg)
+    s.add(t(206, 828, "Vérifié aujourd'hui à 18:00", 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 848, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
+def source_meteo(th, vigilance=True):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Vigilance météo", vigilance)
+    s.section(128, "En ce moment")
+    y = 140
+    if vigilance:
+        lignes = [("Vigilance orange vent", ["Aujourd'hui · jaune de 6 h à 14 h, orange", "de 14 h à minuit"]),
+                  ("Vigilance jaune vent", ["Demain · toute la journée"]),
+                  ("Vigilance jaune orages", ["Demain · de 15 h à 21 h 30"])]
+        h = sum(76 + 18 * (len(d) - 1) for _, d in lignes)
+        s.rect(16, y, 380, h, 16, c.card)
+        yy = y
+        for i, (titre, detail) in enumerate(lignes):
+            if i:
+                s.sep(yy)
+            hl = 76 + 18 * (len(detail) - 1)
+            s.add(f'<circle cx="50" cy="{yy + hl / 2}" r="18" fill="{c.soft}"/>')
+            dessin(s, NUAGE, 38, yy + hl / 2 - 12, c.softText)
+            s.add(t(80, yy + 32, titre, 16, c.text, 500))
+            for k, d in enumerate(detail):
+                s.add(t(80, yy + 51 + 18 * k, d, 13, c.muted))
+            yy += hl
+        y += h
+    else:
+        s.rect(16, y, 380, 76, 16, c.card)
+        s.add(f'<circle cx="50" cy="{y + 38}" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
+        dessin(s, NUAGE, 38, y + 26, c.text)
+        s.add(t(80, y + 34, "Pas de vigilance", 16, c.text, 500))
+        s.add(t(80, y + 53, "Ni aujourd'hui ni demain (vert)", 13, c.muted))
+        y += 76
+    s.add(t(26, y + 22, "Source : Météo-France, Licence Ouverte 2.0, par", 12.5, c.muted))
+    s.add(t(26, y + 40, "flux-conflent, refait 4 fois par jour.", 12.5, c.muted))
+    y += 56
+    y = lignes_carte(s, y, [(None, "Voir sur Météo-France", "vigilance.meteofrance.fr", None, True)], 64)
+    y += 32
+    s.section(y, "Derniers changements")
+    lignes = ([(NUAGE, "Vigilance orange vent · vendredi 18…", "Aujourd'hui, 16:47", None, True),
+               (NUAGE, "Vigilance jaune orages · samedi 19…", "Aujourd'hui, 16:47", None, True)] if vigilance else []) + \
+             [(NUAGE, "Vigilance jaune pluie-inondation ·…", "2 nov.", None, True)]
+    y = lignes_carte(s, y + 12, lignes, 60)
+    y += 32
+    s.section(y, "Cette source")
+    y += 12
+    s.rect(16, y, 380, 132, 16, c.card)
+    s.add(t(32, y + 38, "Suivre sur l'accueil", 16, c.text))
+    s.switch(328, y + 16, True)
+    s.sep(y + 64)
+    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
+    s.add(t(32, y + 114, "auborddulit.github.io/flux-conflent/vigilance-66.xml", 13, c.muted))
+    dessin(s, CHEVRON, 360, y + 86, c.faded)
+    s.rect(0, 880, W, 35, 0, c.bg)
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -987,7 +1063,10 @@ def main():
               ("37-source-crues-vert", lambda th: source_crues(th, False)),
               ("38-accueil-feux", accueil_feux),
               ("39-source-feux", source_feux),
-              ("40-source-feux-hors-saison", lambda th: source_feux(th, False))]
+              ("40-source-feux-hors-saison", lambda th: source_feux(th, False)),
+              ("41-accueil-meteo", accueil_meteo),
+              ("42-source-meteo", source_meteo),
+              ("43-source-meteo-vert", lambda th: source_meteo(th, False))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

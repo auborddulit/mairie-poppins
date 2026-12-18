@@ -79,6 +79,7 @@ import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Annonce
 import io.github.auborddulit.mairiepoppins.flux.Crues
 import io.github.auborddulit.mairiepoppins.flux.Feux
+import io.github.auborddulit.mairiepoppins.flux.Meteo
 import io.github.auborddulit.mairiepoppins.flux.Echec
 import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.Source
@@ -195,6 +196,19 @@ private fun ColumnScope.ListeAnnonces(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (carteNotifications) item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
+            // Vigilance météo jaune ou plus, aujourd'hui ou demain (maquette 41) : la plus forte, en tête.
+            if (suivies.any { it.id == Sources.VIGILANCE_66.id }) {
+                val aujourdhui = jourA(maintenant)
+                val v = Meteo.plusForte(Meteo.enCours(memoire.annonces, Sources.VIGILANCE_66.id, aujourdhui))
+                if (v != null) {
+                    item(key = "meteo") {
+                        Bandeau(
+                            Icones.Nuage, titreMeteo(v), stringResource(R.string.feux_meteo_france, jourMeteo(v, aujourdhui)),
+                            onReessayer = { onOuvrir(v.annonce) }, action = stringResource(R.string.voir), fort = true,
+                        )
+                    }
+                }
+            }
             // Vigilance crues jaune ou plus (maquette 35) : en tête, tant qu'elle dure.
             val crues = Crues.etat(memoire.annonces, Sources.CRUES_TET.id)
             val annonceCrues = crues.annonce

@@ -224,4 +224,30 @@
     <string name="feux_meteo_des_forets">Météo des forêts</string>
     <string name="donnees_feux_titre">Feux de forêt\u00A0: Météo-France et préfecture</string>
     <string name="donnees_feux_texte">Météo des forêts et accès aux massifs des Pyrénées-Orientales, sous Licence Ouverte</string>
+
+    <!-- Vigilance météo (question n° 1) -->
+    <string name="source_meteo">Vigilance météo</string>
+    <string name="source_meteo_court">Météo</string>
+    <string name="meteo_vigilance">Vigilance %1$s %2$s</string>
+    <string name="meteo_jaune">jaune</string>
+    <string name="meteo_orange">orange</string>
+    <string name="meteo_rouge">rouge</string>
+    <string name="meteo_vent">vent</string>
+    <string name="meteo_pluie">pluie-inondation</string>
+    <string name="meteo_orages">orages</string>
+    <string name="meteo_crues">crues</string>
+    <string name="meteo_neige">neige-verglas</string>
+    <string name="meteo_canicule">canicule</string>
+    <string name="meteo_froid">grand froid</string>
+    <string name="meteo_avalanches">avalanches</string>
+    <string name="meteo_vagues">vagues-submersion</string>
+    <string name="meteo_aujourdhui">Aujourd\'hui</string>
+    <string name="meteo_demain">Demain</string>
+    <string name="meteo_jour_plages">%1$s · %2$s</string>
+    <string name="meteo_rien">Pas de vigilance</string>
+    <string name="meteo_rien_detail">Ni aujourd\'hui ni demain (vert)</string>
+    <string name="meteo_sources">Source\u00A0: Météo-France, Licence Ouverte 2.0, par flux-conflent, refait 4\u00A0fois par jour.</string>
+    <string name="voir_sur_meteo_france">Voir sur Météo-France</string>
+    <string name="donnees_meteo_titre">Vigilance météo\u00A0: Météo-France</string>
+    <string name="donnees_meteo_texte">Vigilance des Pyrénées-Orientales, sous Licence Ouverte 2.0</string>
 </resources>

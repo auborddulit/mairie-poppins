@@ -56,6 +56,17 @@ class FusionTest {
     }
 
     @Test
+    fun uneAnnonceSortieDuFluxEstMarquee() {
+        val avant = Fusion.fusionner(emptyList(), "meteo", listOf(entree("a"), entree("b")), t0, true)
+        assertFalse(avant.any { it.horsFlux })
+        val apres = Fusion.fusionner(avant, "meteo", listOf(entree("b")), t0 + jour, false)
+        assertTrue(apres.single { it.id == "meteo:a" }.horsFlux)
+        assertFalse(apres.single { it.id == "meteo:b" }.horsFlux)
+        // De retour dans le flux : plus marquée.
+        assertFalse(Fusion.fusionner(apres, "meteo", listOf(entree("a")), t0 + 2 * jour, false).single { it.id == "meteo:a" }.horsFlux)
+    }
+
+    @Test
     fun neTouchePasAuxAutresSources() {
         val cc = Fusion.fusionner(emptyList(), "cc", listOf(entree("x")), t0, true)
         val tout = Fusion.fusionner(cc, "fillols", listOf(entree("x", t0 + 1)), t0, true)

@@ -25,6 +25,8 @@ data class Annonce(
     val texteComplet: Boolean = false,
     /** Le texte entier lu sur la page d'origine (flux fabriqués), gardé pour le relire sans réseau. */
     val textePage: List<Paragraphe>? = null,
+    /** Plus dans le flux à la dernière lecture (gardée en mémoire) : pour une vigilance, elle est levée. */
+    val horsFlux: Boolean = false,
 )
 
 /** Pourquoi la dernière lecture d'une source a échoué. */

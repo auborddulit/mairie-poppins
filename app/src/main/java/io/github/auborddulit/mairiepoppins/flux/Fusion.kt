@@ -37,7 +37,7 @@ object Fusion {
                 textePage = a?.textePage?.takeIf { a.lien == e.lien },
             )
         }
-        val sorties = avant.values.filter { it.id !in vus && maintenant - it.date < DUREE_GARDE }
+        val sorties = avant.values.filter { it.id !in vus && maintenant - it.date < DUREE_GARDE }.map { it.copy(horsFlux = true) }
         val gardees = trier(presentes + sorties).take(MAXIMUM_PAR_SOURCE)
         return trier(autres + gardees)
     }
