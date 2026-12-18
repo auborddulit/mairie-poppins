@@ -205,11 +205,137 @@ def quoi_de_neuf(th):
     return s
 
 
+# ---------------------------------------------------------------- étape 2 : accueil avec les annonces
+MAIRIE = ('<path d="M3.5 20.5h17M5.5 20.5V11h13v9.5M4 11l8-5 8 5"/>'
+          '<path d="M9 20.5v-5.5M12 20.5v-5.5M15 20.5v-5.5"/><path d="M12 6V2.5l3 1-3 1"/>')
+MONTAGNE = '<path d="M2.5 19.5l6.5-10 3.5 5 2.5-3.5 6.5 8.5z"/><path d="M7 12.6l2-3 1.5 2.2M13.6 12.5l1.4-1.5 1.6 2"/>'
+IMAGE = '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 2.5-2 4.5 3.5"/>'
+HORS_LIGNE = '<path d="M7 18h10.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.6 9.2 4.4 4.4 0 0 0 7 18z"/><path d="M4 4l16 16"/>'
+ALERTE = '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>'
+
+
+def dessin(s, chemins, x, y, color, size=24, sw=1.8):
+    k = size / 24
+    s.add(f'<g transform="translate({x},{y}) scale({k})" fill="none" stroke="{color}" stroke-width="{sw / k}" '
+          f'stroke-linecap="round" stroke-linejoin="round">{chemins}</g>')
+
+
+def puces(s, y, choisie=0):
+    c = s.c
+    x = 16
+    for i, (nom, ic) in enumerate([("Tout", None), ("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]):
+        w = len(nom) * 8 + (40 if ic or i == choisie else 28) + 6
+        if i == choisie:
+            s.rect(x, y, w, 34, 10, c.soft)
+            s.add(f'<path d="M{x + 14} {y + 17.5}l4 4 8-8" fill="none" stroke="{c.softText}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
+            s.add(t(x + 32, y + 22, nom, 14, c.softText, 500))
+        else:
+            s.rect(x + 0.5, y + 0.5, w - 1, 33, 10, None, c.faded, 1)
+            dessin(s, ic, x + 10, y + 8, c.text, 18, 1.6)
+            s.add(t(x + 34, y + 22, nom, 14, c.text))
+        x += w + 8
+
+
+def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, mairie=True):
+    c = s.c
+    h = 64 + 21 * len(titre) + (10 + 19 * len(extrait) if extrait else 0) + 18
+    if vignette:
+        h = max(h, 138)
+    s.rect(16, y, 380, h, 16, c.card)
+    if mairie:
+        s.add(f'<circle cx="50" cy="{y + 34}" r="18" fill="{c.soft}"/>')
+        dessin(s, MAIRIE, 39, y + 23, c.softText, 22, 1.6)
+    else:
+        s.add(f'<circle cx="50" cy="{y + 34}" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
+        dessin(s, MONTAGNE, 39, y + 23, c.text, 22, 1.6)
+    s.add(t(78, y + 30, source, 14, c.text, 500))
+    s.add(t(78, y + 48, date, 13, c.muted))
+    if nouveau:
+        s.rect(305.75, y + 18.75, 74.5, 22.5, 11, None, c.accent, 1.5)
+        s.add(t(343, y + 34.5, "Nouveau", 12, c.accent, 700, "middle"))
+    yy = y + 80
+    for l in titre:
+        s.add(t(32, yy, l, 16, c.text, 500)); yy += 21
+    if extrait:
+        yy += 6
+        for l in extrait:
+            s.add(t(32, yy, l, 14, c.muted)); yy += 19
+    if vignette:
+        s.rect(312, y + 66, 68, 56, 10, c.bg)
+        dessin(s, IMAGE, 334, y + 82, c.muted)
+    return y + h + 12
+
+
+def bandeau(s, y, icone, lignes, action="Réessayer"):
+    c = s.c
+    h = 30 + 19 * len(lignes)
+    s.rect(16, y, 380, h, 16, c.card)
+    dessin(s, icone, 32, y + h / 2 - 12, c.text)
+    yy = y + 25
+    for i, l in enumerate(lignes):
+        s.add(t(68, yy, l, 14 if i == 0 else 13, c.text if i == 0 else c.muted, 500 if i == 0 else 400)); yy += 19
+    s.add(t(380, y + h / 2 + 5, action, 14, c.accent, 500, "end"))
+    return y + h + 12
+
+
+def accueil_annonces(th, etat="normal"):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118)
+    y = 168
+    if etat == "hors-ligne":
+        y = bandeau(s, y, HORS_LIGNE, ["Pas de connexion", "Annonces de la vérification", "d'aujourd'hui à 8:02."])
+    if etat == "site":
+        y = bandeau(s, y, ALERTE, ["Le site de Catllar ne répond pas", "Ses annonces datent de la vérification", "d'hier à 18:04."])
+    y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 11:20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+              ["Travaux sur le réseau, route du Col.", "Pensez à faire des réserves."], nouveau=etat == "normal")
+    y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"],
+              nouveau=etat == "normal", vignette=True, mairie=False)
+    if etat == "normal":
+        y = carte(s, y, "Mairie de Catllar", "16 déc.", ["Marché de Noël sur la place,", "dimanche 20 décembre"],
+                  ["Vin chaud et artisans du village."])
+    y = carte(s, y, "CC Conflent Canigó", "15 déc.", ["Encombrants : inscriptions pour", "la collecte de janvier"],
+              vignette=True, mairie=False)
+    s.rect(0, 788, W, 127, 0, c.bg)
+    pied = {"normal": "Vérifié aujourd'hui à 12:00", "hors-ligne": "Vérifié aujourd'hui à 8:02",
+            "site": "Vérifié aujourd'hui à 12:00"}[etat]
+    s.add(t(206, 810, pied, 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 830, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
+def premiere_verification(th, hors_ligne=False):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    if hors_ligne:
+        dessin(s, HORS_LIGNE, 178, 300, c.faded, 56, 1.4)
+        s.add(t(206, 400, "Pas de connexion", 19, c.text, 500, "middle"))
+        s.add(t(206, 428, "Les annonces s'afficheront dès que le", 14, c.muted, 400, "middle"))
+        s.add(t(206, 448, "téléphone sera connecté à Internet.", 14, c.muted, 400, "middle"))
+        s.rect(131, 476, 150, 48, 16, None, c.line, 1)
+        s.add(t(206, 506, "Réessayer", 15, c.text, 500, "middle"))
+    else:
+        s.add(f'<circle cx="206" cy="340" r="20" fill="none" stroke="{c.soft}" stroke-width="4"/>')
+        s.add(f'<path d="M206 320a20 20 0 0 1 20 20" fill="none" stroke="{c.accent}" stroke-width="4" stroke-linecap="round"/>')
+        s.add(t(206, 400, "Première vérification…", 19, c.text, 500, "middle"))
+        s.add(t(206, 428, "L'appli lit les annonces de Fillols,", 14, c.muted, 400, "middle"))
+        s.add(t(206, 448, "de Catllar et du Conflent Canigó.", 14, c.muted, 400, "middle"))
+    s.add(t(206, 838, "Appli non officielle : la source fait foi.", 13, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
               ("08-a-propos", apropos), ("09-a-propos-bibliotheques", lambda th: apropos(th, True)),
-              ("10-quoi-de-neuf", quoi_de_neuf)]
+              ("10-quoi-de-neuf", quoi_de_neuf),
+              ("11-accueil-annonces", accueil_annonces),
+              ("12-accueil-hors-ligne", lambda th: accueil_annonces(th, "hors-ligne")),
+              ("13-accueil-site-muet", lambda th: accueil_annonces(th, "site")),
+              ("14-premiere-verification", premiere_verification),
+              ("15-premiere-hors-ligne", lambda th: premiere_verification(th, True))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

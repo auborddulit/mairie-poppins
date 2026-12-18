@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Exemple inventé, dans la forme d'un flux WordPress. -->
+<rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/">
+<channel>
+	<title>Mairie de Catllar</title>
+	<atom:link href="https://catllar.fr/feed/" rel="self" type="application/rss+xml" />
+	<link>https://catllar.fr</link>
+	<description>Le site de la commune</description>
+	<lastBuildDate>Wed, 16 Dec 2026 17:30:00 +0000</lastBuildDate>
+	<language>fr-FR</language>
+	<generator>https://wordpress.org/?v=6.9</generator>
+	<item>
+		<title>Marché de Noël sur la place, dimanche 20 décembre</title>
+		<link>https://catllar.fr/marche-de-noel-sur-la-place/</link>
+		<dc:creator><![CDATA[mairie]]></dc:creator>
+		<pubDate>Wed, 16 Dec 2026 17:30:00 +0000</pubDate>
+		<category><![CDATA[Actualités]]></category>
+		<guid isPermaLink="false">https://catllar.fr/?p=1234</guid>
+		<description><![CDATA[Vin chaud et artisans du village, de 10&nbsp;h à 18&nbsp;h. L&#8217;association des parents d&#8217;élèves tiendra un stand de crêpes [&hellip;]]]></description>
+		<content:encoded><![CDATA[<p><img decoding="async" src="https://catllar.fr/wp-content/uploads/2026/12/marche-noel.jpg" alt="" /></p>
+<p>Vin chaud et artisans du village, de 10&nbsp;h à 18&nbsp;h.</p>
+<p>L&#8217;association des parents d&#8217;élèves tiendra un stand.</p>]]></content:encoded>
+	</item>
+	<item>
+		<title>Fermeture du secrétariat de mairie &#8211; vacances</title>
+		<link>https://catllar.fr/fermeture-du-secretariat/</link>
+		<pubDate>Mon, 7 Dec 2026 09:05:00 +0000</pubDate>
+		<guid isPermaLink="false">https://catllar.fr/?p=1220</guid>
+		<description><![CDATA[<p>Le secrétariat sera fermé <img src="https://s.w.org/images/core/emoji/17.0.2/72x72/26a0.png" alt="⚠" class="wp-smiley" style="height: 1em; max-height: 1em;" /> du 28 au 31 décembre.</p>
+<p>The post <a href="https://catllar.fr/fermeture-du-secretariat/">Fermeture du secrétariat de mairie &#8211; vacances</a> first appeared on <a href="https://catllar.fr">Mairie de Catllar</a>.</p>]]></description>
+	</item>
+</channel>
+</rss>

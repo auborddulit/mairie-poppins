@@ -17,6 +17,14 @@
     <string name="bibliotheque_activity" translatable="false">AndroidX Activity</string>
     <string name="bibliotheque_appcompat" translatable="false">AndroidX AppCompat</string>
     <string name="bibliotheque_core" translatable="false">AndroidX Core</string>
+    <string name="bibliotheque_lifecycle" translatable="false">AndroidX Lifecycle</string>
+    <string name="bibliotheque_serialization" translatable="false">kotlinx.serialization</string>
+    <string name="source_fillols" translatable="false">Mairie de Fillols</string>
+    <string name="source_fillols_court" translatable="false">Fillols</string>
+    <string name="source_catllar" translatable="false">Mairie de Catllar</string>
+    <string name="source_catllar_court" translatable="false">Catllar</string>
+    <string name="source_cc" translatable="false">CC Conflent Canigó</string>
+    <string name="source_cc_court" translatable="false">Conflent Canigó</string>
 
     <string name="app_name_essai">Mairie Poppins (test)</string>
     <string name="signature">A spoonful of sugar helps the news go down.</string>
@@ -27,6 +35,26 @@
     <string name="non_officielle_court">Unofficial app: the source is authoritative.</string>
     <string name="menu_verifier">Check now</string>
     <string name="menu_tout_lu">Mark all as read</string>
+    <string name="filtre_tout">All</string>
+    <string name="nouveau">New</string>
+    <string name="ouvrir_annonce">Open on the original website</string>
+    <string name="tout_marque_lu">All marked as read</string>
+    <string name="date_aujourdhui">Today, %1$s</string>
+    <string name="date_hier">Yesterday</string>
+    <string name="verifie_aujourdhui">Checked today at %1$s</string>
+    <string name="verifie_hier">Checked yesterday at %1$s</string>
+    <string name="verifie_le">Checked on %1$s at %2$s</string>
+    <string name="pas_de_connexion">No connection</string>
+    <string name="reessayer">Retry</string>
+    <string name="annonces_verif_aujourdhui">Notices from today’s check at %1$s.</string>
+    <string name="annonces_verif_hier">Notices from yesterday’s check at %1$s.</string>
+    <string name="annonces_verif_le">Notices from the check on %1$s at %2$s.</string>
+    <string name="site_muet">%1$s: the website is not responding</string>
+    <string name="flux_illisible">%1$s: the notice feed can’t be read</string>
+    <string name="source_jamais_lue">No notice read from it yet.</string>
+    <string name="premiere_verif_titre">First check…</string>
+    <string name="premiere_verif_texte">The app is reading the notices from Fillols, Catllar and Conflent Canigó.</string>
+    <string name="premiere_hors_ligne_texte">Notices will show up as soon as the phone is connected to the Internet.</string>
 
     <!-- Réglages -->
     <string name="langue_aide">“System” follows the phone’s language.</string>
@@ -39,6 +67,13 @@
     <string name="bibliotheque_kit">auborddulit’s graphics kit</string>
     <string name="bibliotheque_compose">Jetpack Compose and Material 3</string>
     <string name="bibliotheque_kotlin">Kotlin and kotlinx.coroutines</string>
+    <string name="envoi_sources_titre">The websites of the sources</string>
+    <string name="envoi_sources_texte">%1$s · to read the notices, when the app opens (at most every 3 hours) or when you ask.</string>
+    <string name="envoi_images_titre">Notice images</string>
+    <string name="envoi_images_texte">The server hosting them, sometimes not the source’s own · along with the notices.</string>
+    <string name="envoi_pages_titre">Original pages</string>
+    <string name="envoi_pages_texte">When you tap a notice, your browser opens its page.</string>
+    <string name="envoi_ua">Each request says “MairiePoppins” and the app version, nothing else about you.</string>
     <string name="liste_ouverte">List open</string>
     <string name="liste_fermee">List closed</string>
     <string name="lien_impossible">No app can open this link. Install a web browser to open it.</string>

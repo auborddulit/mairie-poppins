@@ -1,0 +1,70 @@
+package io.github.auborddulit.mairiepoppins.ui
+
+import android.text.format.DateFormat
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import io.github.auborddulit.mairiepoppins.R
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+/** Où tombe une date par rapport à aujourd'hui. */
+enum class Jour { AUJOURDHUI, HIER, CETTE_ANNEE, AVANT }
+
+fun jour(ms: Long, maintenant: Long, zone: ZoneId = ZoneId.systemDefault()): Jour {
+    val d = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+    val ajd = Instant.ofEpochMilli(maintenant).atZone(zone).toLocalDate()
+    return when {
+        d == ajd || d.isAfter(ajd) -> Jour.AUJOURDHUI
+        d == ajd.minusDays(1) -> Jour.HIER
+        d.year == ajd.year -> Jour.CETTE_ANNEE
+        else -> Jour.AVANT
+    }
+}
+
+private fun locale(): Locale = Locale.getDefault()
+
+@Composable
+private fun langue(): Locale = LocalConfiguration.current.locales[0] ?: locale()
+
+@Composable
+fun heure(ms: Long): String =
+    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(langue()).format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
+
+/** « 15 déc. » (ou « 15 déc. 2025 » pour une autre année). */
+@Composable
+fun jourEtMois(ms: Long, avecAnnee: Boolean): String {
+    val l = langue()
+    val motif = DateFormat.getBestDateTimePattern(l, if (avecAnnee) "dMMMy" else "dMMM")
+    return DateTimeFormatter.ofPattern(motif, l).format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate())
+}
+
+/** Date d'une carte : « Aujourd'hui, 11:20 », « Hier », « 15 déc. ». */
+@Composable
+fun dateDeCarte(ms: Long, maintenant: Long): String = when (jour(ms, maintenant)) {
+    Jour.AUJOURDHUI -> stringResource(R.string.date_aujourdhui, heure(ms))
+    Jour.HIER -> stringResource(R.string.date_hier)
+    Jour.CETTE_ANNEE -> jourEtMois(ms, false)
+    Jour.AVANT -> jourEtMois(ms, true)
+}
+
+/** « Vérifié aujourd'hui à 12:00 », « Vérifié hier à 18:02 », « Vérifié le 15 déc. à 18:02 ». */
+@Composable
+fun verifieLe(ms: Long, maintenant: Long): String = when (jour(ms, maintenant)) {
+    Jour.AUJOURDHUI -> stringResource(R.string.verifie_aujourdhui, heure(ms))
+    Jour.HIER -> stringResource(R.string.verifie_hier, heure(ms))
+    Jour.CETTE_ANNEE -> stringResource(R.string.verifie_le, jourEtMois(ms, false), heure(ms))
+    Jour.AVANT -> stringResource(R.string.verifie_le, jourEtMois(ms, true), heure(ms))
+}
+
+/** « Annonces de la vérification d'aujourd'hui à 8:02. », etc. */
+@Composable
+fun annoncesDeLaVerification(ms: Long, maintenant: Long): String = when (jour(ms, maintenant)) {
+    Jour.AUJOURDHUI -> stringResource(R.string.annonces_verif_aujourdhui, heure(ms))
+    Jour.HIER -> stringResource(R.string.annonces_verif_hier, heure(ms))
+    Jour.CETTE_ANNEE -> stringResource(R.string.annonces_verif_le, jourEtMois(ms, false), heure(ms))
+    Jour.AVANT -> stringResource(R.string.annonces_verif_le, jourEtMois(ms, true), heure(ms))
+}

@@ -15,5 +15,7 @@ val BIBLIOTHEQUES = listOf(
     Bibliotheque(R.string.bibliotheque_activity, R.string.licence_apache),
     Bibliotheque(R.string.bibliotheque_appcompat, R.string.licence_apache),
     Bibliotheque(R.string.bibliotheque_core, R.string.licence_apache),
+    Bibliotheque(R.string.bibliotheque_lifecycle, R.string.licence_apache),
+    Bibliotheque(R.string.bibliotheque_serialization, R.string.licence_apache),
     Bibliotheque(R.string.bibliotheque_kotlin, R.string.licence_apache),
 )

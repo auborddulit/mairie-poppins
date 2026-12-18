@@ -17,6 +17,7 @@ C'est une appli **non officielle** : elle le dit sur l'accueil et dans « À pro
 | Mairie de Catllar | Actualités de [catllar.fr](https://catllar.fr/) | Le flux RSS `https://catllar.fr/feed/` |
 | Vigilance Météo-France | Niveau de vigilance des Pyrénées-Orientales (aujourd'hui et demain) | L'API publique « Bulletin Vigilance » de Météo-France (voir question 1) |
 | Crues de la Têt | Niveau de vigilance crues et hauteur d'eau à Prades | Vigicrues et l'API Hub'Eau Hydrométrie (sans compte), station Prades [Pont amont Seuges] |
+| Feux de forêt | Niveau de danger feux de forêt du jour, et accès aux massifs des Pyrénées-Orientales (ouverts, réglementés, fermés) | Sources officielles à trouver et vérifier avant de coder (étape à part, après les crues) |
 
 - **PanneauPocket** : les 45 communes de la CC y publient. Ses mentions légales interdisent de reprendre son contenu sans autorisation : l'appli ne le lit **pas** tant que PanneauPocket n'a pas donné son accord par écrit. Un message leur demandant cette autorisation a été rédigé en décembre 2026.
 - La fabrique produit aussi un flux pour **Prades**, que l'on pourra ajouter par « Ajouter une source ».
@@ -45,9 +46,14 @@ Maquettes : `docs/maquettes/` (clair et sombre).
    - le titre, le début du texte, et une vignette s'il y a une image.
    - En bas : « Vérifié à 12:00 · prochaine vérification vers 18:00 » et « Appli non officielle : la source fait foi. »
    - Menu ⋮ : « Vérifier maintenant », « Tout marquer comme lu ».
+   - En ouvrant l'appli, elle vérifie les sources si la dernière vérification date de plus de 3 heures. On peut aussi tirer la liste vers le bas pour vérifier.
+   - Une source qui ne répond pas, ou dont le flux est illisible, est signalée par un bandeau au-dessus des annonces ; ses annonces déjà reçues restent affichées.
+   - Avant que l'écran « Annonce » n'existe (étape 3), toucher une carte ouvre la page d'origine dans le navigateur.
+   - Maquettes de l'étape 2 : `11-accueil-annonces`, `12-accueil-hors-ligne`, `13-accueil-site-muet`, `14-premiere-verification`, `15-premiere-hors-ligne`.
 2. **Annonce** (`02-annonce`) : flèche retour, « Annonce », bouton Partager. La source et la date, le titre, l'image, le texte entier, les pièces jointes (PDF), et le bouton principal « Voir sur le site d'origine ».
 3. **Réglages** (`03-reglages`), dans l'ordre du guide du kit :
    - **Sources suivies** : une ligne par source, avec son icône, son nom, son adresse et une **cloche** à droite. Toucher la cloche active ou coupe les notifications de cette source seule ; les annonces restent sur l'accueil dans tous les cas. Toucher la ligne ouvre l'écran de la source. Dernière ligne : « Ajouter une source ».
+   - **Adresse du flux** : sur l'écran de chaque source, l'adresse lue peut être changée (« Enregistrer et tester ») et l'adresse d'origine rétablie (« Rétablir l'adresse d'origine »). De même pour la station des crues. Avec une nouvelle adresse, l'appli repart de zéro pour cette source, sans marquer « Nouveau » ce qui était déjà publié.
    - **Notifications** : « Vérifié 4 fois par jour, vers 8 h, 12 h, 18 h et 21 h » et « Vérifier ».
    - **Apparence** (section commune du kit), puis **L'appli** → « À propos ».
 4. **Écran d'une source** (`04-source`) : on y arrive en touchant la source dans Réglages, ou son nom sur une annonce. En haut, le nom et la **cloche** (la même que dans Réglages). Puis, l'un sous l'autre :
@@ -61,7 +67,7 @@ Maquettes : `docs/maquettes/` (clair et sombre).
 - L'appli vérifie les sources **4 fois par jour**, vers 8 h, 12 h, 18 h et 21 h, et seulement quand il y a du réseau (WorkManager). Pas de service Google : rien ne pousse les annonces vers le téléphone, c'est l'appli qui va voir.
 - **Les notifications se règlent source par source** : la cloche dans Réglages, ou « Me prévenir » sur l'écran de la source. Les deux règlent la même chose.
 - Une notification par nouvelle annonce, avec le nom de la source et le titre. Toucher la notification ouvre l'annonce. Chaque source a son propre canal de notification Android, pour qu'on puisse aussi la régler depuis les réglages du téléphone.
-- Au premier lancement, rien n'est notifié pour les annonces déjà publiées : seules les suivantes le sont.
+- Au premier lancement, rien n'est notifié pour les annonces déjà publiées : seules les suivantes le sont. Elles ne sont pas non plus marquées « Nouveau ».
 - Une vigilance Météo-France ou crues n'est notifiée que lorsque le niveau passe au jaune ou plus, ou change.
 
 ## 5. Règles
@@ -81,6 +87,7 @@ Maquettes : `docs/maquettes/` (clair et sombre).
 | Ce qui part | Vers qui | Quand |
 |---|---|---|
 | Une demande de flux (l'adresse IP du téléphone est vue par le site) | Chaque source suivie : conflentcanigo.fr, catllar.fr, Météo-France, Hub'Eau / Vigicrues, et GitHub Pages pour les flux fabriqués | À chaque vérification |
+| Une demande d'image, pour la vignette d'une carte | Le site qui publie l'image (par exemple `static.wixstatic.com` pour la CC) | À la vérification, une seule fois par image ; elle est ensuite gardée, réduite, sur le téléphone |
 | Une demande de la page d'une annonce | Le site d'origine de l'annonce | Quand on ouvre une annonce d'un flux fabriqué |
 | Une demande de PDF | Le site qui publie le PDF | Quand on touche un document |
 | Une demande des infos pratiques | L'annuaire du service public | Au plus une fois par semaine, par source |
@@ -96,6 +103,6 @@ Rien d'autre : ni position, ni identifiant, ni statistique. Les annonces et les 
 
 ## 8. Questions ouvertes
 
-1. **Vigilance Météo-France** : l'API publique demande un compte gratuit et une clé. Une clé ne peut pas aller dans le dépôt public. Choix possibles : chaque utilisateur colle sa propre clé dans l'appli, ou on trouve une autre source ouverte. À trancher avant de coder cette source.
+1. **Vigilance Météo-France** : l'API publique demande un compte gratuit et une clé. Une clé ne peut pas aller dans le dépôt public. Choix possibles : chaque utilisateur colle sa propre clé dans l'appli, ou on trouve une autre source ouverte. À trancher avant de coder cette source. Piste : la fabrique `flux-conflent` publie déjà un flux `vigilance-66.xml`, fabriqué avec une clé gardée dans ses secrets ; l'appli pourrait le lire comme les autres flux.
 2. **fillols.fr** n'a pas de flux RSS : la fabrique en fait un (§ 2 bis). Si la mairie en ouvre un, on le prendra à la place. fillols.fr n'affiche ni `robots.txt` ni mentions légales ; prades.com autorise les robots mais réserve la reproduction (d'où son flux sans extrait).
 3. **Signature** : « Un panneau de sucre aide la nouvelle à passer. » à confirmer, avec sa version anglaise.

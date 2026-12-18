@@ -52,7 +52,7 @@ Je ne suis pas développeur. Je travaille depuis le navigateur et je teste sur u
 - `CHANGELOG.md` : `## X.Y — AAAA-MM-JJ`, puis `### Français` et `### English`, une ligne par changement commençant par « - », autant de lignes dans les deux langues (un essai le vérifie). Il est copié dans l'APK pour « Quoi de neuf ».
 - Compte rendu de fin d'étape : ce qui change pour moi, ce qui a été vérifié et comment, ce que je dois tester sur mon téléphone.
 
-Étapes : 1. squelette ; 2. flux RSS et accueil ; 3. écran Annonce ; 4. Sources suivies et écran d'une source ; 5. vérifications de fond et notifications ; 6. crues de la Têt (Hub'Eau).
+Étapes : 1. squelette ; 2. flux RSS et accueil ; 3. écran Annonce ; 4. Sources suivies et écran d'une source ; 5. vérifications de fond et notifications ; 6. crues de la Têt (Hub'Eau) ; 7. feux de forêt (danger du jour et accès aux massifs : chercher les sources officielles avant de coder).
 
 ## Décisions et pièges (à compléter)
 
@@ -65,6 +65,12 @@ Je ne suis pas développeur. Je travaille depuis le navigateur et je teste sur u
 - **Icône** : `branding/arcticons/mairie_poppins.svg` est la source ; `outils/svg_vers_vector.py` refait `ic_trait.xml` et `ic_launcher_premier_plan.xml`. Le fond de l'icône (`icone_fond`, Prune clair) est fixé dans `values/icone.xml`, sans version sombre, pour que le trait blanc reste lisible.
 - **Kit sans numéro de version** : `BRANCHER-LE-KIT.md` cite `v0.1.0`, qui n'existe pas encore ; le sous-module pointe sur un commit de `main` du kit.
 - **Outil de maquettes du kit** : il écrit un `__pycache__` suivi par Git dans le kit ; `outils/maquettes.py` l'en empêche. Vérifier `git -C kit-graphisme-app status` après usage.
-- **GitHub depuis la session** : les chemins `actions/…` de l'API sont refusés par le proxy (pas de journaux ni de secrets) ; lire le résultat par `repos/…/commits/<sha>/check-runs` et `repos/…/check-runs/<id>/annotations`. La fabrication ne se lance que sur une demande de fusion (ou sur `main`).
+- **GitHub depuis la session** : lire le résultat par `repos/…/commits/<sha>/check-runs` ; le journal d'une fabrication se lit avec `repos/…/actions/jobs/<id du check-run>/logs` (refusé à l'étape 1, accepté à l'étape 2). La fabrication ne se lance que sur une demande de fusion (ou sur `main`).
 - **Fabriquer dans la session** : possible en téléchargeant les outils Android (`dl.google.com` est autorisé) dans le dossier temporaire, puis `./gradlew test lint assembleRelease` avec `ANDROID_HOME` ; plus rapide pour trouver les erreurs, mais GitHub reste le juge.
 - **Essais** : avec l'Android Gradle Plugin 9, `test` ne lance que les essais de la variante debug.
+- **Version** : on reste en `0.1` (choix de l'étape 2) ; le journal ajoute ses lignes dans la section `0.1`.
+- **Flux** : `flux/LecteurFlux.kt` lit RSS et Atom avec le lecteur XML d'Android (`Xml.newPullParser()`) ; les essais utilisent kxml2 (BSD, essais seulement) et un petit serveur web local (`ServeurDEssai`). Annonces rangées dans `annonces.json` (kotlinx.serialization), vignettes réduites dans le cache.
+- **Adresses modifiables** : `Reglages.adresseFlux(source)` donne l'adresse choisie ou celle d'origine (`Sources.kt`). L'écran pour la changer viendra à l'étape 4 ; une nouvelle adresse fait repartir la source de zéro, sans « Nouveau ».
+- **Sites des sources depuis la session** : auborddulit.github.io, www.conflentcanigo.fr et catllar.fr ont été autorisés le 2026-12-18 (environnement de la session). Les flux d'exemple de `app/src/test/resources/flux/` sont inventés, mais à la forme des vrais flux (comparés ce jour-là). Pièges vus : émojis en images et phrase « The post … first appeared on … » chez WordPress, caractères invisibles dans les titres Wix, et dans le flux fabriqué de Fillols toutes les annonces ont la même date (celle où la fabrique les a vues).
+- **Vigilance** : `flux-conflent` publie déjà `vigilance-66.xml` (clé gardée dans ses secrets) ; à proposer quand on traitera la question n° 1.
+- **Essais qui relisent des fichiers** (`CHANGELOG.md`, `strings.xml`) : déclarés comme entrées de la tâche `test` dans `app/build.gradle.kts`, sinon Gradle ne les relance pas après une retouche.

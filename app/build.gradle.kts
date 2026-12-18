@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 // Version façon commune (guide du kit, § 13) : X.Y décidé ici, N = numéro de fabrication GitHub.
@@ -110,6 +111,12 @@ val copierJournal = tasks.register<CopierJournal>("copierJournal") {
     journal.set(layout.projectDirectory.file("../CHANGELOG.md"))
 }
 
+// Des essais relisent le vrai journal et les textes de l'appli : Gradle doit les relancer quand ils changent.
+tasks.withType<Test>().configureEach {
+    inputs.file(layout.projectDirectory.file("../CHANGELOG.md")).withPropertyName("journal").withPathSensitivity(PathSensitivity.NONE)
+    inputs.dir(layout.projectDirectory.dir("src/main/res")).withPropertyName("textes").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 androidComponents {
     onVariants { variante ->
         variante.sources.assets?.addGeneratedSourceDirectory(copierJournal, CopierJournal::sortie)
@@ -123,6 +130,12 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    // Lecteur XML d'Android, pour lire les flux dans les essais (hors du téléphone). Licence de type BSD.
+    testImplementation("net.sf.kxml:kxml2:2.3.0")
 }

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Étape 1 : aucune permission, l'appli ne se connecte pas encore à Internet. -->
+    <!-- Lire les flux des sources et leurs images. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Savoir s'il y a du réseau avant d'aller voir les sites. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="true"

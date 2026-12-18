@@ -1,0 +1,46 @@
+package io.github.auborddulit.mairiepoppins.ui
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+import io.github.auborddulit.mairiepoppins.flux.Genre
+
+/**
+ * Icônes propres à l'appli, au trait comme celles du kit (24 × 24, trait de 1,8, bouts ronds).
+ * Elles prennent la couleur qu'on leur donne (`tint`). Le kit n'a pas (encore) ces dessins.
+ */
+object Icones {
+    val Mairie: ImageVector by lazy {
+        icone("Mairie", "M3.5 20.5h17M5.5 20.5V11h13v9.5M4 11l8-5 8 5", "M9 20.5v-5.5M12 20.5v-5.5M15 20.5v-5.5", "M12 6V2.5l3 1-3 1")
+    }
+    val Montagne: ImageVector by lazy {
+        icone("Montagne", "M2.5 19.5l6.5-10 3.5 5 2.5-3.5 6.5 8.5z", "M7 12.6l2-3 1.5 2.2M13.6 12.5l1.4-1.5 1.6 2")
+    }
+    val Image: ImageVector by lazy {
+        icone("Image", "M5.5 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
+            "M7.4 10a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0z", "M4 17l5-4.5 4 3.5 2.5-2 4.5 3.5")
+    }
+    val HorsLigne: ImageVector by lazy {
+        icone("HorsLigne", "M7 18h10.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.6 9.2 4.4 4.4 0 0 0 7 18z", "M4 4l16 16")
+    }
+    val Alerte: ImageVector by lazy { icone("Alerte", "M12 4l9 16H3z", "M12 10v4.5M12 17.2v.1") }
+
+    fun pour(genre: Genre): ImageVector = when (genre) {
+        Genre.MAIRIE -> Mairie
+        Genre.INTERCOMMUNALITE -> Montagne
+    }
+
+    private fun icone(nom: String, vararg chemins: String): ImageVector =
+        ImageVector.Builder(nom, 24.dp, 24.dp, 24f, 24f).apply {
+            chemins.forEach {
+                addPath(
+                    pathData = addPathNodes(it), stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f,
+                    strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
+                )
+            }
+        }.build()
+}
