@@ -65,7 +65,7 @@ Je ne suis pas développeur. Je travaille depuis le navigateur et je teste sur u
 - **Icône** : `branding/arcticons/mairie_poppins.svg` est la source ; `outils/svg_vers_vector.py` refait `ic_trait.xml` et `ic_launcher_premier_plan.xml`. Le fond de l'icône (`icone_fond`, Prune clair) est fixé dans `values/icone.xml`, sans version sombre, pour que le trait blanc reste lisible.
 - **Kit sans numéro de version** : `BRANCHER-LE-KIT.md` cite `v0.1.0`, qui n'existe pas encore ; le sous-module pointe sur un commit de `main` du kit.
 - **Outil de maquettes du kit** : il écrit un `__pycache__` suivi par Git dans le kit ; `outils/maquettes.py` l'en empêche. Vérifier `git -C kit-graphisme-app status` après usage.
-- **GitHub depuis la session** : les chemins `actions/…` de l'API sont refusés par le proxy (pas de journaux ni de secrets) ; lire le résultat par `repos/…/commits/<sha>/check-runs` et `repos/…/check-runs/<id>/annotations`. La fabrication ne se lance que sur une demande de fusion (ou sur `main`).
+- **GitHub depuis la session** : lire le résultat par `repos/…/commits/<sha>/check-runs` ; le journal d'une fabrication se lit avec `repos/…/actions/jobs/<id du check-run>/logs` (refusé à l'étape 1, accepté à l'étape 2). La fabrication ne se lance que sur une demande de fusion (ou sur `main`).
 - **Fabriquer dans la session** : possible en téléchargeant les outils Android (`dl.google.com` est autorisé) dans le dossier temporaire, puis `./gradlew test lint assembleRelease` avec `ANDROID_HOME` ; plus rapide pour trouver les erreurs, mais GitHub reste le juge.
 - **Essais** : avec l'Android Gradle Plugin 9, `test` ne lance que les essais de la variante debug.
 - **Version** : on reste en `0.1` (choix de l'étape 2) ; le journal ajoute ses lignes dans la section `0.1`.
@@ -73,3 +73,4 @@ Je ne suis pas développeur. Je travaille depuis le navigateur et je teste sur u
 - **Adresses modifiables** : `Reglages.adresseFlux(source)` donne l'adresse choisie ou celle d'origine (`Sources.kt`). L'écran pour la changer viendra à l'étape 4 ; une nouvelle adresse fait repartir la source de zéro, sans « Nouveau ».
 - **Sites des sources depuis la session** : conflentcanigo.fr, catllar.fr et auborddulit.github.io sont refusés par le proxy ; les flux d'exemple de `app/src/test/resources/flux/` sont inventés d'après la forme connue (Wix, WordPress, fabrique).
 - **Vigilance** : `flux-conflent` publie déjà `vigilance-66.xml` (clé gardée dans ses secrets) ; à proposer quand on traitera la question n° 1.
+- **Essais qui relisent des fichiers** (`CHANGELOG.md`, `strings.xml`) : déclarés comme entrées de la tâche `test` dans `app/build.gradle.kts`, sinon Gradle ne les relance pas après une retouche.
