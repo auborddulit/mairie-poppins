@@ -10,12 +10,16 @@ import io.github.auborddulit.mairiepoppins.R
  */
 enum class Genre { ALERTE, INTERCOMMUNALITE, MAIRIE }
 
+/** Pour une source d'alerte (genre ALERTE) : ce qu'elle annonce, qui choisit son icône et son écran. */
+enum class TypeAlerte { CRUES, FEUX }
+
 /**
  * Une source d'annonces. [adresseFlux] est l'adresse d'origine ; on peut la remplacer dans
  * l'appli (voir Reglages.adresseFlux), et la rétablir.
  * [fluxFabrique] : flux fabriqué par auborddulit/flux-conflent (le texte entier se lit sur la page d'origine).
  * [adresseDocuments] : flux des PDF publiés sur le site (« Documents publiés »), s'il y en a un.
  * [annuaire] : identifiant de la fiche dans l'annuaire du service public (infos pratiques).
+ * [alerte] : pour une source d'alerte, ce qu'elle annonce (crues, feux).
  * [parDefaut] : suivie sur l'accueil et à cloche dès l'installation. Une source ajoutée plus tard arrive
  * sans (choix de l'étape 5) : on la choisit soi-même.
  */
@@ -29,6 +33,7 @@ data class Source(
     val fluxFabrique: Boolean,
     val adresseDocuments: String? = null,
     val annuaire: String? = null,
+    val alerte: TypeAlerte? = null,
     val parDefaut: Boolean = false,
 )
 
@@ -65,11 +70,22 @@ object Sources {
     val CRUES_TET = Source(
         id = "crues-tet", nom = R.string.source_crues_tet, nomCourt = R.string.source_crues_tet_court, genre = Genre.ALERTE,
         adresseFlux = "https://auborddulit.github.io/flux-conflent/crues-tet.xml",
-        site = "https://www.vigicrues.gouv.fr/territoire/21", fluxFabrique = false,
+        site = "https://www.vigicrues.gouv.fr/territoire/21", fluxFabrique = false, alerte = TypeAlerte.CRUES,
+    )
+
+    /**
+     * Feux de forêt : flux fabriqué par flux-conflent, en saison (juin à septembre). Le danger de feux du département
+     * (Météo-France, Météo des forêts, dès « modéré ») et l'accès au massif du Conflent (carte des préfectures,
+     * orange et rouge). Une entrée = des jours qui se suivent au même niveau. Vide hors saison.
+     */
+    val FEUX_66 = Source(
+        id = "feux-66", nom = R.string.source_feux, nomCourt = R.string.source_feux_court, genre = Genre.ALERTE,
+        adresseFlux = "https://auborddulit.github.io/flux-conflent/feux-66.xml",
+        site = "https://www.risque-prevention-incendie.fr/pyrenees-orientales", fluxFabrique = false, alerte = TypeAlerte.FEUX,
     )
 
     /** Dans l'ordre des puces de l'accueil : les alertes d'abord. */
-    val TOUTES = listOf(CRUES_TET, FILLOLS, CATLLAR, CONFLENT_CANIGO)
+    val TOUTES = listOf(FEUX_66, CRUES_TET, FILLOLS, CATLLAR, CONFLENT_CANIGO)
 
     fun parId(id: String): Source? = TOUTES.firstOrNull { it.id == id }
 }

@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 import io.github.auborddulit.mairiepoppins.flux.Genre
+import io.github.auborddulit.mairiepoppins.flux.Source
+import io.github.auborddulit.mairiepoppins.flux.TypeAlerte
 
 /**
  * Icônes propres à l'appli, au trait comme celles du kit (24 × 24, trait de 1,8, bouts ronds).
@@ -52,6 +54,18 @@ object Icones {
     val Vague: ImageVector by lazy {
         icone("Vague", "M3 15c3-3 6 3 9 0s6 3 9 0", "M3 19.5c3-3 6 3 9 0s6 3 9 0", "M12 3v8M8.5 7.5L12 11l3.5-3.5")
     }
+
+    /** Feux de forêt : une flamme. */
+    val Flamme: ImageVector by lazy {
+        icone(
+            "Flamme",
+            "M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.9 1.6 1.2 2.9 1.1 4.2 1.7-1.3 2.9-3.6 2.7-7.2 3.2 2.3 5.6 6 5.6 10.6 0 4-2.7 6.9-6.5 6.9z",
+            "M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.8 1.6-2.7 2.3-4.3 1.6 1.2 3.3 2.5 3.3 4.4 0 1.6-1.1 2.7-2.8 2.7z",
+        )
+    }
+
+    /** L'icône d'une source : celle de son genre, ou de son alerte (flamme pour les feux). */
+    fun pour(source: Source): ImageVector = if (source.alerte == TypeAlerte.FEUX) Flamme else pour(source.genre)
 
     fun pour(genre: Genre): ImageVector = when (genre) {
         Genre.MAIRIE -> Mairie
