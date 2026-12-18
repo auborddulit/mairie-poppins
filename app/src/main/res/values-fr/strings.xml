@@ -178,12 +178,10 @@
     <string name="quand_aujourdhui">aujourd\'hui à %1$s</string>
     <string name="quand_hier">hier à %1$s</string>
     <string name="quand_le">le %1$s à %2$s</string>
-    <string name="voir">Voir</string>
-    <string name="vigilance_crues">Vigilance crues</string>
     <string name="crues_etat_vert">Pas de vigilance (vert)</string>
-    <string name="crues_etat_jaune">Vigilance jaune</string>
-    <string name="crues_etat_orange">Vigilance orange</string>
-    <string name="crues_etat_rouge">Vigilance rouge</string>
+    <string name="crues_etat_jaune">Vigilance crues jaune</string>
+    <string name="crues_etat_orange">Vigilance crues orange</string>
+    <string name="crues_etat_rouge">Vigilance crues rouge</string>
     <string name="crues_aucun_changement">Aucun changement de couleur reçu</string>
     <string name="crues_depuis">depuis %1$s</string>
     <string name="crues_retour_au_vert">retour au vert %1$s</string>
@@ -250,4 +248,10 @@
     <string name="voir_sur_meteo_france">Voir sur Météo-France</string>
     <string name="donnees_meteo_titre">Vigilance météo\u00A0: Météo-France</string>
     <string name="donnees_meteo_texte">Vigilance des Pyrénées-Orientales, sous Licence Ouverte 2.0</string>
+
+    <!-- Harmonisation de l'interface -->
+    <string name="alertes_en_cours">Alertes en cours</string>
+    <string name="filtre_alertes">Alertes</string>
+    <string name="crues_retour_vert_titre">Retour au vert</string>
+    <string name="changement_detail">%1$s · %2$s</string>
 </resources>

@@ -25,8 +25,11 @@ PRUNE = {
     "clair": dict(accent="#6750A4", on="#FFFFFF", soft="#EDE7F6", softText="#4F378B"),
     "sombre": dict(accent="#D0BCFF", on="#21005D", soft="#2B2340", softText="#E0D2FF"),
 }
+# Rouge de sens (guide, § 3 ; Kit.couleurs.erreur) : ne change jamais avec l'accent.
+ERREUR = {"clair": dict(err="#B3261E"), "sombre": dict(err="#F2B8B5")}
 for th in k.THEMES:
     k.THEMES[th].update(PRUNE[th])
+    k.THEMES[th].update(ERREUR[th])
 
 MP = ('<rect x="5" y="21" width="28" height="15" rx="1.5"/>'
       '<path d="M9 26h16M9 30.5h11M10 36v7M28 36v7"/>'
@@ -212,6 +215,7 @@ MONTAGNE = '<path d="M2.5 19.5l6.5-10 3.5 5 2.5-3.5 6.5 8.5z"/><path d="M7 12.6l
 IMAGE = '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 2.5-2 4.5 3.5"/>'
 HORS_LIGNE = '<path d="M7 18h10.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.6 9.2 4.4 4.4 0 0 0 7 18z"/><path d="M4 4l16 16"/>'
 ALERTE = '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>'
+VAGUE = '<path d="M3 15c3-3 6 3 9 0s6 3 9 0"/><path d="M3 19.5c3-3 6 3 9 0s6 3 9 0"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'
 NUAGE = '<path d="M7 15h10.5a3.5 3.5 0 0 0 .3-7 5.5 5.5 0 0 0-10.6 1A3 3 0 0 0 7 15z"/><path d="M12.5 12.5l-2 4h3l-2 4"/>'
 FLAMME = '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.9 1.6 1.2 2.9 1.1 4.2 1.7-1.3 2.9-3.6 2.7-7.2 3.2 2.3 5.6 6 5.6 10.6 0 4-2.7 6.9-6.5 6.9z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.8 1.6-2.7 2.3-4.3 1.6 1.2 3.3 2.5 3.3 4.4 0 1.6-1.1 2.7-2.8 2.7z"/>'
 
@@ -222,10 +226,10 @@ def dessin(s, chemins, x, y, color, size=24, sw=1.8):
           f'stroke-linecap="round" stroke-linejoin="round">{chemins}</g>')
 
 
-def puces(s, y, choisie=0, crues=False, feux=False, meteo=False):
+def puces(s, y, choisie=0, alertes=False):
     c = s.c
     x = 16
-    liste = [("Tout", None)] + ([("Météo", NUAGE)] if meteo else []) + ([("Feux", FLAMME)] if feux else []) + ([("Crues", ALERTE)] if crues else []) + [("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]
+    liste = [("Tout", None)] + ([("Alertes", ALERTE)] if alertes else []) + [("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]
     for i, (nom, ic) in enumerate(liste):
         w = len(nom) * 8 + (40 if ic or i == choisie else 28) + 6
         if i == choisie:
@@ -234,8 +238,9 @@ def puces(s, y, choisie=0, crues=False, feux=False, meteo=False):
             s.add(t(x + 32, y + 22, nom, 14, c.softText, 500))
         else:
             s.rect(x + 0.5, y + 0.5, w - 1, 33, 10, None, c.faded, 1)
-            dessin(s, ic, x + 10, y + 8, c.text, 18, 1.6)
-            s.add(t(x + 34, y + 22, nom, 14, c.text))
+            if ic:
+                dessin(s, ic, x + 10, y + 8, c.text, 18, 1.6)
+            s.add(t(x + (34 if ic else 14), y + 22, nom, 14, c.text))
         x += w + 8
 
 
@@ -254,8 +259,7 @@ def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, 
     s.add(t(78, y + 30, source, 14, c.text, 500))
     s.add(t(78, y + 48, date, 13, c.muted))
     if nouveau:
-        s.rect(305.75, y + 18.75, 74.5, 22.5, 11, None, c.accent, 1.5)
-        s.add(t(343, y + 34.5, "Nouveau", 12, c.accent, 700, "middle"))
+        s.pill(306, y + 18, "Nouveau")
     yy = y + 80
     for l in titre:
         s.add(t(32, yy, l, 16, c.text, 500)); yy += 21
@@ -745,7 +749,8 @@ def sources(th):
     s.statusbar(); entete_titre(s, "Sources")
     s.add(t(26, 124, "La cloche : une notification par nouvelle annonce.", 12.5, c.muted))
     s.add(t(26, 142, "Touche une source pour ses infos et son suivi.", 12.5, c.muted))
-    groupes = [("Alertes", ALERTE, [("Vigilance Météo-France", "Pas sur l'accueil", False), ("Crues de la Têt", "Pas sur l'accueil", False)]),
+    groupes = [("Alertes", ALERTE, [("Vigilance météo", "Pas sur l'accueil", False, NUAGE), ("Feux de forêt", "Pas sur l'accueil", False, FLAMME),
+                                    ("Crues de la Têt", "Pas sur l'accueil", False, VAGUE)]),
                ("Intercommunalité", MONTAGNE, [("CC Conflent Canigó", "Sur l'accueil", True)]),
                ("Mairies", MAIRIE, [("Catllar", "Sur l'accueil", False), ("Eus", "Pas sur l'accueil", False),
                                     ("Fillols", "Sur l'accueil", True), ("Prades", "Pas sur l'accueil", False),
@@ -756,11 +761,11 @@ def sources(th):
         s.section(y, titre)
         y += 12
         s.rect(16, y, 380, h * len(lignes), 16, c.card)
-        for i, (nom, sous, on) in enumerate(lignes):
+        for i, (nom, sous, on, *autre) in enumerate(lignes):
             yy = y + i * h
             if i:
                 s.sep(yy)
-            dessin(s, ic, 32, yy + 18, c.text)
+            dessin(s, autre[0] if autre else ic, 32, yy + 18, c.text)
             s.add(t(68, yy + 27, nom, 16, c.text)); s.add(t(68, yy + 46, sous, 13, c.muted))
             s.add(f'<g transform="translate(0,{yy + 30 - 34}) translate(356,34) scale(0.9) translate(-356,-34)">')
             cloche(s, 356, 34, on)
@@ -811,210 +816,102 @@ def notifications(th):
 
 # ----- Étape 6 : crues de la Têt
 
-def accueil_crues(th):
+def carte_alertes(s, y, lignes):
+    """« Alertes en cours » : une seule carte en tête de l'accueil, une ligne par alerte (rouge de sens, chevron)."""
+    c = s.c; h = 60
+    s.rect(16, y, 380, 40 + h * len(lignes), 16, c.card, c.err, 1.5)
+    s.add(t(32, y + 26, "Alertes en cours", 13, c.err, 600))
+    yy = y + 36
+    for i, (ic, titre, sous) in enumerate(lignes):
+        if i:
+            s.sep(yy)
+        dessin(s, ic, 32, yy + h / 2 - 12, c.err)
+        s.add(t(68, yy + h / 2 - 3, titre, 15, c.text, 500)); s.add(t(68, yy + h / 2 + 16, sous, 13, c.muted))
+        dessin(s, CHEVRON, 360, yy + h / 2 - 12, c.faded)
+        yy += h
+    return y + 40 + h * len(lignes) + 12
+
+
+ALERTE_METEO = (NUAGE, "Vigilance jaune orages", "Demain · Météo-France")
+ALERTE_FEUX = (FLAMME, "Massif du Conflent en orange", "Véhicules interdits sur les pistes · demain")
+ALERTE_CRUES = (VAGUE, "Vigilance crues jaune sur la Têt", "Depuis aujourd'hui à 10:00 · Vigicrues")
+
+
+def pied_accueil(s, heure="12:00"):
+    c = s.c
+    s.rect(0, 806, W, 109, 0, c.bg)
+    s.add(t(206, 828, f"Vérifié aujourd'hui à {heure}", 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 848, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    s.navpill()
+
+
+def accueil_alertes(th, lignes, hors_ligne=False):
+    """Accueil avec la carte « Alertes en cours » ; « Tout » ne montre que les mairies et la CC."""
     s = S(th); c = s.c
     s.statusbar(); entete_accueil(s)
-    puces(s, 118, crues=True)
-    y = bandeau(s, 168, ALERTE, ["Vigilance crues jaune sur la Têt", "Depuis aujourd'hui à 10:00 · Vigicrues"], "Voir", fort=True)
-    y = carte(s, y, "Crues de la Têt", "Aujourd'hui, 10:47", ["Crues de la Têt : vigilance jaune"],
-              ["Vigilance crues jaune sur le tronçon Têt", "(Méditerranée Ouest). Hauteur de la Têt à…"],
-              nouveau=True, mairie=False, icone=ALERTE)
-    y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 9:20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+    puces(s, 118, alertes=True)
+    y = carte_alertes(s, 168, lignes)
+    if hors_ligne:
+        y = bandeau(s, y, HORS_LIGNE, ["Pas de connexion", "Annonces de la vérification", "d'aujourd'hui à 8:02."])
+    y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 11:20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
               ["Travaux sur le réseau, route du Col.", "Pensez à faire des réserves."], nouveau=True)
     y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"],
-              vignette=True, mairie=False)
-    s.rect(0, 806, W, 109, 0, c.bg)
-    s.add(t(206, 828, "Vérifié aujourd'hui à 12:00", 12.5, c.muted, 400, "middle"))
-    s.add(t(206, 848, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
-    s.navpill()
+              nouveau=True, vignette=True, mairie=False)
+    if len(lignes) == 1:
+        y = carte(s, y, "Mairie de Catllar", "16 déc.", ["Marché de Noël sur la place,", "dimanche 20 décembre"],
+                  ["Vin chaud et artisans du village."])
+    pied_accueil(s, "8:02" if hors_ligne else "18:00")
     return s
 
 
-VAGUE = '<path d="M3 15c3-3 6 3 9 0s6 3 9 0"/><path d="M3 19.5c3-3 6 3 9 0s6 3 9 0"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'
-
-
-def source_crues(th, vigilance=True):
-    s = S(th); c = s.c
-    s.statusbar(); entete_titre(s, "Crues de la Têt", vigilance)
-    s.section(128, "Vigilance crues")
-    y = 140
-    s.rect(16, y, 380, 136, 16, c.card)
-    if vigilance:
-        s.add(f'<circle cx="50" cy="{y + 36}" r="18" fill="{c.soft}"/>')
-        dessin(s, ALERTE, 38, y + 24, c.softText)
-        s.add(t(80, y + 32, "Vigilance jaune", 17, c.text, 500))
-        s.add(t(80, y + 51, "depuis aujourd'hui à 10:00", 13, c.muted))
-    else:
-        s.add(f'<circle cx="50" cy="{y + 36}" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
-        dessin(s, ALERTE, 38, y + 24, c.text)
-        s.add(t(80, y + 32, "Pas de vigilance (vert)", 17, c.text, 500))
-        s.add(t(80, y + 51, "retour au vert le 2 nov. à 16:00", 13, c.muted))
-    s.sep(y + 72)
-    dessin(s, VAGUE, 32, y + 92, c.text)
-    s.add(t(68, y + 99, "Hauteur à Marquixanes", 16, c.text))
-    s.add(t(68, y + 119, "1,42 m le 18/12 à 9 h 55" if vigilance else "0,31 m le 02/11 à 15 h 55", 13, c.muted))
-    s.add(t(26, y + 158, "Sources : © Vigicrues et Hub'Eau, Licence Ouverte,", 12.5, c.muted))
-    s.add(t(26, y + 176, "par flux-conflent, refait 4 fois par jour.", 12.5, c.muted))
-    y += 192
-    y = lignes_carte(s, y, [(None, "Voir sur Vigicrues", "vigicrues.gouv.fr", None, True)], 64)
-    y += 32
-    s.section(y, "Derniers changements")
-    lignes = ([(ALERTE, "Crues de la Têt : vigilance jaune", "Aujourd'hui, 10:47", None, True)] if vigilance else []) + \
-             [(ALERTE, "Crues de la Têt : retour au vert", "2 nov.", None, True),
-              (ALERTE, "Crues de la Têt : vigilance orange", "1 nov.", None, True)]
-    y = lignes_carte(s, y + 12, lignes, 60)
-    y += 32
-    s.section(y, "Cette source")
-    y += 12
-    s.rect(16, y, 380, 132, 16, c.card)
-    s.add(t(32, y + 38, "Suivre sur l'accueil", 16, c.text))
-    s.switch(328, y + 16, True)
-    s.sep(y + 64)
-    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
-    s.add(t(32, y + 114, "auborddulit.github.io/flux-conflent/crues-tet.xml", 13, c.muted))
-    dessin(s, CHEVRON, 360, y + 86, c.faded)
-    s.rect(0, 880, W, 35, 0, c.bg)
-    s.navpill()
-    return s
-
-
-# ----- Étape 7 : feux de forêt
-
-def accueil_feux(th):
+def accueil_filtre_alertes(th):
+    """La puce « Alertes » choisie : la carte, puis les annonces des alertes."""
     s = S(th); c = s.c
     s.statusbar(); entete_accueil(s)
-    puces(s, 118, feux=True)
-    y = bandeau(s, 168, FLAMME, ["Massif du Conflent en orange", "Véhicules interdits sur les pistes · demain"], "Voir", fort=True)
-    y = carte(s, y, "Feux de forêt", "Aujourd'hui, 17:47", ["Massif du Conflent : véhicules", "interdits sur les pistes demain"],
-              ["Massif du Conflent, prévu le 18/07/2026.", "Risque élevé : véhicules à moteur interdits…"],
-              nouveau=True, mairie=False, icone=FLAMME)
-    y = carte(s, y, "Feux de forêt", "Hier, 17:47", ["Danger de feux : modéré demain", "(vendredi 17 juillet)"],
-              ["Pyrénées-Orientales : danger de feux de", "forêt modéré (jaune), prévu le 17/07/2026."],
-              mairie=False, icone=FLAMME)
-    s.rect(0, 806, W, 109, 0, c.bg)
-    s.add(t(206, 828, "Vérifié aujourd'hui à 18:00", 12.5, c.muted, 400, "middle"))
-    s.add(t(206, 848, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
-    s.navpill()
-    return s
-
-
-def source_feux(th, saison=True):
-    s = S(th); c = s.c
-    s.statusbar(); entete_titre(s, "Feux de forêt", saison)
-    s.section(128, "En ce moment")
-    y = 140
-    if saison:
-        s.rect(16, y, 380, 152, 16, c.card)
-        s.add(f'<circle cx="50" cy="{y + 36}" r="18" fill="{c.soft}"/>')
-        dessin(s, FLAMME, 38, y + 24, c.softText)
-        s.add(t(80, y + 32, "Massif du Conflent en orange", 16, c.text, 500))
-        s.add(t(80, y + 51, "Véhicules interdits sur les pistes · demain", 13, c.muted))
-        s.sep(y + 76)
-        s.add(f'<circle cx="50" cy="{y + 112}" r="18" fill="{c.soft}"/>')
-        dessin(s, FLAMME, 38, y + 100, c.softText)
-        s.add(t(80, y + 108, "Danger de feux élevé", 16, c.text, 500))
-        s.add(t(80, y + 127, "du 18 juil. au 19 juil. · Météo-France", 13, c.muted))
-        y += 152
-        s.add(t(26, y + 22, "Risque élevé : véhicules à moteur interdits sur les", 12.5, c.muted))
-        s.add(t(26, y + 40, "pistes non revêtues du massif ; matériels pouvant", 12.5, c.muted))
-        s.add(t(26, y + 58, "faire des étincelles de 6 h à 13 h seulement.", 12.5, c.muted))
-        y += 74
-    else:
-        s.rect(16, y, 380, 76, 16, c.card)
-        s.add(f'<circle cx="50" cy="{y + 38}" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
-        dessin(s, FLAMME, 38, y + 26, c.text)
-        s.add(t(80, y + 34, "Rien à signaler", 16, c.text, 500))
-        s.add(t(80, y + 53, "Ni danger élevé, ni massif fermé", 13, c.muted))
-        y += 76
-        s.add(t(26, y + 22, "Hors saison, de mi-septembre à mai, les sources", 12.5, c.muted))
-        s.add(t(26, y + 40, "ne publient rien.", 12.5, c.muted))
-        y += 56
-    s.add(t(26, y + 4, "Sources : Météo-France et préfecture, Licence", 12.5, c.muted))
-    s.add(t(26, y + 22, "Ouverte, par flux-conflent, refait 4 fois par jour.", 12.5, c.muted))
-    y += 38
-    y = lignes_carte(s, y, [(None, "Carte d'accès aux massifs", "risque-prevention-incendie.fr", None, True),
-                            (None, "Météo des forêts", "meteofrance.com", None, True)], 64)
-    if saison:
-        y += 32
-        s.section(y, "Derniers changements")
-        y = lignes_carte(s, y + 12, [(FLAMME, "Massif du Conflent : véhicules…", "Aujourd'hui, 17:47", None, True),
-                                     (FLAMME, "Danger de feux : élevé demain", "Aujourd'hui, 17:47", None, True)], 60)
-    y += 32
-    s.section(y, "Cette source")
-    y += 12
-    s.rect(16, y, 380, 132, 16, c.card)
-    s.add(t(32, y + 38, "Suivre sur l'accueil", 16, c.text))
-    s.switch(328, y + 16, True)
-    s.sep(y + 64)
-    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
-    s.add(t(32, y + 114, "auborddulit.github.io/flux-conflent/feux-66.xml", 13, c.muted))
-    dessin(s, CHEVRON, 360, y + 86, c.faded)
-    s.rect(0, 880, W, 35, 0, c.bg)
-    s.navpill()
-    return s
-
-
-# ----- Vigilance météo (question n° 1)
-
-def accueil_meteo(th):
-    s = S(th); c = s.c
-    s.statusbar(); entete_accueil(s)
-    puces(s, 118, meteo=True)
-    y = bandeau(s, 168, NUAGE, ["Vigilance orange vent", "Aujourd'hui · Météo-France"], "Voir", fort=True)
-    y = carte(s, y, "Vigilance météo", "Aujourd'hui, 16:47", ["Vigilance orange vent · vendredi", "18 décembre"],
-              ["Pyrénées-Orientales. Jaune de 6 h à 14 h,", "orange de 14 h à minuit. Source : Météo…"],
-              nouveau=True, mairie=False, icone=NUAGE)
+    puces(s, 118, choisie=1, alertes=True)
+    y = carte_alertes(s, 168, [ALERTE_FEUX, ALERTE_METEO])
     y = carte(s, y, "Vigilance météo", "Aujourd'hui, 16:47", ["Vigilance jaune orages · samedi", "19 décembre"],
               ["Pyrénées-Orientales. Jaune de 15 h à 21 h 30.", "Source : Météo-France, bulletin du 18/12…"],
               nouveau=True, mairie=False, icone=NUAGE)
-    s.rect(0, 806, W, 109, 0, c.bg)
-    s.add(t(206, 828, "Vérifié aujourd'hui à 18:00", 12.5, c.muted, 400, "middle"))
-    s.add(t(206, 848, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
-    s.navpill()
+    y = carte(s, y, "Feux de forêt", "Aujourd'hui, 17:47", ["Massif du Conflent : véhicules", "interdits sur les pistes demain"],
+              ["Massif du Conflent, prévu le 19/12/2026.", "Risque élevé : véhicules à moteur interdits…"],
+              nouveau=True, mairie=False, icone=FLAMME)
+    pied_accueil(s, "18:00")
     return s
 
 
-def source_meteo(th, vigilance=True):
+def ecran_alerte(th, titre, cloche_active, en_cours, aides, liens, source, changements, adresse):
+    """Gabarit commun aux écrans d'alerte (crues, feux, météo) : En ce moment, précisions, liens et source,
+    derniers changements, cette source. Le rond et l'icône sont en rouge de sens quand l'alerte compte."""
     s = S(th); c = s.c
-    s.statusbar(); entete_titre(s, "Vigilance météo", vigilance)
+    s.statusbar(); entete_titre(s, titre, cloche_active)
     s.section(128, "En ce moment")
     y = 140
-    if vigilance:
-        lignes = [("Vigilance orange vent", ["Aujourd'hui · jaune de 6 h à 14 h, orange", "de 14 h à minuit"]),
-                  ("Vigilance jaune vent", ["Demain · toute la journée"]),
-                  ("Vigilance jaune orages", ["Demain · de 15 h à 21 h 30"])]
-        h = sum(76 + 18 * (len(d) - 1) for _, d in lignes)
-        s.rect(16, y, 380, h, 16, c.card)
-        yy = y
-        for i, (titre, detail) in enumerate(lignes):
-            if i:
-                s.sep(yy)
-            hl = 76 + 18 * (len(detail) - 1)
-            s.add(f'<circle cx="50" cy="{yy + hl / 2}" r="18" fill="{c.soft}"/>')
-            dessin(s, NUAGE, 38, yy + hl / 2 - 12, c.softText)
-            s.add(t(80, yy + 32, titre, 16, c.text, 500))
-            for k, d in enumerate(detail):
-                s.add(t(80, yy + 51 + 18 * k, d, 13, c.muted))
-            yy += hl
-        y += h
-    else:
-        s.rect(16, y, 380, 76, 16, c.card)
-        s.add(f'<circle cx="50" cy="{y + 38}" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
-        dessin(s, NUAGE, 38, y + 26, c.text)
-        s.add(t(80, y + 34, "Pas de vigilance", 16, c.text, 500))
-        s.add(t(80, y + 53, "Ni aujourd'hui ni demain (vert)", 13, c.muted))
-        y += 76
-    s.add(t(26, y + 22, "Source : Météo-France, Licence Ouverte 2.0, par", 12.5, c.muted))
-    s.add(t(26, y + 40, "flux-conflent, refait 4 fois par jour.", 12.5, c.muted))
-    y += 56
-    y = lignes_carte(s, y, [(None, "Voir sur Météo-France", "vigilance.meteofrance.fr", None, True)], 64)
-    y += 32
-    s.section(y, "Derniers changements")
-    lignes = ([(NUAGE, "Vigilance orange vent · vendredi 18…", "Aujourd'hui, 16:47", None, True),
-               (NUAGE, "Vigilance jaune orages · samedi 19…", "Aujourd'hui, 16:47", None, True)] if vigilance else []) + \
-             [(NUAGE, "Vigilance jaune pluie-inondation ·…", "2 nov.", None, True)]
-    y = lignes_carte(s, y + 12, lignes, 60)
-    y += 32
+    hauteur = sum(76 + 18 * (len(d) - 1) for _, _, d, _ in en_cours)
+    s.rect(16, y, 380, hauteur, 16, c.card)
+    for i, (ic, ti, detail, fort) in enumerate(en_cours):
+        if i:
+            s.sep(y)
+        hl = 76 + 18 * (len(detail) - 1)
+        s.add(f'<circle cx="50" cy="{y + hl / 2}" r="17.25" fill="none" stroke="{c.err if fort else c.faded}" stroke-width="1.5"/>')
+        dessin(s, ic, 38, y + hl / 2 - 12, c.err if fort else c.text)
+        s.add(t(80, y + 32, ti, 16, c.text, 500))
+        for k, d in enumerate(detail):
+            s.add(t(80, y + 51 + 18 * k, d, 13, c.muted))
+        y += hl
+    for lignes in aides:
+        for k, l in enumerate(lignes):
+            s.add(t(26, y + 22 + 18 * k, l, 12.5, c.muted))
+        y += 8 + 18 * len(lignes)
+    y += 12
+    y = lignes_carte(s, y, [(None, a, b, None, True) for a, b in liens], 64)
+    for k, l in enumerate(source):
+        s.add(t(26, y + 22 + 18 * k, l, 12.5, c.muted))
+    y += 22 + 18 * len(source) + 18
+    if changements:
+        s.section(y, "Derniers changements")
+        y = lignes_carte(s, y + 12, [(ic, a, b, None, True) for ic, a, b in changements], 60)
+        y += 32
     s.section(y, "Cette source")
     y += 12
     s.rect(16, y, 380, 132, 16, c.card)
@@ -1022,11 +919,60 @@ def source_meteo(th, vigilance=True):
     s.switch(328, y + 16, True)
     s.sep(y + 64)
     s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
-    s.add(t(32, y + 114, "auborddulit.github.io/flux-conflent/vigilance-66.xml", 13, c.muted))
+    s.add(t(32, y + 114, adresse, 13, c.muted))
     dessin(s, CHEVRON, 360, y + 86, c.faded)
     s.rect(0, 880, W, 35, 0, c.bg)
     s.navpill()
     return s
+
+
+def source_crues(th, vigilance=True):
+    return ecran_alerte(
+        th, "Crues de la Têt", vigilance,
+        [(VAGUE, "Vigilance crues jaune", ["depuis aujourd'hui à 10:00"], True) if vigilance else
+         (VAGUE, "Pas de vigilance (vert)", ["retour au vert le 2 nov. à 16:00"], False),
+         (VAGUE, "Hauteur à Marquixanes", ["1,42 m le 18/12 à 9 h 55" if vigilance else "0,31 m le 02/11 à 15 h 55"], False)],
+        [], [("Voir sur Vigicrues", "vigicrues.gouv.fr")],
+        ["Sources : © Vigicrues et Hub'Eau, Licence Ouverte,", "par flux-conflent, refait 4 fois par jour."],
+        ([(VAGUE, "Vigilance crues jaune", "18 déc. · aujourd'hui à 10:47")] if vigilance else []) +
+        [(VAGUE, "Retour au vert", "2 nov. · le 2 nov. à 16:47"), (VAGUE, "Vigilance crues orange", "1 nov. · le 1 nov. à 10:47")],
+        "auborddulit.github.io/flux-conflent/crues-tet.xml")
+
+
+def source_feux(th, saison=True):
+    if saison:
+        en_cours = [(FLAMME, "Massif du Conflent en orange", ["Véhicules interdits sur les pistes · demain"], True),
+                    (FLAMME, "Danger de feux élevé", ["du 18 juil. au 19 juil. · Météo-France"], True)]
+        aides = [["Risque élevé : véhicules à moteur interdits sur les", "pistes non revêtues du massif ; matériels pouvant",
+                  "faire des étincelles de 6 h à 13 h seulement."]]
+        changements = [(FLAMME, "Massif du Conflent en orange", "18 juil. · aujourd'hui à 17:47"),
+                       (FLAMME, "Danger de feux élevé", "18 juil. · aujourd'hui à 17:47")]
+    else:
+        en_cours = [(FLAMME, "Rien à signaler", ["Ni danger élevé, ni massif fermé"], False)]
+        aides = [["Hors saison, de mi-septembre à mai, les sources", "ne publient rien."]]
+        changements = []
+    return ecran_alerte(
+        th, "Feux de forêt", saison, en_cours, aides,
+        [("Carte d'accès aux massifs", "risque-prevention-incendie.fr"), ("Météo des forêts", "meteofrance.com")],
+        ["Sources : Météo-France et préfecture, Licence", "Ouverte, par flux-conflent, refait 4 fois par jour."],
+        changements, "auborddulit.github.io/flux-conflent/feux-66.xml")
+
+
+def source_meteo(th, vigilance=True):
+    if vigilance:
+        en_cours = [(NUAGE, "Vigilance orange vent", ["Aujourd'hui · jaune de 6 h à 14 h, orange", "de 14 h à minuit"], True),
+                    (NUAGE, "Vigilance jaune vent", ["Demain · toute la journée"], True),
+                    (NUAGE, "Vigilance jaune orages", ["Demain · de 15 h à 21 h 30"], True)]
+        changements = [(NUAGE, "Vigilance orange vent", "18 déc. · aujourd'hui à 16:47"),
+                       (NUAGE, "Vigilance jaune orages", "19 déc. · aujourd'hui à 16:47"),
+                       (NUAGE, "Vigilance jaune pluie-inondation", "2 nov. · le 1 nov. à 16:47")]
+    else:
+        en_cours = [(NUAGE, "Pas de vigilance", ["Ni aujourd'hui ni demain (vert)"], False)]
+        changements = [(NUAGE, "Vigilance jaune pluie-inondation", "2 nov. · le 1 nov. à 16:47")]
+    return ecran_alerte(
+        th, "Vigilance météo", vigilance, en_cours, [], [("Voir sur Météo-France", "vigilance.meteofrance.fr")],
+        ["Source : Météo-France, Licence Ouverte 2.0, par", "flux-conflent, refait 4 fois par jour."],
+        changements, "auborddulit.github.io/flux-conflent/vigilance-66.xml")
 
 
 def main():
@@ -1058,15 +1004,17 @@ def main():
               ("32-reglages-notifications-bloquees", lambda th: reglages_notifications(th, True)),
               ("33-notifications", notifications),
               ("34-sources", sources),
-              ("35-accueil-crues", accueil_crues),
+              ("35-accueil-crues", lambda th: accueil_alertes(th, [ALERTE_CRUES])),
               ("36-source-crues", source_crues),
               ("37-source-crues-vert", lambda th: source_crues(th, False)),
-              ("38-accueil-feux", accueil_feux),
+              ("38-accueil-feux", lambda th: accueil_alertes(th, [ALERTE_FEUX])),
               ("39-source-feux", source_feux),
               ("40-source-feux-hors-saison", lambda th: source_feux(th, False)),
-              ("41-accueil-meteo", accueil_meteo),
+              ("41-accueil-meteo", lambda th: accueil_alertes(th, [ALERTE_METEO])),
               ("42-source-meteo", source_meteo),
-              ("43-source-meteo-vert", lambda th: source_meteo(th, False))]
+              ("43-source-meteo-vert", lambda th: source_meteo(th, False)),
+              ("44-accueil-alertes", lambda th: accueil_alertes(th, [ALERTE_FEUX, ALERTE_METEO, ALERTE_CRUES], hors_ligne=True)),
+              ("45-accueil-filtre-alertes", accueil_filtre_alertes)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

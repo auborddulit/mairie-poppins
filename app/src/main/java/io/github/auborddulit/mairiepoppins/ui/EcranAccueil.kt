@@ -52,8 +52,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,13 +73,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.auborddulit.kit.BoutonSecondaire
 import io.github.auborddulit.kit.EnTeteAccueil
 import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.Pastille
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Annonce
-import io.github.auborddulit.mairiepoppins.flux.Crues
-import io.github.auborddulit.mairiepoppins.flux.Feux
-import io.github.auborddulit.mairiepoppins.flux.Meteo
 import io.github.auborddulit.mairiepoppins.flux.Echec
 import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.Source
@@ -109,7 +107,7 @@ fun EcranAccueil(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String)
     val suivies = reglages.sourcesSuivies()
     val idsSuivies = suivies.map { it.id }.toSet()
     val annonces = etat.memoire.annonces.filter { it.source in idsSuivies }
-    val filtreActif = filtre?.takeIf { it in idsSuivies }
+    val filtreActif = filtre?.takeIf { it in idsSuivies || (it == FILTRE_ALERTES && suivies.any { s -> s.genre == Genre.ALERTE }) }
 
     fun ouvrir(a: Annonce) = onAnnonce(a.id)
 
@@ -185,9 +183,10 @@ private fun ColumnScope.ListeAnnonces(
 ) {
     val memoire = etat.memoire
     val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
-    val visibles = annonces.filter { filtre == null || it.source == filtre }
+    val visibles = filtrer(annonces, filtre)
     val enEchec = if (etat.horsLigne) emptyList() else suivies.filter { memoire.sources[it.id]?.echec != null }
 
+    val alertes = alertesDeLAccueil(suivies, memoire.annonces, maintenant)
     Puces(suivies, filtre, onFiltre)
     PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(
@@ -195,42 +194,11 @@ private fun ColumnScope.ListeAnnonces(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Alertes en cours (maquettes 35, 38, 41, 44, 45) : une seule carte en tête, avec « Tout » et « Alertes ».
+            if ((filtre == null || filtre == FILTRE_ALERTES) && alertes.isNotEmpty()) {
+                item(key = "alertes") { CarteAlertes(alertes, onOuvrir) }
+            }
             if (carteNotifications) item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
-            // Vigilance météo jaune ou plus, aujourd'hui ou demain (maquette 41) : la plus forte, en tête.
-            if (suivies.any { it.id == Sources.VIGILANCE_66.id }) {
-                val aujourdhui = jourA(maintenant)
-                val v = Meteo.plusForte(Meteo.enCours(memoire.annonces, Sources.VIGILANCE_66.id, aujourdhui))
-                if (v != null) {
-                    item(key = "meteo") {
-                        Bandeau(
-                            Icones.Nuage, titreMeteo(v), stringResource(R.string.feux_meteo_france, jourMeteo(v, aujourdhui)),
-                            onReessayer = { onOuvrir(v.annonce) }, action = stringResource(R.string.voir), fort = true,
-                        )
-                    }
-                }
-            }
-            // Vigilance crues jaune ou plus (maquette 35) : en tête, tant qu'elle dure.
-            val crues = Crues.etat(memoire.annonces, Sources.CRUES_TET.id)
-            val annonceCrues = crues.annonce
-            if (suivies.any { it.id == Sources.CRUES_TET.id } && crues.couleur.enVigilance && annonceCrues != null) {
-                item(key = "crues") {
-                    Bandeau(
-                        Icones.Alerte, stringResource(titreVigilance(crues.couleur)),
-                        stringResource(R.string.crues_depuis_vigicrues, depuisLe(crues.depuis ?: annonceCrues.date, maintenant)),
-                        onReessayer = { onOuvrir(annonceCrues) }, action = stringResource(R.string.voir), fort = true,
-                    )
-                }
-            }
-            // Feux de forêt (maquette 38) : massif du Conflent en orange ou rouge, danger élevé ou plus, aujourd'hui ou demain.
-            if (suivies.any { it.id == Sources.FEUX_66.id }) {
-                val aujourdhui = jourA(maintenant)
-                items(Feux.enCours(memoire.annonces, Sources.FEUX_66.id, aujourdhui).filter { it.forte }, key = { "feux-" + it.serie }) { a ->
-                    Bandeau(
-                        Icones.Flamme, stringResource(titreFeux(a)), detailFeux(a, aujourdhui),
-                        onReessayer = { onOuvrir(a.annonce) }, action = stringResource(R.string.voir), fort = true,
-                    )
-                }
-            }
             if (etat.horsLigne) {
                 item(key = "hors-ligne") {
                     Bandeau(
@@ -267,16 +235,33 @@ private fun ColumnScope.ListeAnnonces(
     }
 }
 
-/** « Tout », puis une puce par source suivie, avec son icône. La rangée défile de côté. */
+/** La puce « Alertes » : toutes les sources d'alerte suivies (météo, feux, crues) ensemble. */
+internal const val FILTRE_ALERTES = "alertes"
+
+/** « Tout » (filtre nul) : les mairies et l'intercommunalité ; « Alertes » : les annonces des alertes ; sinon une source. */
+internal fun filtrer(annonces: List<Annonce>, filtre: String?): List<Annonce> = annonces.filter { a ->
+    val alerte = Sources.parId(a.source)?.genre == Genre.ALERTE
+    when (filtre) {
+        null -> !alerte
+        FILTRE_ALERTES -> alerte
+        else -> a.source == filtre
+    }
+}
+
+/** « Tout », « Alertes » si une alerte est suivie, puis une puce par mairie ou intercommunalité suivie. La rangée défile de côté. */
 @Composable
 private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) -> Unit) {
+    val autres = suivies.filter { it.genre != Genre.ALERTE }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(bottom = 12.dp),
     ) {
         item { Puce(stringResource(R.string.filtre_tout), null, filtre == null) { onFiltre(null) } }
-        items(suivies, key = { it.id }) { s ->
+        if (suivies.any { it.genre == Genre.ALERTE }) {
+            item { Puce(stringResource(R.string.filtre_alertes), Icones.Alerte, filtre == FILTRE_ALERTES) { onFiltre(FILTRE_ALERTES) } }
+        }
+        items(autres, key = { it.id }) { s ->
             Puce(stringResource(s.nomCourt), Icones.pour(s), filtre == s.id) { onFiltre(s.id) }
         }
     }
@@ -327,7 +312,7 @@ private fun CarteAnnonce(
                 Text(stringResource(source.nom), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
                 Text(dateDeCarte(a.date, maintenant), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
             }
-            if (!a.lue) PastilleNouveau()
+            if (!a.lue) Pastille(stringResource(R.string.nouveau))
         }
         Spacer(Modifier.height(12.dp))
         Row {
@@ -364,16 +349,6 @@ internal fun RondSource(source: Source) {
     ) {
         Icon(Icones.pour(source), contentDescription = null, tint = if (mairie) c.texteAccentDoux else c.texte, modifier = Modifier.size(22.dp))
     }
-}
-
-/** « Nouveau » : pastille à bordure d'accent, tant que l'annonce n'a pas été ouverte. */
-@Composable
-private fun PastilleNouveau() {
-    val c = Kit.couleurs
-    Text(
-        stringResource(R.string.nouveau), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = c.accent,
-        modifier = Modifier.border(1.5.dp, c.accent, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp),
-    )
 }
 
 /** Vignette gardée sur le téléphone ; tant qu'elle n'est pas là, un dessin d'image. */
@@ -430,21 +405,18 @@ private fun CarteNotifications(onAutoriser: () -> Unit, onPlusTard: () -> Unit) 
 /** Bandeau en haut de la liste : pas de connexion, un site qui ne répond pas (ou, dans Réglages, notifications bloquées). */
 @Composable
 internal fun Bandeau(
-    icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?, action: String? = null, fort: Boolean = false,
+    icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?, action: String? = null,
 ) {
     val c = Kit.couleurs
-    // « Fort » (vigilance crues) : sur le fond doux de l'accent, pour se distinguer des bandeaux ordinaires.
-    val fond = if (fort) c.accentDoux else c.carte
-    val encre = if (fort) c.texteAccentDoux else c.texte
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(fond).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icone, contentDescription = null, tint = encre)
+        Icon(icone, contentDescription = null, tint = c.texte)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(titre, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = encre)
-            if (texte != null) Text(texte, style = MaterialTheme.typography.bodySmall, color = if (fort) c.texteAccentDoux else c.texteSecondaire)
+            Text(titre, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
+            if (texte != null) Text(texte, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
         }
         if (onReessayer != null) {
             TextButton(onClick = onReessayer) {
