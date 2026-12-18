@@ -11,7 +11,7 @@ import java.net.URI
 @Serializable
 data class Lien(val debut: Int, val fin: Int, val adresse: String)
 
-/** Un paragraphe du texte d'une annonce, avec ses liens. [puce] : élément de liste. */
+/** Un paragraphe du texte d'une annonce, avec ses liens. [puce] : élément de liste. Un « \n » : retour à la ligne. */
 @Serializable
 data class Paragraphe(val texte: String, val liens: List<Lien> = emptyList(), val puce: Boolean = false)
 
@@ -54,7 +54,11 @@ object Html {
                     val nom = n.normalName()
                     when {
                         nom in ignores -> return
-                        nom == "br" -> { courant.ajouter(" "); return }
+                        nom == "br" -> {
+                            // Un retour à la ligne ; deux de suite (ligne vide) : un nouveau paragraphe.
+                            if (courant.finitParUnRetour()) finir(dansPuce) else courant.retour()
+                            return
+                        }
                         nom == "img" -> {
                             if (emoji.containsMatchIn(n.outerHtml())) courant.ajouter(n.attr("alt"))
                             return
@@ -86,7 +90,7 @@ object Html {
     }
 
     /** Le texte simple de paragraphes, sur une ligne (pour l'extrait des cartes). */
-    fun enLigne(paragraphes: List<Paragraphe>): String = paragraphes.joinToString(" ") { it.texte }
+    fun enLigne(paragraphes: List<Paragraphe>): String = paragraphes.joinToString(" ") { it.texte.replace('\n', ' ') }
 
     private fun cible(a: Element, base: String): String? =
         lienValable(a.absUrl("href").ifEmpty { absolue(base, a.attr("href")) })
@@ -116,8 +120,15 @@ object Html {
         }
 
         private fun espace() {
-            if (sb.isNotEmpty() && sb.last() != ' ' && sb.last() != '\u00A0') sb.append(' ')
+            if (sb.isNotEmpty() && sb.last() != ' ' && sb.last() != '\u00A0' && sb.last() != '\n') sb.append(' ')
         }
+
+        fun retour() {
+            while (sb.isNotEmpty() && sb.last() == ' ') sb.setLength(sb.length - 1)
+            if (sb.isNotEmpty()) sb.append('\n')
+        }
+
+        fun finitParUnRetour(): Boolean = sb.isNotEmpty() && sb.last() == '\n' 
 
         fun debutLien(adresse: String) {
             lienOuvert = sb.length to adresse
@@ -135,9 +146,9 @@ object Html {
 
         fun versParagraphe(puce: Boolean): Paragraphe? {
             var debut = 0
-            while (debut < sb.length && (sb[debut] == ' ' || sb[debut] == '\u00A0')) debut++
+            while (debut < sb.length && sb[debut].let { it == ' ' || it == '\u00A0' || it == '\n' }) debut++
             var fin = sb.length
-            while (fin > debut && (sb[fin - 1] == ' ' || sb[fin - 1] == '\u00A0')) fin--
+            while (fin > debut && sb[fin - 1].let { it == ' ' || it == '\u00A0' || it == '\n' }) fin--
             if (fin <= debut) return null
             val texte = sb.substring(debut, fin)
             val l = liens.mapNotNull { x ->

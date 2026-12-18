@@ -31,27 +31,39 @@ class PageOrigine(private val telechargeur: Telechargeur) {
     }
 
     companion object {
-        private val calendrier = Regex("""/([^/]+)/calendrier/[a-z]{2}/?$""")
         private val dateEvenement = Regex("""^Le \d{2}/\d{2}/\d{4}\.""")
 
         /**
          * Le texte de l'annonce dans la page, ou null s'il n'y est pas.
-         * Calendrier de fillols.fr : le bloc `div#item<nom>` ; Actualités : la zone `#divContent .content`.
+         * fillols.fr : chaque annonce a sa page ; le texte est dans `#divContent .content`, après le titre.
          * Garde-fou : la page doit parler de la même annonce (son titre y figure), sinon on ne montre rien.
          */
         fun extraire(doc: Document, annonce: Annonce): List<Paragraphe>? {
-            val nom = calendrier.find(annonce.lien.substringBefore('?').substringBefore('#'))?.groupValues?.get(1)
-            val bloc: Element? = if (nom != null) doc.getElementById("item$nom") else null
-            val zone: Element = bloc ?: doc.selectFirst("#divContent .content") ?: doc.selectFirst("#divContent") ?: return null
-            if (bloc == null && !contient(zone.text(), annonce.titre)) return null
+            val zone: Element = doc.selectFirst("#divContent .content") ?: doc.selectFirst("#divContent") ?: return null
+            if (!contient(zone.text(), annonce.titre)) return null
             var p = Html.depuis(zone, annonce.lien)
-            // Le titre en tête du texte ferait doublon avec celui de l'écran.
-            while (p.isNotEmpty() && (normal(p.first().texte) == normal(annonce.titre) || normal(p.first().texte) == "actualites")) p = p.drop(1)
+            // En tête, « actualités » et le titre feraient doublon avec l'écran.
+            while (p.isNotEmpty()) {
+                val premiere = p.first().texte.substringBefore('\n')
+                if (normal(premiere) != normal(annonce.titre) && normal(premiere) != "actualites") break
+                val reste = p.first().texte.substringAfter('\n', "")
+                p = if (reste.isBlank()) p.drop(1) else listOf(sansPremiereLigne(p.first())) + p.drop(1)
+            }
             if (p.isEmpty()) return null
             // La date d'un événement (« Le 26/12/2026. ») vient du flux : on la garde en tête.
             val date = annonce.texte.firstOrNull()?.texte?.let { dateEvenement.find(it)?.value }
             if (date != null && !p.first().texte.startsWith(date)) p = listOf(Paragraphe(date)) + p
             return p
+        }
+
+        /** Le paragraphe sans sa première ligne, liens décalés d'autant. */
+        private fun sansPremiereLigne(p: Paragraphe): Paragraphe {
+            val coupe = p.texte.indexOf('\n') + 1
+            return Paragraphe(
+                p.texte.substring(coupe),
+                p.liens.filter { it.debut >= coupe }.map { it.copy(debut = it.debut - coupe, fin = it.fin - coupe) },
+                p.puce,
+            )
         }
 
         private fun contient(texte: String, titre: String) = normal(texte).contains(normal(titre))

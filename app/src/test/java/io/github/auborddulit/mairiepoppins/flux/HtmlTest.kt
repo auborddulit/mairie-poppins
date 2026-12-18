@@ -9,8 +9,11 @@ class HtmlTest {
 
     @Test
     fun paragraphesEtEspaces() {
-        val p = Html.paragraphes("<p>Premier   paragraphe,\n sur deux lignes.</p><p>Second<br>avec un retour.</p><p> </p>", base)
-        assertEquals(listOf("Premier paragraphe, sur deux lignes.", "Second avec un retour."), p.map { it.texte })
+        val p = Html.paragraphes("<p>Premier   paragraphe,\n sur deux lignes.</p><p>Second <br> avec un retour.</p><p> </p>", base)
+        assertEquals(listOf("Premier paragraphe, sur deux lignes.", "Second\navec un retour."), p.map { it.texte })
+        // Deux retours à la ligne de suite : un nouveau paragraphe (pages de fillols.fr).
+        assertEquals(listOf("Un", "Deux"), Html.paragraphes("Un<br /><br />Deux<br />", base).map { it.texte })
+        assertEquals("Un Deux", Html.enLigne(Html.paragraphes("Un<br>Deux", base)))
     }
 
     @Test
