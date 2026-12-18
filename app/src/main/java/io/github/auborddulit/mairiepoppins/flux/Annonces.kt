@@ -49,7 +49,14 @@ data class EtatSource(
 
 /** Un PDF publié par une source : lu dans son flux de documents, ou joint à une annonce. */
 @Serializable
-data class Document(val titre: String, val adresse: String, val date: Long, val categories: List<String> = emptyList())
+data class Document(
+    val titre: String,
+    val adresse: String,
+    val date: Long,
+    val categories: List<String> = emptyList(),
+    /** Vu pour la première fois par l'appli, flux déjà lu avant ; null à la première lecture du flux (rien de « nouveau »). */
+    val nouveauLe: Long? = null,
+)
 
 /** Tout ce qui est rangé dans annonces.json. */
 @Serializable

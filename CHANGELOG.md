@@ -37,6 +37,10 @@
 - « Nouveau » prend la pastille du kit.
 - Écran de Fillols : « Me prévenir pour » règle les notifications rubrique par rubrique (annonces, agenda, conseil municipal, arrêtés et délibérations, bulletin).
 - Les nouveaux documents publiés (procès-verbaux, La Fulla…) sont notifiés eux aussi ; les arrêtés et délibérations seulement si on le demande.
+- Trois onglets en bas : Fil, Agenda et Documents.
+- Nouvel Agenda : les événements rangés par date (cette semaine, la semaine prochaine, plus tard), et les événements passés des 3 derniers mois.
+- Le Fil garde les annonces, avec « Aussi cette semaine » pour les événements et les nouveaux documents.
+- Onglet Documents : les documents de toutes les sources suivies.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -74,3 +78,7 @@
 - “New” uses the kit’s pill.
 - Fillols screen: “Notify me about” sets notifications topic by topic (announcements, events, town council, orders and decisions, newsletter).
 - Newly published documents (minutes, La Fulla…) are notified too; orders and council decisions only if asked.
+- Three tabs at the bottom: Feed, Events and Documents.
+- New Events tab: events sorted by date (this week, next week, later), and past events from the last 3 months.
+- The Feed keeps the announcements, with “Also this week” for events and new documents.
+- Documents tab: documents from all the sources you follow.

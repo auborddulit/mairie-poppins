@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.toMutableStateList
@@ -16,7 +18,7 @@ import io.github.auborddulit.mairiepoppins.flux.sitesDesSources
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Les écrans de l'appli. */
-enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES }
+enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES, EVENEMENTS_PASSES }
 
 /** Un écran de la pile, avec ce qu'il montre : l'annonce (écran Annonce) ou la source (écrans d'une source). */
 data class Page(val ecran: Ecran, val cle: String? = null) {
@@ -47,7 +49,11 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
             if (pile.size > 1) pile.removeAt(pile.lastIndex)
         }
 
+        // L'onglet de l'écran principal (Fil, Agenda, Documents) ; « retour » sur Agenda ou Documents ramène au Fil.
+        var onglet by rememberSaveable { mutableStateOf(Onglet.FIL) }
+
         BackHandler(enabled = pile.size > 1) { retour() }
+        BackHandler(enabled = pile.size == 1 && onglet != Onglet.FIL) { onglet = Onglet.FIL }
 
         // Une notification touchée : son annonce (ou les documents de sa source) s'ouvre au-dessus de l'accueil.
         val aOuvrir by pagesAOuvrir.collectAsState()
@@ -61,11 +67,13 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
 
         val haut = pile.last()
         when (haut.ecran) {
-            Ecran.ACCUEIL -> EcranAccueil(
-                reglages,
+            Ecran.ACCUEIL -> EcranPrincipal(
+                reglages, onglet, onOnglet = { onglet = it },
                 onReglages = { ouvrir(Ecran.REGLAGES) },
                 onAnnonce = { id -> ouvrir(Page(Ecran.ANNONCE, id)) },
+                onPasses = { ouvrir(Ecran.EVENEMENTS_PASSES) },
             )
+            Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
             Ecran.ANNONCE -> EcranAnnonce(
                 id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
             )

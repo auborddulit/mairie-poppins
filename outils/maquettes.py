@@ -1038,6 +1038,135 @@ def notifications_rubriques(th):
     return s
 
 
+# ----- Onglets Fil, Agenda, Documents (guide du kit, § 6 : trois parties ou plus)
+
+FIL = '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>'
+AGENDA = '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'
+
+
+def onglets(s, actif):
+    """Barre d'onglets du bas : une icône et un mot par onglet, l'onglet choisi sur une pastille."""
+    c = s.c
+    s.rect(0, 812, W, 103, 0, c.card)
+    for i, (ic, nom) in enumerate([(FIL, "Fil"), (AGENDA, "Agenda"), (FICHIER, "Documents")]):
+        cx = 69 + i * 137
+        if i == actif:
+            s.rect(cx - 32, 826, 64, 32, 16, c.soft)
+        dessin(s, ic, cx - 12, 830, c.softText if i == actif else c.text)
+        s.add(t(cx, 878, nom, 12.5, c.text, 600 if i == actif else 400, "middle"))
+    s.navpill()
+
+
+def titre_onglet(s, titre):
+    """Agenda et Documents : un titre seul (le nom de l'appli et la ⚙ restent sur le premier onglet)."""
+    s.add(t(20, 90, titre, 26, s.c.text, 500))
+
+
+def ligne_evenement(s, y, jour, mois, titre, sous, nouveau=False):
+    c = s.c
+    s.rect(32, y + 10, 44, 48, 10, c.soft)
+    s.add(t(54, y + 32, jour, 17, c.softText, 600, "middle"))
+    s.add(t(54, y + 49, mois, 11.5, c.softText, 500, "middle"))
+    s.add(t(90, y + 30, titre, 15.5, c.text, 500))
+    s.add(t(90, y + 49, sous, 13, c.muted))
+    if nouveau:
+        s.pill(278, y + 18, "Nouveau")
+    else:
+        dessin(s, CHEVRON, 360, y + 22, c.faded)
+
+
+def groupes_evenements(s, y, groupes):
+    c = s.c
+    for titre, lignes in groupes:
+        s.section(y, titre)
+        y += 12
+        s.rect(16, y, 380, 68 * len(lignes), 16, c.card)
+        for i, l in enumerate(lignes):
+            if i:
+                s.sep(y + 68 * i)
+            ligne_evenement(s, y + 68 * i, *l)
+        y += 68 * len(lignes) + 26
+    return y
+
+
+def fil_onglets(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118, alertes=True)
+    y = carte_alertes(s, 168, [ALERTE_METEO])
+    y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 11:20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+              ["Travaux sur le réseau, route du Col."], nouveau=True)
+    y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"], mairie=False)
+    s.section(y + 8, "Aussi cette semaine")
+    lignes_carte(s, y + 20, [(AGENDA, "2 événements à l'agenda", "Concert de Noël, samedi", None, True),
+                             (FICHIER, "3 nouveaux documents", "Pv conseil municipal du 15 décembre…", None, True)], 64)
+    s.add(t(206, 768, "Vérifié aujourd'hui à 18:00", 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 788, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    onglets(s, 0)
+    return s
+
+
+EVENEMENTS = [("Cette semaine", [("19", "déc.", "Concert de Noël à l'église", "Samedi · Fillols", True),
+                                 ("20", "déc.", "Balade des crèches", "Dimanche · Fillols", False)]),
+              ("La semaine prochaine", [("26", "déc.", "Rifla del curs de català", "Samedi · Fillols", False)]),
+              ("Plus tard", [("9", "janv.", "Vœux de l'équipe municipale", "Samedi · Fillols", False),
+                             ("20", "janv.", "Conseil municipal", "Mercredi · Fillols · conseil municipal", False)])]
+
+
+def agenda_onglet(th):
+    s = S(th); c = s.c
+    s.statusbar(); titre_onglet(s, "Agenda")
+    s.add(t(20, 118, "Les événements des sources suivies, par date.", 13, c.muted))
+    y = groupes_evenements(s, 148, EVENEMENTS)
+    lignes_carte(s, y - 14, [(HORLOGE, "Voir les événements passés", "ceux des 3 derniers mois", None, True)], 64)
+    onglets(s, 1)
+    return s
+
+
+def agenda_passes(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Événements passés")
+    s.add(t(26, 128, "Les 3 derniers mois, du plus récent au plus ancien.", 13, c.muted))
+    groupes_evenements(s, 160, [("Décembre", [("15", "déc.", "Conseil municipal", "Mardi · Fillols · conseil municipal", False),
+                                              ("6", "déc.", "Marché de Noël", "Dimanche · Fillols", False)]),
+                                ("Novembre", [("11", "nov.", "Commémoration du 11 novembre", "Mercredi · Fillols", False)]),
+                                ("Octobre", [("17", "oct.", "Journées nationales de l'architecture", "Samedi · Fillols", False),
+                                             ("11", "oct.", "Vide-grenier", "Dimanche · Fillols", False)])])
+    s.navpill()
+    return s
+
+
+def agenda_vide(th):
+    s = S(th); c = s.c
+    s.statusbar(); titre_onglet(s, "Agenda")
+    dessin(s, AGENDA, 182, 330, c.faded, 48, 1.6)
+    s.add(t(206, 420, "Rien de prévu pour l'instant", 18, c.text, 500, "middle"))
+    s.add(t(206, 448, "Les fêtes, sorties et séances du conseil", 14, c.muted, 400, "middle"))
+    s.add(t(206, 468, "des sources suivies viendront ici.", 14, c.muted, 400, "middle"))
+    lignes_carte(s, 520, [(HORLOGE, "Voir les événements passés", "ceux des 3 derniers mois", None, True)], 64)
+    onglets(s, 1)
+    return s
+
+
+def documents_onglet(th):
+    s = S(th); c = s.c
+    s.statusbar(); titre_onglet(s, "Documents")
+    s.add(t(20, 118, "Les documents des sources suivies.", 13, c.muted))
+    docs = [("Pv conseil municipal du 15 décembre", "Fillols · aujourd'hui"),
+            ("La Fulla n° 32", "Fillols · aujourd'hui"),
+            ("Arrêté de circulation, fête du village", "Fillols · aujourd'hui"),
+            ("Programme des vacances de Noël", "CC Conflent Canigó · 12 déc."),
+            ("Pv conseil municipal du 09 juin 2026", "Fillols · 18 nov."),
+            ("Pv conseil municipal du 21 avril 2026", "Fillols · 18 nov."),
+            ("La Fulla n° 31", "Fillols · 18 nov."),
+            ("Pv conseil municipal du 20 mars 2026", "Fillols · 18 nov."),
+            ("Fillols rapport sydeel 2024", "Fillols · 18 nov.")]
+    y = lignes_carte(s, 140, [(FICHIER, n, d, None, True) for n, d in docs], 64)
+    s.add(t(26, y + 22, "Un PDF se télécharge au toucher.", 12.5, c.muted))
+    onglets(s, 2)
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -1080,7 +1209,12 @@ def main():
               ("45-accueil-filtre-alertes", accueil_filtre_alertes),
               ("46-source-rubriques", source_rubriques),
               ("47-source-rubriques-cloche-coupee", lambda th: source_rubriques(th, False)),
-              ("48-notifications-rubriques", notifications_rubriques)]
+              ("48-notifications-rubriques", notifications_rubriques),
+              ("49-fil", fil_onglets),
+              ("50-agenda", agenda_onglet),
+              ("51-agenda-passes", agenda_passes),
+              ("52-agenda-vide", agenda_vide),
+              ("53-documents-onglet", documents_onglet)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

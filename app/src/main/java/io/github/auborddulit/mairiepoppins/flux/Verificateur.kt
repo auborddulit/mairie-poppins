@@ -86,12 +86,18 @@ class Verificateur(
         return m.copy(annonces = annonces, sources = m.sources + (s.id to etat))
     }
 
-    /** Les documents lus remplacent ceux d'avant ; un document déjà vu garde sa date s'il n'en a pas. */
+    /**
+     * Les documents lus remplacent ceux d'avant ; un document déjà vu garde sa date s'il n'en a pas.
+     * Un document qui n'était pas là, flux déjà lu, est « nouveau » depuis maintenant.
+     */
     private fun rangerDocuments(m: Memoire, s: Source, lus: List<EntreeLue>, maintenant: Long): Memoire {
-        val avant = m.documents[s.id].orEmpty().associateBy { it.adresse }
+        val dejaLu = m.documents[s.id]
+        val avant = dejaLu.orEmpty().associateBy { it.adresse }
         val documents = lus.mapNotNull { e ->
             val adr = e.pdfs.firstOrNull() ?: return@mapNotNull null
-            Document(e.titre.ifEmpty { Pdfs.nom(adr) }, adr, e.date ?: avant[adr]?.date ?: maintenant, e.categories)
+            val ancien = avant[adr]
+            val nouveauLe = if (ancien != null) ancien.nouveauLe else if (dejaLu != null) maintenant else null
+            Document(e.titre.ifEmpty { Pdfs.nom(adr) }, adr, e.date ?: ancien?.date ?: maintenant, e.categories, nouveauLe)
         }.distinctBy { it.adresse }
         return m.copy(documents = m.documents + (s.id to documents))
     }

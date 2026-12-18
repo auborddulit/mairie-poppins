@@ -296,4 +296,39 @@
     <string name="notif_rubrique_conseil">Town council</string>
     <string name="notif_rubrique_actes">Orders and council decisions</string>
     <string name="notif_rubrique_bulletin">Newsletter</string>
+
+    <!-- Onglets Fil, Agenda, Documents -->
+    <string name="onglet_fil">Feed</string>
+    <string name="onglet_agenda">Events</string>
+    <string name="onglet_documents">Documents</string>
+    <string name="agenda_intro">Events from the sources you follow, by date.</string>
+    <string name="agenda_cette_semaine">This week</string>
+    <string name="agenda_semaine_prochaine">Next week</string>
+    <string name="agenda_plus_tard">Later</string>
+    <string name="agenda_passes">See past events</string>
+    <string name="agenda_passes_detail">those from the last 3 months</string>
+    <string name="agenda_passes_titre">Past events</string>
+    <string name="agenda_passes_intro">The last 3 months, most recent first.</string>
+    <string name="agenda_passes_aucun">No events in the last 3 months.</string>
+    <string name="agenda_vide_titre">Nothing planned for now</string>
+    <string name="agenda_vide_texte">Festivals, outings and council meetings from the sources you follow will show up here.</string>
+    <string name="evenement_detail">%1$s · %2$s</string>
+    <string name="evenement_detail_conseil">%1$s · %2$s · town council</string>
+    <string name="evenement_jusqua">until %1$s</string>
+    <string name="aussi_cette_semaine">Also this week</string>
+    <plurals name="aussi_evenements">
+        <item quantity="one">%d event this week</item>
+        <item quantity="other">%d events this week</item>
+    </plurals>
+    <plurals name="aussi_documents">
+        <item quantity="one">%d new document</item>
+        <item quantity="other">%d new documents</item>
+    </plurals>
+    <string name="aussi_evenement_detail">%1$s, %2$s</string>
+    <string name="documents_onglet_intro">Documents from the sources you follow.</string>
+    <string name="documents_onglet_aucun">No documents for now.</string>
+    <string name="document_detail">%1$s · %2$s</string>
+    <string name="document_aujourdhui">today</string>
+    <string name="document_hier">yesterday</string>
+    <string name="pdf_au_toucher">A PDF is downloaded when you tap it.</string>
 </resources>
