@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flux inventé, à la forme de fillols.xml depuis les demandes à flux-conflent (docs/demandes-flux-conflent.md, § 2) :
+     la catégorie du site d'abord, puis la rubrique, le type et la commune ; les dates de l'événement dans ev:. -->
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:ev="http://purl.org/rss/1.0/modules/event/" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>Mairie de Fillols</title>
+    <link>https://www.fillols.fr/</link>
+    <description>Exemple inventé.</description>
+    <item>
+      <title>Veillée des contes</title>
+      <link>https://www.fillols.fr/veillee/calendrier/fr</link>
+      <guid isPermaLink="false">fillols-calendrier-veillee</guid>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Calendrier</category>
+      <category domain="rubrique">agenda</category>
+      <category domain="commune">66078</category>
+      <description>Le 27/12/2026. Contes au coin du feu, salle des fêtes.</description>
+      <ev:startdate>2026-12-29T18:00:00+01:00</ev:startdate>
+      <ev:location>Salle des fêtes</ev:location>
+    </item>
+    <item>
+      <title>Séance publique</title>
+      <link>https://www.fillols.fr/seance/calendrier/fr</link>
+      <guid isPermaLink="false">fillols-calendrier-seance</guid>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Calendrier</category>
+      <category domain="rubrique">agenda</category>
+      <category domain="type">conseil</category>
+      <category domain="commune">66078</category>
+      <description>Le 14/01/2027. Ordre du jour : budget.</description>
+      <ev:startdate>2027-01-14</ev:startdate>
+    </item>
+    <item>
+      <title>Exposition de crèches</title>
+      <link>https://www.fillols.fr/creches/calendrier/fr</link>
+      <guid isPermaLink="false">fillols-calendrier-creches</guid>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 +0100</pubDate>
+      <category>Calendrier</category>
+      <category domain="rubrique">agenda</category>
+      <description>Du 20/12/2026 au 03/01/2027. À l'église.</description>
+      <ev:startdate>2026-12-20</ev:startdate>
+      <ev:enddate>2027-01-03</ev:enddate>
+    </item>
+    <item>
+      <title>Calendrier de la collecte des encombrants</title>
+      <link>https://www.fillols.fr/encombrants/actualites/fr</link>
+      <guid isPermaLink="false">fillols-actualite-encombrants</guid>
+      <pubDate>Thu, 17 Dec 2026 10:00:00 +0100</pubDate>
+      <category>Actualités</category>
+      <category domain="rubrique">annonces</category>
+      <category domain="commune">66078</category>
+      <description>Passage le premier lundi du mois.</description>
+    </item>
+  </channel>
+</rss>

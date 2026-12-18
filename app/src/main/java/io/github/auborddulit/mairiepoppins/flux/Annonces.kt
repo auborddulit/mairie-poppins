@@ -29,6 +29,8 @@ data class Annonce(
     val horsFlux: Boolean = false,
     /** Les catégories données par le flux : elles servent à ranger l'annonce dans une rubrique. */
     val categories: List<String> = emptyList(),
+    /** Ce que le flux dit lui-même de l'annonce (rubrique, type, dates de l'événement…) : il passe avant les catégories. */
+    val reperes: Reperes = Reperes(),
 )
 
 /** Pourquoi la dernière lecture d'une source a échoué. */
@@ -56,6 +58,8 @@ data class Document(
     val categories: List<String> = emptyList(),
     /** Vu pour la première fois par l'appli, flux déjà lu avant ; null à la première lecture du flux (rien de « nouveau »). */
     val nouveauLe: Long? = null,
+    /** Ce que le flux dit lui-même du document (type, date de la séance) : il passe avant les catégories et le titre. */
+    val reperes: Reperes = Reperes(),
 )
 
 /** Tout ce qui est rangé dans annonces.json. */

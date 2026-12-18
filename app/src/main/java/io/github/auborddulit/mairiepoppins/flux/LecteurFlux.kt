@@ -25,6 +25,8 @@ data class EntreeLue(
     val complet: Boolean = false,
     /** Les catégories de l'entrée (`category`), telles que le site les nomme. */
     val categories: List<String> = emptyList(),
+    /** Ce que le flux dit lui-même de l'entrée, avec des mots fixes (flux-conflent). */
+    val reperes: Reperes = Reperes(),
 )
 
 /** Le flux n'est pas un flux RSS ou Atom lisible. */
@@ -40,6 +42,10 @@ object LecteurFlux {
     private const val MEDIA = "http://search.yahoo.com/mrss/"
     private const val CONTENT = "http://purl.org/rss/1.0/modules/content/"
     private const val DC = "http://purl.org/dc/elements/1.1/"
+    private const val EV = "http://purl.org/rss/1.0/modules/event/"
+
+    /** Les catégories à mots fixes de flux-conflent : elles vont dans les repères, pas dans les catégories du site. */
+    private val DOMAINES = setOf(Reperes.RUBRIQUE, Reperes.TYPE, Reperes.COMMUNE)
 
     fun lire(parser: XmlPullParser, entree: InputStream, adresse: String): List<EntreeLue> {
         try {
@@ -78,6 +84,11 @@ object LecteurFlux {
         var image: String? = null
         val pdfs = mutableListOf<String>()
         val categories = mutableListOf<String>()
+        val domaines = mutableMapOf<String, String>()
+        var debut: String? = null
+        var fin: String? = null
+        var lieu: String? = null
+        var dateDocument: String? = null
 
         while (true) {
             val ev = p.next()
@@ -100,7 +111,16 @@ object LecteurFlux {
                 }
                 "guid", "id" -> guid = texte(p).trim()
                 "pubDate", "published", "issued" -> date = lireDate(texte(p)) ?: date
-                "date", "updated", "modified" -> lireDate(texte(p))?.let { if (date == null) date = it }
+                "date" -> {
+                    val t = texte(p).trim()
+                    // dc:date sans heure (flux-conflent) : la date de la séance ou de l'acte, pas celle de publication.
+                    if (ns == DC && Reperes.estDateSeule(t)) dateDocument = dateDocument ?: t
+                    else lireDate(t)?.let { if (date == null) date = it }
+                }
+                "updated", "modified" -> lireDate(texte(p))?.let { if (date == null) date = it }
+                "startdate" -> if (ns == EV) debut = texte(p).trim().ifEmpty { null } ?: debut else sauter(p)
+                "enddate" -> if (ns == EV) fin = texte(p).trim().ifEmpty { null } ?: fin else sauter(p)
+                "location" -> if (ns == EV) lieu = Texte.depuisHtml(texte(p)).trim().ifEmpty { null } ?: lieu else sauter(p)
                 "description", "summary" -> description = texte(p)
                 "encoded" -> if (ns == CONTENT) contenu = texte(p) else sauter(p)
                 "content" -> if (ns == MEDIA) {
@@ -114,7 +134,13 @@ object LecteurFlux {
                     p.getAttributeValue(null, "term")?.trim()?.takeIf { it.isNotEmpty() }?.let(categories::add)
                     sauter(p)
                 } else {
-                    Texte.depuisHtml(texte(p)).trim().takeIf { it.isNotEmpty() }?.let(categories::add)
+                    val domaine = p.getAttributeValue(null, "domain")?.trim()?.lowercase()
+                    val valeur = Texte.depuisHtml(texte(p)).trim()
+                    when {
+                        valeur.isEmpty() -> Unit
+                        domaine in DOMAINES -> domaines.putIfAbsent(domaine!!, valeur.lowercase())
+                        else -> categories += valeur
+                    }
                 }
                 "thumbnail" -> {
                     if (ns == MEDIA && image == null) image = p.getAttributeValue(null, "url")
@@ -145,6 +171,10 @@ object LecteurFlux {
             texte = Html.paragraphes(if (complet) contenu else description, lienAbsolu.ifEmpty { adresse }),
             complet = complet,
             categories = categories.distinct(),
+            reperes = Reperes(
+                rubrique = domaines[Reperes.RUBRIQUE], type = domaines[Reperes.TYPE], commune = domaines[Reperes.COMMUNE],
+                debut = debut, fin = fin, lieu = lieu, date = dateDocument,
+            ),
         )
     }
 

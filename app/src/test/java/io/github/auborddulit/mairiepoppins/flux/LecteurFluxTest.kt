@@ -104,4 +104,25 @@ class LecteurFluxTest {
         val e = lire("fillols-documents.xml", Sources.FILLOLS.adresseDocuments!!)
         assertEquals(listOf(listOf("Comptes rendus du conseil municipal"), listOf("La Fulla"), listOf("Arrêtés")), e.map { it.categories })
     }
+
+    @Test
+    fun `les balises de flux-conflent vont dans les repères, pas dans les catégories du site`() {
+        val e = lire("fillols-balises.xml", Sources.FILLOLS.adresseFlux)
+        assertEquals(listOf(listOf("Calendrier"), listOf("Calendrier"), listOf("Calendrier"), listOf("Actualités")), e.map { it.categories })
+        assertEquals(Reperes(rubrique = "agenda", commune = "66078", debut = "2026-12-29T18:00:00+01:00", lieu = "Salle des fêtes"), e[0].reperes)
+        assertEquals(Reperes(rubrique = "agenda", type = "conseil", commune = "66078", debut = "2027-01-14"), e[1].reperes)
+        assertEquals(Reperes(rubrique = "agenda", debut = "2026-12-20", fin = "2027-01-03"), e[2].reperes)
+        assertEquals(Reperes(rubrique = "annonces", commune = "66078"), e[3].reperes)
+        // Un flux sans ces balises n'a pas de repères.
+        assertTrue(lire("fillols.xml", Sources.FILLOLS.adresseFlux).all { it.reperes == Reperes() })
+    }
+
+    @Test
+    fun `dc date sans heure est la date du document, avec l'heure la date de publication`() {
+        val e = lire("documents-balises.xml", Sources.FILLOLS.adresseDocuments!!)
+        assertEquals(listOf("2026-06-09", "2025-06", null), e.map { it.reperes.date })
+        assertEquals(listOf("conseil", "bulletins", "autres"), e.map { it.reperes.type })
+        // La date de publication reste celle de pubDate, même quand dc:date a une heure.
+        assertTrue(e.all { it.date == ms("2026-12-18T13:26:08Z") })
+    }
 }
