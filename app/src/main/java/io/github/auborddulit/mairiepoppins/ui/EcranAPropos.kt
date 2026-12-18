@@ -62,6 +62,7 @@ import io.github.auborddulit.mairiepoppins.Adresses
 import io.github.auborddulit.mairiepoppins.BIBLIOTHEQUES
 import io.github.auborddulit.mairiepoppins.BuildConfig
 import io.github.auborddulit.mairiepoppins.R
+import io.github.auborddulit.mairiepoppins.flux.sitesDesSources
 import kotlinx.coroutines.launch
 import io.github.auborddulit.kit.base.R as KitR
 
@@ -73,6 +74,7 @@ fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: ()
     val portee = rememberCoroutineScope()
     val liens = LocalUriHandler.current
     val messageLien = stringResource(R.string.lien_impossible)
+    val hoteAnnuaire = remember { sitesDesSources(listOf(Adresses.ANNUAIRE)) }
     fun ouvrirLien(adresse: String) {
         try {
             liens.openUri(adresse)
@@ -135,6 +137,8 @@ fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: ()
                     LigneEnvoi(stringResource(R.string.envoi_pages_titre), stringResource(R.string.envoi_pages_texte))
                     Separateur()
                     LigneEnvoi(stringResource(R.string.envoi_pdf_titre), stringResource(R.string.envoi_pdf_texte))
+                    Separateur()
+                    LigneEnvoi(stringResource(R.string.envoi_annuaire_titre), stringResource(R.string.envoi_annuaire_texte, hoteAnnuaire))
                 }
                 Aide(stringResource(R.string.envoi_ua), Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp))
                 Spacer(Modifier.height(12.dp))
@@ -152,6 +156,12 @@ fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: ()
                     )
                     Separateur()
                     LigneReglage(stringResource(KitR.string.kit_auteur), valeur = stringResource(R.string.auteur_valeur), chevron = false)
+                    Separateur()
+                    // Licence Ouverte 2.0 : citer Service-Public.gouv.fr / DILA et l'adresse des données.
+                    LigneReglage(
+                        stringResource(R.string.donnees_annuaire_titre), sousTitre = stringResource(R.string.donnees_annuaire_texte),
+                        onClick = { ouvrirLien(Adresses.ANNUAIRE_JEU) },
+                    )
                     Separateur()
                     LigneBibliotheques(bibliothequesOuvertes, onClick = { bibliothequesOuvertes = !bibliothequesOuvertes })
                     if (bibliothequesOuvertes) {

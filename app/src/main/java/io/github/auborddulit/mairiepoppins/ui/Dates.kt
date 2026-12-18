@@ -27,8 +27,9 @@ fun jour(ms: Long, maintenant: Long, zone: ZoneId = ZoneId.systemDefault()): Jou
 
 private fun locale(): Locale = Locale.getDefault()
 
+/** La langue de l'appli (celle choisie dans Réglages, ou celle du téléphone). */
 @Composable
-private fun langue(): Locale = LocalConfiguration.current.locales[0] ?: locale()
+internal fun langue(): Locale = LocalConfiguration.current.locales[0] ?: locale()
 
 @Composable
 fun heure(ms: Long): String =
@@ -40,6 +41,14 @@ fun jourEtMois(ms: Long, avecAnnee: Boolean): String {
     val l = langue()
     val motif = DateFormat.getBestDateTimePattern(l, if (avecAnnee) "dMMMy" else "dMMM")
     return DateTimeFormatter.ofPattern(motif, l).format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalDate())
+}
+
+/** « 9 oct. », ou « 9 oct. 2025 » pour une autre année (documents, infos pratiques). */
+@Composable
+fun dateCourte(ms: Long, maintenant: Long): String {
+    val zone = ZoneId.systemDefault()
+    val memeAnnee = Instant.ofEpochMilli(ms).atZone(zone).year == Instant.ofEpochMilli(maintenant).atZone(zone).year
+    return jourEtMois(ms, !memeAnnee)
 }
 
 /** Date d'une carte : « Aujourd'hui, 11:20 », « Hier », « 15 déc. ». */

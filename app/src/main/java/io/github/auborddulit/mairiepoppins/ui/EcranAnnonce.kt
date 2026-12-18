@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -32,17 +31,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,13 +55,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.auborddulit.kit.BoutonPrincipal
 import io.github.auborddulit.kit.Carte
 import io.github.auborddulit.kit.EnTeteSecondaire
 import io.github.auborddulit.kit.Kit
-import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.kit.Separateur
 import io.github.auborddulit.kit.TitreSection
 import io.github.auborddulit.mairiepoppins.R
@@ -88,18 +80,17 @@ import java.net.URI
  * les pièces jointes, et « Voir sur le site d'origine ». Partager envoie le titre et le lien.
  */
 @Composable
-fun EcranAnnonce(id: String, onRetour: () -> Unit) {
+fun EcranAnnonce(id: String, onRetour: () -> Unit, onSource: (String) -> Unit) {
     val appli = LocalContext.current.applicationContext as Application
     val modele: AnnonceModele = viewModel(key = "annonce:$id") { AnnonceModele(appli, id) }
     val etat by modele.etat.collectAsState()
+    val pdfEnCours by modele.pdf.enCours.collectAsState()
     val c = Kit.couleurs
     val contexte = LocalContext.current
     val liens = LocalUriHandler.current
     val bandeau = remember { SnackbarHostState() }
     val portee = rememberCoroutineScope()
-    var pdfSansLecteur by rememberSaveable { mutableStateOf<String?>(null) }
     val texteLienImpossible = stringResource(R.string.lien_impossible)
-    val textePdfRate = stringResource(R.string.pdf_rate)
 
     fun ouvrirLien(adresse: String) {
         try {
@@ -109,14 +100,7 @@ fun EcranAnnonce(id: String, onRetour: () -> Unit) {
         }
     }
 
-    LaunchedEffect(modele) {
-        modele.evenements.collect { e ->
-            when (e) {
-                is EvenementAnnonce.OuvrirPdf -> if (!ouvrirPdf(contexte, e.fichier)) pdfSansLecteur = e.adresse
-                EvenementAnnonce.PdfRate -> bandeau.showSnackbar(textePdfRate)
-            }
-        }
-    }
+    SuiviPdf(modele.pdf, bandeau, onNavigateur = ::ouvrirLien)
 
     val a = etat.annonce
     Box(Modifier.fillMaxSize().background(c.fond).safeDrawingPadding()) {
@@ -144,11 +128,11 @@ fun EcranAnnonce(id: String, onRetour: () -> Unit) {
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                Tete(a, source)
+                Tete(a, source, onSource)
                 val image = a.image?.let { modele.vignettes.fichier(it) }
                 if (image != null) GrandeImage(image)
                 Corps(a, source, etat.page, onReessayer = modele::lirePage, onLien = ::ouvrirLien)
-                if (a.pdfs.isNotEmpty()) PiecesJointes(a.pdfs, etat.pdfEnCours, modele::ouvrirPdf)
+                if (a.pdfs.isNotEmpty()) PiecesJointes(a.pdfs, pdfEnCours, modele.pdf::ouvrir)
                 Spacer(Modifier.height(24.dp))
             }
             if (a.lien.isNotEmpty()) {
@@ -160,30 +144,17 @@ fun EcranAnnonce(id: String, onRetour: () -> Unit) {
         }
         SnackbarHost(bandeau, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp))
     }
-
-    pdfSansLecteur?.let { adresse ->
-        AlertDialog(
-            onDismissRequest = { pdfSansLecteur = null },
-            containerColor = if (c.sombre) c.carte else c.fond,
-            title = { Text(stringResource(R.string.pas_de_lecteur_pdf_titre), color = c.texte) },
-            text = { Text(stringResource(R.string.pas_de_lecteur_pdf_texte), color = c.texteSecondaire) },
-            confirmButton = {
-                TextButton(onClick = { pdfSansLecteur = null; ouvrirLien(adresse) }) {
-                    Text(stringResource(R.string.ouvrir_navigateur), color = c.accent)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pdfSansLecteur = null }) { Text(stringResource(R.string.fermer), color = c.accent) }
-            },
-        )
-    }
 }
 
 @Composable
-private fun Tete(a: Annonce, source: Source?) {
+private fun Tete(a: Annonce, source: Source?, onSource: (String) -> Unit) {
     val c = Kit.couleurs
     Spacer(Modifier.height(8.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    // Toucher la source (rond et nom) ouvre son écran.
+    val versSource = if (source != null) {
+        Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = stringResource(R.string.ouvrir_source)) { onSource(source.id) }
+    } else Modifier
+    Row(versSource.padding(vertical = 4.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (source != null) {
             RondSource(source.genre)
             Spacer(Modifier.width(10.dp))
@@ -268,31 +239,12 @@ private fun TexteParagraphe(p: Paragraphe, onLien: (String) -> Unit) {
 
 @Composable
 private fun PiecesJointes(pdfs: List<String>, enCours: String?, onOuvrir: (String) -> Unit) {
-    val c = Kit.couleurs
     Spacer(Modifier.height(8.dp))
     TitreSection(stringResource(if (pdfs.size == 1) R.string.piece_jointe else R.string.pieces_jointes))
     Carte(interieur = androidx.compose.foundation.layout.PaddingValues(0.dp), espacement = 0.dp) {
         pdfs.forEachIndexed { i, adresse ->
             if (i > 0) Separateur()
-            Row(
-                Modifier.fillMaxWidth().clickable(enabled = enCours == null) { onOuvrir(adresse) }.heightIn(min = 60.dp)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(Icones.Fichier, contentDescription = null, tint = c.texte)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.pdf_nom, Pdfs.nom(adresse)), style = MaterialTheme.typography.bodyLarge, fontSize = 15.5.sp, color = c.texte)
-                    if (enCours == adresse) {
-                        Text(stringResource(R.string.pdf_telechargement), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
-                    }
-                }
-                if (enCours == adresse) {
-                    CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, trackColor = c.accentDoux, strokeWidth = 2.5.dp)
-                } else {
-                    Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue)
-                }
-            }
+            LignePdf(stringResource(R.string.pdf_nom, Pdfs.nom(adresse)), null, enCours == adresse, enCours == null) { onOuvrir(adresse) }
         }
     }
 }
@@ -306,18 +258,6 @@ private fun finitCoupe(p: List<Paragraphe>): Boolean {
 /** « fillols.fr » pour « https://www.fillols.fr/… ». */
 internal fun site(adresse: String): String =
     runCatching { URI(adresse).host }.getOrNull()?.removePrefix("www.").orEmpty().ifEmpty { adresse }
-
-/** Ouvre le PDF dans le lecteur du téléphone ; false s'il n'y en a pas. */
-private fun ouvrirPdf(contexte: Context, fichier: File): Boolean {
-    val uri = FileProvider.getUriForFile(contexte, contexte.packageName + ".fichiers", fichier)
-    val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    return try {
-        contexte.startActivity(intent)
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    }
-}
 
 /** Partager : le titre et le lien de la page d'origine, par la feuille de partage d'Android. */
 private fun partager(contexte: Context, a: Annonce) {

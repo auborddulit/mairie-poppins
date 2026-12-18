@@ -33,6 +33,20 @@ object Icones {
             "M14.7 18.5a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0-4.6 0z", "M8.6 10.8l6.3-4M8.6 13.2l6.3 4")
     }
     val Fichier: ImageVector by lazy { icone("Fichier", "M6 3h8l4 4v14H6z", "M14 3v4h4") }
+    private const val CLOCHE = "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"
+    private const val BATTANT = "M10 20.5a2 2 0 0 0 4 0"
+    val Cloche: ImageVector by lazy { icone("Cloche", CLOCHE, BATTANT) }
+    val ClocheCoupee: ImageVector by lazy { icone("ClocheCoupee", CLOCHE, BATTANT, "M4 4l16 16") }
+    val Horloge: ImageVector by lazy { icone("Horloge", "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0z", "M12 7.5V12l3 2") }
+    val Telephone: ImageVector by lazy {
+        icone("Telephone", "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z")
+    }
+    val Courriel: ImageVector by lazy {
+        icone("Courriel", "M5.5 6h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z", "M4 7l8 6 8-6")
+    }
+    val Lieu: ImageVector by lazy {
+        icone("Lieu", "M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z", "M9.8 10a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z")
+    }
 
     fun pour(genre: Genre): ImageVector = when (genre) {
         Genre.MAIRIE -> Mairie
