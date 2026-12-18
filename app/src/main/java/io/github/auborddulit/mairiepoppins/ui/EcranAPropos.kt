@@ -179,7 +179,7 @@ fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: ()
                     // Licence Ouverte 2.0 : citer Météo-France (vigilance, par la fabrique flux-conflent).
                     LigneReglage(
                         stringResource(R.string.donnees_meteo_titre), sousTitre = stringResource(R.string.donnees_meteo_texte),
-                        onClick = { ouvrirLien(Sources.VIGILANCE_66.site) },
+                        onClick = { Sources.VIGILANCE_66.site?.let { ouvrirLien(it) } },
                     )
                     Separateur()
                     LigneBibliotheques(bibliothequesOuvertes, onClick = { bibliothequesOuvertes = !bibliothequesOuvertes })

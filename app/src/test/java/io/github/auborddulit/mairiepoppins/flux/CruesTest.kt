@@ -16,7 +16,7 @@ class CruesTest {
 
     /** Le flux d'exemple, lu puis rangé comme le fait la vérification. */
     private fun annonces(): List<Annonce> {
-        val lues = LecteurFlux.lire(KXmlParser(), javaClass.getResourceAsStream("/flux/crues-tet.xml")!!, Sources.CRUES_TET.adresseFlux)
+        val lues = LecteurFlux.lire(KXmlParser(), javaClass.getResourceAsStream("/flux/crues-tet.xml")!!, Sources.CRUES_TET.adresseFlux!!)
         return Fusion.fusionner(emptyList(), Sources.CRUES_TET.id, lues, ms(2026, 12, 18, 12), premiereLecture = false)
     }
 

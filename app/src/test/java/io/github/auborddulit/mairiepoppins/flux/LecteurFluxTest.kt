@@ -16,7 +16,7 @@ class LecteurFluxTest {
 
     @Test
     fun fluxFabriqueDeFillols() {
-        val e = lire("fillols.xml", Sources.FILLOLS.adresseFlux)
+        val e = lire("fillols.xml", Sources.FILLOLS.adresseFlux!!)
         assertEquals(3, e.size)
         assertEquals("Coupure d'eau mardi 22 décembre, de 9 h à 12 h", e[0].titre)
         assertEquals("fillols-actualite-coupure-d-eau", e[0].guid)
@@ -32,7 +32,7 @@ class LecteurFluxTest {
 
     @Test
     fun fluxWixDuConflentCanigo() {
-        val e = lire("conflentcanigo.xml", Sources.CONFLENT_CANIGO.adresseFlux)
+        val e = lire("conflentcanigo.xml", Sources.CONFLENT_CANIGO.adresseFlux!!)
         assertEquals(2, e.size)
         assertEquals("Médiathèque fermée pendant les fêtes, réouverture le 5 janvier", e[0].titre)
         assertEquals("https://www.conflentcanigo.fr/single-post/mediatheque-fermee-pendant-les-fetes", e[0].lien)
@@ -46,7 +46,7 @@ class LecteurFluxTest {
 
     @Test
     fun fluxWordPressDeCatllar() {
-        val e = lire("catllar.xml", Sources.CATLLAR.adresseFlux)
+        val e = lire("catllar.xml", Sources.CATLLAR.adresseFlux!!)
         assertEquals(2, e.size)
         assertEquals("https://catllar.fr/?p=1234", e[0].guid)
         assertEquals(
@@ -101,25 +101,25 @@ class LecteurFluxTest {
 
     @Test
     fun `les catégories sont lues`() {
-        val e = lire("fillols-documents.xml", Sources.FILLOLS.adresseDocuments!!)
+        val e = lire("fillols-documents.xml", Sources.FILLOLS.adressesDocuments.first())
         assertEquals(listOf(listOf("Comptes rendus du conseil municipal"), listOf("La Fulla"), listOf("Arrêtés")), e.map { it.categories })
     }
 
     @Test
     fun `les balises de flux-conflent vont dans les repères, pas dans les catégories du site`() {
-        val e = lire("fillols-balises.xml", Sources.FILLOLS.adresseFlux)
+        val e = lire("fillols-balises.xml", Sources.FILLOLS.adresseFlux!!)
         assertEquals(listOf(listOf("Calendrier"), listOf("Calendrier"), listOf("Calendrier"), listOf("Actualités")), e.map { it.categories })
         assertEquals(Reperes(rubrique = "agenda", commune = "66078", debut = "2026-12-29T18:00:00+01:00", lieu = "Salle des fêtes"), e[0].reperes)
         assertEquals(Reperes(rubrique = "agenda", type = "conseil", commune = "66078", debut = "2027-01-14"), e[1].reperes)
         assertEquals(Reperes(rubrique = "agenda", debut = "2026-12-20", fin = "2027-01-03"), e[2].reperes)
         assertEquals(Reperes(rubrique = "annonces", commune = "66078"), e[3].reperes)
         // Un flux sans ces balises n'a pas de repères.
-        assertTrue(lire("fillols.xml", Sources.FILLOLS.adresseFlux).all { it.reperes == Reperes() })
+        assertTrue(lire("fillols.xml", Sources.FILLOLS.adresseFlux!!).all { it.reperes == Reperes() })
     }
 
     @Test
     fun `dc date sans heure est la date du document, avec l'heure la date de publication`() {
-        val e = lire("documents-balises.xml", Sources.FILLOLS.adresseDocuments!!)
+        val e = lire("documents-balises.xml", Sources.FILLOLS.adressesDocuments.first())
         assertEquals(listOf("2026-06-09", "2025-06", null), e.map { it.reperes.date })
         assertEquals(listOf("conseil", "bulletins", "autres"), e.map { it.reperes.type })
         // La date de publication reste celle de pubDate, même quand dc:date a une heure.

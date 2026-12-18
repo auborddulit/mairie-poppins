@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.notif.Notifications
 import io.github.auborddulit.mairiepoppins.notif.TravailVerification
 import io.github.auborddulit.mairiepoppins.ui.Appli
@@ -22,7 +23,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // Les mêmes réglages que la vérification en arrière-plan (une seule copie en mémoire).
         val reglages = Services.de(this).reglages
-        Notifications.creerCanaux(this)
+        Notifications.creerCanaux(this, Sources.toutes.filter(reglages::cloche))
         TravailVerification.planifier(this)
         if (savedInstanceState == null) lireIntention(intent)
         setContent { Appli(reglages, pagesAOuvrir) }

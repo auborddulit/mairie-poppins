@@ -61,7 +61,9 @@ class AccueilModele(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    services.verificateur.verifier(sources).also { vignettes.preparer(it.annonces) }
+                    // Le catalogue d'abord (au plus une fois par semaine) : il peut changer l'adresse des flux.
+                    runCatching { services.catalogue.mettreAJour() }
+                    services.verificateur.verifier(services.reglages.sourcesAVerifier()).also { vignettes.preparer(it.annonces) }
                 }
             } catch (_: Exception) {
                 // La mémoire reste celle d'avant ; chaque source garde son état.

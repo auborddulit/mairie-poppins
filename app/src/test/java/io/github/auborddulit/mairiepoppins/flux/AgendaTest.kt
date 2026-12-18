@@ -70,7 +70,7 @@ class AgendaTest {
 
     @Test
     fun `les dates données par le flux passent avant celles du texte`() {
-        val lues = LecteurFlux.lire(org.kxml2.io.KXmlParser(), javaClass.getResourceAsStream("/flux/fillols-balises.xml")!!, Sources.FILLOLS.adresseFlux)
+        val lues = LecteurFlux.lire(org.kxml2.io.KXmlParser(), javaClass.getResourceAsStream("/flux/fillols-balises.xml")!!, Sources.FILLOLS.adresseFlux!!)
         val annonces = Fusion.fusionner(emptyList(), Sources.FILLOLS.id, lues, 0, premiereLecture = true)
         val parTitre = annonces.associateBy { it.titre }
         // Le texte dit le 27, le flux le 29 (avec l'heure) : c'est le 29.

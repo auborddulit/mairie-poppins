@@ -169,7 +169,7 @@ internal fun detailEvenement(e: Evenement): String {
     } else {
         e.debut.dayOfWeek.getDisplayName(TextStyle.FULL, l).replaceFirstChar { it.titlecase(l) }
     }
-    val nom = source?.let { stringResource(it.nomCourt) }.orEmpty()
+    val nom = source?.nomCourt?.texte().orEmpty()
     val conseil = source != null && Rubriques.annonce(source, e.annonce) == Rubrique.CONSEIL
     return stringResource(if (conseil) R.string.evenement_detail_conseil else R.string.evenement_detail, quand, nom)
 }

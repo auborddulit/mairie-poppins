@@ -26,8 +26,8 @@ class VerificateurTest {
         depot = depot,
         telechargeur = Telechargeur(userAgent("0.1.1"), delaiMs = 5_000),
         nouveauLecteurXml = { KXmlParser() },
-        adresse = { adresses.getValue(it.id) },
-        adresseDocuments = { documents[it.id] },
+        adresse = { adresses[it.id] },
+        adressesDocuments = { listOfNotNull(documents[it.id]) },
         horloge = { maintenant },
     )
 
@@ -192,6 +192,52 @@ class VerificateurTest {
             assertEquals(listOf("La Fulla n° 32"), docs.filter { it.nouveauLe == maintenant }.map { it.titre })
             assertEquals(listOf("La Fulla"), docs.first { it.titre == "La Fulla n° 32" }.categories)
             assertEquals(3, docs.count { it.nouveauLe == null })
+        }
+    }
+
+    @Test
+    fun plusieursFluxDAnnoncesPourUneSource() = runTest {
+        ServeurDEssai().use { s ->
+            s.sert("/catllar.xml", "catllar.xml")
+            s.sert("/lettre.xml", "fillols.xml")
+            val source = Sources.CATLLAR.copy(id = "eglise", autresFlux = listOf(s.adresse("/lettre.xml")))
+            adresses["eglise"] = s.adresse("/catllar.xml")
+            val v = verificateur(Depot(File(dossier.root, "annonces.json")))
+            val m1 = v.verifier(listOf(source))
+            // Les 2 annonces du premier flux et les 3 du second, sous la même source.
+            assertEquals(5, m1.annonces.count { it.source == "eglise" })
+            assertNull(m1.sources.getValue("eglise").echec)
+
+            // Le second flux ne répond plus : la source reste lue, ses annonces restent.
+            s.reponses.remove("/lettre.xml")
+            maintenant += 4 * heure
+            val m2 = v.verifier(listOf(source))
+            assertNull(m2.sources.getValue("eglise").echec)
+            assertTrue(m2.annonces.count { it.source == "eglise" } >= 2)
+
+            // Aucun ne répond : c'est un échec.
+            s.reponses.remove("/catllar.xml")
+            maintenant += 4 * heure
+            assertTrue(v.verifier(listOf(source)).sources.getValue("eglise").echec != null)
+        }
+    }
+
+    @Test
+    fun uneSourceQuiNePublieQueDesDocuments() = runTest {
+        ServeurDEssai().use { s ->
+            s.sert("/documents.xml", "fillols-documents.xml")
+            val source = Sources.CATLLAR.copy(id = "village", adresseFlux = null)
+            documents["village"] = s.adresse("/documents.xml")
+            val v = verificateur(Depot(File(dossier.root, "annonces.json")))
+            val m = v.verifier(listOf(source))
+            assertEquals(3, m.documents.getValue("village").size)
+            assertTrue(m.annonces.none { it.source == "village" })
+            assertNull(m.sources.getValue("village").echec)
+            assertTrue(s.requetes.all { it.chemin == "/documents.xml" })
+
+            s.reponses.remove("/documents.xml")
+            maintenant += 4 * heure
+            assertTrue(v.verifier(listOf(source)).sources.getValue("village").echec != null)
         }
     }
 

@@ -118,7 +118,7 @@ fun EcranSource(
     Box(Modifier.fillMaxSize().background(c.fond).safeDrawingPadding()) {
         Column(Modifier.fillMaxSize()) {
             EnTeteSecondaire(
-                titre = stringResource(source.nom), onRetour = onRetour,
+                titre = source.nom.texte(), onRetour = onRetour,
                 actions = {
                     BoutonCloche(reglages.cloche(source), { reglages.changerCloche(source, it) }, stringResource(R.string.me_prevenir))
                     Spacer(Modifier.width(8.dp))
@@ -160,10 +160,11 @@ fun EcranSource(
                 TitreSection(stringResource(R.string.cette_source))
                 Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                     LigneInterrupteur(stringResource(R.string.suivre_accueil), reglages.suivie(source), { reglages.changerSuivie(source, it) })
-                    Separateur()
-                    LigneReglage(
-                        stringResource(R.string.adresse_flux), sousTitre = sansSchema(reglages.adresseFlux(source)), onClick = onAdresseFlux,
-                    )
+                    // Une source qui ne publie que des documents n'a pas de flux d'annonces à changer.
+                    reglages.adresseFlux(source)?.let { adresse ->
+                        Separateur()
+                        LigneReglage(stringResource(R.string.adresse_flux), sousTitre = sansSchema(adresse), onClick = onAdresseFlux)
+                    }
                 }
                 if (!reglages.suivie(source) && !reglages.cloche(source)) {
                     Aide(stringResource(R.string.source_ignoree), Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp))
@@ -193,7 +194,7 @@ fun EcranDocuments(id: String, onRetour: () -> Unit) {
             EnTeteSecondaire(stringResource(R.string.documents_publies), onRetour)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 Text(
-                    pluralStringResource(R.plurals.documents_compte, etat.documents.size, stringResource(source.nom), etat.documents.size),
+                    pluralStringResource(R.plurals.documents_compte, etat.documents.size, source.nom.texte(), etat.documents.size),
                     style = MaterialTheme.typography.labelLarge, color = c.texteSecondaire,
                     modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 10.dp),
                 )
@@ -247,7 +248,7 @@ private fun Infos(source: Source, etat: EtatEcranSource, maintenant: Long, ouvri
 @Composable
 private fun CarteInfos(source: Source, infos: InfosPratiques, ouvrir: OuvreurDeLiens) {
     val horaires = lignesHoraires(infos.plages, motsHoraires()) + listOf(infos.commentaire).filter { it.isNotEmpty() }
-    val nom = stringResource(source.nom)
+    val nom = source.nom.texte()
     val lignes = buildList<@Composable () -> Unit> {
         if (horaires.isNotEmpty()) add { LigneInfo(Icones.Horloge, horaires, null) {} }
         infos.telephone?.let { t -> add { LigneInfo(Icones.Telephone, listOf(t), stringResource(R.string.appeler)) { ouvrir.telephone(t) } } }

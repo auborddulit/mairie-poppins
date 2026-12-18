@@ -86,6 +86,7 @@ object Icones {
         Genre.MAIRIE -> Mairie
         Genre.INTERCOMMUNALITE -> Montagne
         Genre.ALERTE -> Alerte
+        Genre.TERRITOIRE -> Lieu
     }
 
     /** Une icône au trait, faite ailleurs dans l'appli (recherche). */
