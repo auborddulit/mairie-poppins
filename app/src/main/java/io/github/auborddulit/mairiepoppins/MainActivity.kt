@@ -8,6 +8,8 @@ import androidx.appcompat.app.AppCompatActivity
 import io.github.auborddulit.mairiepoppins.notif.Notifications
 import io.github.auborddulit.mairiepoppins.notif.TravailVerification
 import io.github.auborddulit.mairiepoppins.ui.Appli
+import io.github.auborddulit.mairiepoppins.ui.Ecran
+import io.github.auborddulit.mairiepoppins.ui.Page
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
@@ -23,7 +25,7 @@ class MainActivity : AppCompatActivity() {
         Notifications.creerCanaux(this)
         TravailVerification.planifier(this)
         if (savedInstanceState == null) lireIntention(intent)
-        setContent { Appli(reglages, annonceAOuvrir) }
+        setContent { Appli(reglages, pagesAOuvrir) }
     }
 
     /** L'appli était déjà ouverte : une notification touchée arrive ici. */
@@ -32,12 +34,14 @@ class MainActivity : AppCompatActivity() {
         lireIntention(intent)
     }
 
-    /** L'annonce d'une notification touchée, que l'appli ouvre puis oublie. */
-    private val annonceAOuvrir = MutableStateFlow<String?>(null)
+    /** Les écrans d'une notification touchée, au-dessus de l'accueil, que l'appli ouvre puis oublie. */
+    private val pagesAOuvrir = MutableStateFlow<List<Page>?>(null)
 
     private fun lireIntention(intent: Intent?) {
         // Rouverte depuis les applis récentes : l'intention est ancienne, la notification déjà touchée.
         if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        intent.getStringExtra(Notifications.EXTRA_ANNONCE)?.let { annonceAOuvrir.value = it }
+        intent.getStringExtra(Notifications.EXTRA_ANNONCE)?.let { pagesAOuvrir.value = listOf(Page(Ecran.ANNONCE, it)) }
+        // Un document : « Documents publiés » de sa source (retour = l'écran de la source).
+        intent.getStringExtra(Notifications.EXTRA_DOCUMENTS)?.let { pagesAOuvrir.value = listOf(Page(Ecran.SOURCE, it), Page(Ecran.DOCUMENTS, it)) }
     }
 }
