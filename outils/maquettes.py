@@ -1260,7 +1260,7 @@ def champ(s, y, texte, aide):
         s.add(t(66, y + 30, aide, 15, c.muted))
 
 
-def ta_commune(th, recherche=None):
+def ta_commune(th, recherche=None, hors_ligne=False):
     s = S(th); c = s.c
     s.statusbar()
     s.mp(186, 60, 40, c.text, 1.2)
@@ -1269,7 +1269,12 @@ def ta_commune(th, recherche=None):
     s.add(t(206, 187, "et les alertes. On peut en choisir plusieurs.", 13.5, c.muted, 400, "middle"))
     champ(s, 208, recherche, "Chercher une commune")
     choisies = {"Fillols", "Prades"}
-    if recherche:
+    if hors_ligne:
+        choisies = {"Fillols"}
+        bandeau(s, 272, HORS_LIGNE, ["Pas de réseau", "Seules les communes déjà connues."])
+        noms = ["Catllar", "Fillols"]
+        y = 372
+    elif recherche:
         noms = [n for n in COMMUNES if n.lower().startswith(recherche.lower())]
         s.add(t(26, 284, f"{len(noms)} communes", 13, c.muted))
         y = 296
@@ -1287,8 +1292,12 @@ def ta_commune(th, recherche=None):
         if choisie:
             dessin(s, COCHE, 350, yy + 14, c.accent, 24, 2.2)
     s.rect(0, 712, W, 203, 0, c.bg)
-    s.add(t(206, 736, "Choisies : Fillols, Prades", 13.5, c.text, 500, "middle"))
-    s.primary("Suivre ces 2 communes", 752)
+    if hors_ligne:
+        s.add(t(206, 736, "Choisie : Fillols", 13.5, c.text, 500, "middle"))
+        s.primary("Suivre cette commune", 752)
+    else:
+        s.add(t(206, 736, "Choisies : Fillols, Prades", 13.5, c.text, 500, "middle"))
+        s.primary("Suivre ces 2 communes", 752)
     s.add(t(206, 846, "Passer pour l'instant", 15, c.accent, 500, "middle"))
     s.add(t(206, 872, "Tu pourras changer ce choix dans Réglages.", 12.5, c.muted, 400, "middle"))
     s.navpill()
@@ -1443,7 +1452,8 @@ def main():
               ("59-fil-sans-commune", fil_sans_commune),
               ("60-sources-communes", sources_communes),
               ("61-sources-recherche", lambda th: sources_communes(th, "co")),
-              ("62-sources-communes-defile", lambda th: sources_communes(th, defile=True))]
+              ("62-sources-communes-defile", lambda th: sources_communes(th, defile=True)),
+              ("63-ta-commune-hors-ligne", lambda th: ta_commune(th, hors_ligne=True))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
