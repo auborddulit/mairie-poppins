@@ -35,6 +35,13 @@ data class Source(
     val annuaire: String? = null,
     val alerte: TypeAlerte? = null,
     val parDefaut: Boolean = false,
+    /**
+     * Ce que la source publie, dans l'ordre de « Me prévenir pour ». Avec une seule rubrique, la cloche suffit
+     * (pas de liste sur l'écran de la source).
+     */
+    val rubriques: List<Rubrique> = listOf(Rubrique.ANNONCES),
+    /** Le nom du bulletin de la commune, s'il en a un (sous « Le bulletin »). */
+    @StringRes val bulletin: Int? = null,
 )
 
 /** Les sources de la première version. **Leurs adresses ne sont écrites qu'ici.** */
@@ -46,6 +53,7 @@ object Sources {
         adresseDocuments = "https://auborddulit.github.io/flux-conflent/fillols-documents.xml",
         annuaire = "d39cfe09-fbf4-471d-aab3-a36fd32fa4d7",
         parDefaut = true,
+        rubriques = Rubrique.entries.toList(), bulletin = R.string.bulletin_fillols,
     )
     val CATLLAR = Source(
         id = "catllar", nom = R.string.source_catllar, nomCourt = R.string.source_catllar_court, genre = Genre.MAIRIE,
