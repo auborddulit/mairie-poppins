@@ -77,6 +77,7 @@ import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Annonce
+import io.github.auborddulit.mairiepoppins.flux.Crues
 import io.github.auborddulit.mairiepoppins.flux.Echec
 import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.Source
@@ -193,6 +194,18 @@ private fun ColumnScope.ListeAnnonces(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (carteNotifications) item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
+            // Vigilance crues jaune ou plus (maquette 35) : en tête, tant qu'elle dure.
+            val crues = Crues.etat(memoire.annonces, Sources.CRUES_TET.id)
+            val annonceCrues = crues.annonce
+            if (suivies.any { it.id == Sources.CRUES_TET.id } && crues.couleur.enVigilance && annonceCrues != null) {
+                item(key = "crues") {
+                    Bandeau(
+                        Icones.Alerte, stringResource(titreVigilance(crues.couleur)),
+                        stringResource(R.string.crues_depuis_vigicrues, depuisLe(crues.depuis ?: annonceCrues.date, maintenant)),
+                        onReessayer = { onOuvrir(annonceCrues) }, action = stringResource(R.string.voir), fort = true,
+                    )
+                }
+            }
             if (etat.horsLigne) {
                 item(key = "hors-ligne") {
                     Bandeau(
@@ -391,17 +404,22 @@ private fun CarteNotifications(onAutoriser: () -> Unit, onPlusTard: () -> Unit) 
 
 /** Bandeau en haut de la liste : pas de connexion, un site qui ne répond pas (ou, dans Réglages, notifications bloquées). */
 @Composable
-internal fun Bandeau(icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?, action: String? = null) {
+internal fun Bandeau(
+    icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?, action: String? = null, fort: Boolean = false,
+) {
     val c = Kit.couleurs
+    // « Fort » (vigilance crues) : sur le fond doux de l'accent, pour se distinguer des bandeaux ordinaires.
+    val fond = if (fort) c.accentDoux else c.carte
+    val encre = if (fort) c.texteAccentDoux else c.texte
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(fond).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icone, contentDescription = null, tint = c.texte)
+        Icon(icone, contentDescription = null, tint = encre)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(titre, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
-            if (texte != null) Text(texte, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
+            Text(titre, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = encre)
+            if (texte != null) Text(texte, style = MaterialTheme.typography.bodySmall, color = if (fort) c.texteAccentDoux else c.texteSecondaire)
         }
         if (onReessayer != null) {
             TextButton(onClick = onReessayer) {

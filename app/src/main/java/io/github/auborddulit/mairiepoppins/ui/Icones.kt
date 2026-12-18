@@ -48,6 +48,11 @@ object Icones {
         icone("Lieu", "M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z", "M9.8 10a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z")
     }
 
+    /** Hauteur d'eau : deux vagues et une flèche vers le niveau. */
+    val Vague: ImageVector by lazy {
+        icone("Vague", "M3 15c3-3 6 3 9 0s6 3 9 0", "M3 19.5c3-3 6 3 9 0s6 3 9 0", "M12 3v8M8.5 7.5L12 11l3.5-3.5")
+    }
+
     fun pour(genre: Genre): ImageVector = when (genre) {
         Genre.MAIRIE -> Mairie
         Genre.INTERCOMMUNALITE -> Montagne

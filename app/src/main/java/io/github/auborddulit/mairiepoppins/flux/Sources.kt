@@ -57,8 +57,19 @@ object Sources {
         parDefaut = true,
     )
 
-    /** Dans l'ordre des puces de l'accueil. */
-    val TOUTES = listOf(FILLOLS, CATLLAR, CONFLENT_CANIGO)
+    /**
+     * Crues de la Têt : flux fabriqué par flux-conflent, une entrée à chaque changement de couleur de la vigilance
+     * crues du tronçon « Têt » (Vigicrues, code MO12), avec la hauteur d'eau à Marquixanes (Hub'Eau, Y044401001).
+     * Pas de page d'origine à lire, pas de fiche dans l'annuaire. Pas suivie au départ (choix de l'étape 5).
+     */
+    val CRUES_TET = Source(
+        id = "crues-tet", nom = R.string.source_crues_tet, nomCourt = R.string.source_crues_tet_court, genre = Genre.ALERTE,
+        adresseFlux = "https://auborddulit.github.io/flux-conflent/crues-tet.xml",
+        site = "https://www.vigicrues.gouv.fr/territoire/21", fluxFabrique = false,
+    )
+
+    /** Dans l'ordre des puces de l'accueil : les alertes d'abord. */
+    val TOUTES = listOf(CRUES_TET, FILLOLS, CATLLAR, CONFLENT_CANIGO)
 
     fun parId(id: String): Source? = TOUTES.firstOrNull { it.id == id }
 }

@@ -43,7 +43,7 @@
     <string name="bibliotheque_compose">Jetpack Compose et Material 3</string>
     <string name="bibliotheque_kotlin">Kotlin et kotlinx.coroutines</string>
     <string name="envoi_sources_titre">Les sites des sources</string>
-    <string name="envoi_sources_texte">%1$s · pour lire les annonces, à l\'ouverture de l\'appli (au plus toutes les 3\u00A0h) ou quand tu le demandes.</string>
+    <string name="envoi_sources_texte">%1$s · pour lire les annonces, 4\u00A0fois par jour en arrière-plan, à l\'ouverture de l\'appli (au plus toutes les 3\u00A0h) ou quand tu le demandes.</string>
     <string name="envoi_images_titre">Les images des annonces</string>
     <string name="envoi_images_texte">Le serveur qui les héberge, parfois un autre que celui de la source · en même temps que les annonces.</string>
     <string name="envoi_pages_titre">Les pages d\'origine</string>
@@ -167,4 +167,32 @@
         <item quantity="many">%d nouvelles annonces</item>
         <item quantity="other">%d nouvelles annonces</item>
     </plurals>
+    <!-- Étape 6 : crues de la Têt -->
+    <string name="source_crues_tet">Crues de la Têt</string>
+    <string name="source_crues_tet_court">Crues</string>
+    <string name="crues_bandeau_vert">Pas de vigilance crues sur la Têt</string>
+    <string name="crues_bandeau_jaune">Vigilance crues jaune sur la Têt</string>
+    <string name="crues_bandeau_orange">Vigilance crues orange sur la Têt</string>
+    <string name="crues_bandeau_rouge">Vigilance crues rouge sur la Têt</string>
+    <string name="crues_depuis_vigicrues">Depuis %1$s · Vigicrues</string>
+    <string name="quand_aujourdhui">aujourd\'hui à %1$s</string>
+    <string name="quand_hier">hier à %1$s</string>
+    <string name="quand_le">le %1$s à %2$s</string>
+    <string name="voir">Voir</string>
+    <string name="vigilance_crues">Vigilance crues</string>
+    <string name="crues_etat_vert">Pas de vigilance (vert)</string>
+    <string name="crues_etat_jaune">Vigilance jaune</string>
+    <string name="crues_etat_orange">Vigilance orange</string>
+    <string name="crues_etat_rouge">Vigilance rouge</string>
+    <string name="crues_aucun_changement">Aucun changement de couleur reçu</string>
+    <string name="crues_depuis">depuis %1$s</string>
+    <string name="crues_retour_au_vert">retour au vert %1$s</string>
+    <string name="crues_hauteur_a">Hauteur à %1$s</string>
+    <string name="crues_metres">%1$s\u00A0m</string>
+    <string name="crues_metres_quand">%1$s\u00A0m · %2$s</string>
+    <string name="crues_sources">Sources\u00A0: © Vigicrues et Hub\'Eau, Licence Ouverte, par flux-conflent, refait 4\u00A0fois par jour.</string>
+    <string name="voir_sur_vigicrues">Voir sur Vigicrues</string>
+    <string name="derniers_changements">Derniers changements</string>
+    <string name="donnees_crues_titre">Crues\u00A0: © Vigicrues et Hub\'Eau</string>
+    <string name="donnees_crues_texte">Vigilance crues et hauteurs d\'eau, sous Licence Ouverte</string>
 </resources>

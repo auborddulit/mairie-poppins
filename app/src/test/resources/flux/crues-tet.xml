@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flux des crues de flux-conflent, à la forme relevée le 18/12/2026 (valeurs inventées). -->
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Crues de la Têt</title>
+    <link>https://www.vigicrues.gouv.fr/territoire/21</link>
+    <description>Vigilance crues du tronçon « Têt » et hauteur de la Têt à Marquixanes, juste en aval de Prades (non officiel). Sources : © Vigicrues, Hub'Eau, Licence Ouverte.</description>
+    <language>fr</language>
+    <generator>flux-conflent/0.1 (+https://github.com/auborddulit/flux-conflent)</generator>
+    <atom:link href="https://auborddulit.github.io/flux-conflent/crues-tet.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Fri, 18 Dec 2026 10:47:12 +0000</lastBuildDate>
+    <item>
+      <title>Crues de la Têt : vigilance jaune</title>
+      <link>https://www.vigicrues.gouv.fr/bulletin-local.php?CdEntVigiCru=21</link>
+      <guid isPermaLink="false">crues-tet-jaune-202612181000</guid>
+      <pubDate>Fri, 18 Dec 2026 09:47:10 +0000</pubDate>
+      <category>Vigilance crues</category>
+      <description>Vigilance crues jaune sur le tronçon Têt (Méditerranée Ouest). Hauteur de la Têt à Marquixanes : 1,42 m le 18/12 à 9 h 55. Sources : © Vigicrues, mise à jour du 18/12/2026 à 10 h ; Hub'Eau pour la hauteur.</description>
+    </item>
+    <item>
+      <title>Crues de la Têt : retour au vert</title>
+      <link>https://www.vigicrues.gouv.fr/bulletin-local.php?CdEntVigiCru=21</link>
+      <guid isPermaLink="false">crues-tet-vert-202611021600</guid>
+      <pubDate>Mon, 02 Nov 2026 16:47:08 +0000</pubDate>
+      <category>Vigilance crues</category>
+      <description>Vigilance crues vert sur le tronçon Têt (Méditerranée Ouest). Hauteur de la Têt à Marquixanes : 0,31 m le 02/11 à minuit. Sources : © Vigicrues, mise à jour du 02/11/2026 à 16 h ; Hub'Eau pour la hauteur.</description>
+    </item>
+    <item>
+      <title>Crues de la Têt : vigilance orange</title>
+      <link>https://www.vigicrues.gouv.fr/bulletin-local.php?CdEntVigiCru=21</link>
+      <guid isPermaLink="false">crues-tet-orange-202611010630</guid>
+      <pubDate>Sun, 01 Nov 2026 06:47:05 +0000</pubDate>
+      <category>Vigilance crues</category>
+      <description>Vigilance crues orange sur le tronçon Têt (Méditerranée Ouest). Hauteur de la Têt à Marquixanes : 2,85 m le 01/11 à 6 h 20. Sources : © Vigicrues, mise à jour du 01/11/2026 à 6 h 30 ; Hub'Eau pour la hauteur.</description>
+    </item>
+  </channel>
+</rss>

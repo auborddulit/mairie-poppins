@@ -2,6 +2,7 @@ package io.github.auborddulit.mairiepoppins.flux
 
 import io.github.auborddulit.mairiepoppins.adresseALire
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,8 +12,9 @@ class SourcesTest {
         assertEquals("https://auborddulit.github.io/flux-conflent/fillols.xml", Sources.FILLOLS.adresseFlux)
         assertEquals("https://catllar.fr/feed/", Sources.CATLLAR.adresseFlux)
         assertEquals("https://www.conflentcanigo.fr/blog-feed.xml", Sources.CONFLENT_CANIGO.adresseFlux)
+        assertEquals("https://auborddulit.github.io/flux-conflent/crues-tet.xml", Sources.CRUES_TET.adresseFlux)
         assertTrue(Sources.FILLOLS.fluxFabrique)
-        assertEquals(3, Sources.TOUTES.map { it.id }.distinct().size)
+        assertEquals(4, Sources.TOUTES.map { it.id }.distinct().size)
         assertEquals(Sources.CATLLAR, Sources.parId("catllar"))
     }
 
@@ -46,7 +48,9 @@ class SourcesAVerifierTest {
 
     @Test
     fun chaqueSourceASaFicheDansLAnnuaire() {
-        assertTrue(Sources.TOUTES.all { !it.annuaire.isNullOrEmpty() })
+        // Les mairies et l'intercommunalité ont leur fiche ; les alertes (crues) n'en ont pas.
+        assertTrue(Sources.TOUTES.filter { it.genre != Genre.ALERTE }.all { !it.annuaire.isNullOrEmpty() })
+        assertTrue(Sources.TOUTES.filter { it.genre == Genre.ALERTE }.all { it.annuaire == null })
         assertEquals("https://auborddulit.github.io/flux-conflent/fillols-documents.xml", Sources.FILLOLS.adresseDocuments)
     }
 
@@ -54,6 +58,9 @@ class SourcesAVerifierTest {
     fun lesSourcesDeDepartSontSuiviesAvecLaCloche() {
         // Les trois sources de la première version : sur l'accueil et avec la cloche au départ.
         assertTrue(listOf(Sources.FILLOLS, Sources.CATLLAR, Sources.CONFLENT_CANIGO).all { it.parDefaut })
+        // Les crues arrivent après : à choisir soi-même.
+        assertFalse(Sources.CRUES_TET.parDefaut)
+        assertFalse(Sources.CRUES_TET.fluxFabrique)
     }
 
     @Test

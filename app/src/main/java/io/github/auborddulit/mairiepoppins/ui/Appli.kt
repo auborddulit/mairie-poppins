@@ -77,6 +77,7 @@ fun Appli(reglages: Reglages, annonceAOuvrir: MutableStateFlow<String?> = Mutabl
                 id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour,
                 onDocuments = { ouvrir(Page(Ecran.DOCUMENTS, haut.cle)) },
                 onAdresseFlux = { ouvrir(Page(Ecran.ADRESSE_FLUX, haut.cle)) },
+                onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) },
             )
             Ecran.DOCUMENTS -> EcranDocuments(id = haut.cle.orEmpty(), onRetour = ::retour)
             Ecran.ADRESSE_FLUX -> EcranAdresseFlux(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
