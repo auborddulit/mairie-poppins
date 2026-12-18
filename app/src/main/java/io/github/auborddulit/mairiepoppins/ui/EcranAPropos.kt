@@ -163,6 +163,12 @@ fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: ()
                         onClick = { ouvrirLien(Adresses.ANNUAIRE_JEU) },
                     )
                     Separateur()
+                    // Licence Ouverte (etalab-2.0) : citer « © Vigicrues » ; la hauteur vient de Hub'Eau.
+                    LigneReglage(
+                        stringResource(R.string.donnees_crues_titre), sousTitre = stringResource(R.string.donnees_crues_texte),
+                        onClick = { ouvrirLien(Adresses.VIGICRUES) },
+                    )
+                    Separateur()
                     LigneBibliotheques(bibliothequesOuvertes, onClick = { bibliothequesOuvertes = !bibliothequesOuvertes })
                     if (bibliothequesOuvertes) {
                         BIBLIOTHEQUES.forEach { b ->

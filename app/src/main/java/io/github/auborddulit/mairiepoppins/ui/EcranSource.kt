@@ -67,6 +67,7 @@ import io.github.auborddulit.mairiepoppins.Adresses
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Document
+import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.InfosPratiques
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
@@ -85,7 +86,8 @@ private fun modeleSource(id: String): SourceModele {
 
 /**
  * Écran d'une source (maquettes 23 et 28) : la cloche en haut, les infos pratiques de l'annuaire,
- * les documents publiés, puis « Suivre sur l'accueil » et l'adresse du flux.
+ * les documents publiés, puis « Suivre sur l'accueil » et l'adresse du flux. Pour une alerte (crues,
+ * maquettes 36 et 37), la vigilance et ses derniers changements à la place des infos et des documents.
  */
 @Composable
 fun EcranSource(
@@ -94,6 +96,7 @@ fun EcranSource(
     onRetour: () -> Unit,
     onDocuments: () -> Unit,
     onAdresseFlux: () -> Unit,
+    onAnnonce: (String) -> Unit,
 ) {
     val source = Sources.parId(id) ?: return
     val modele = modeleSource(id)
@@ -103,7 +106,8 @@ fun EcranSource(
     val bandeau = remember { SnackbarHostState() }
     val ouvrir = rememberOuvreurDeLiens(bandeau)
     val maintenant = remember { System.currentTimeMillis() }
-    LaunchedEffect(modele) { modele.preparerInfos() }
+    val alerte = source.genre == Genre.ALERTE
+    LaunchedEffect(modele) { if (!alerte) modele.preparerInfos() }
     SuiviPdf(modele.pdf, bandeau, onNavigateur = ouvrir::lien)
 
     Box(Modifier.fillMaxSize().background(c.fond).safeDrawingPadding()) {
@@ -116,24 +120,29 @@ fun EcranSource(
                 },
             )
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                TitreSection(stringResource(R.string.infos_pratiques))
-                Infos(source, etat, maintenant, ouvrir, onReessayer = { modele.lireInfos() })
+                if (alerte) {
+                    // Crues (maquettes 36 et 37) : ni fiche dans l'annuaire ni documents.
+                    SectionCrues(source, etat.annonces, maintenant, ouvrir, onAnnonce)
+                } else {
+                    TitreSection(stringResource(R.string.infos_pratiques))
+                    Infos(source, etat, maintenant, ouvrir, onReessayer = { modele.lireInfos() })
 
-                TitreSection(stringResource(R.string.documents_publies))
-                if (etat.documentsCharges && etat.documents.isEmpty()) {
-                    Text(
-                        stringResource(R.string.documents_aucun), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
-                        modifier = Modifier.padding(horizontal = 10.dp),
-                    )
-                } else if (etat.documents.isNotEmpty()) {
-                    Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
-                        etat.documents.take(DOCUMENTS_EN_TETE).forEachIndexed { i, d ->
-                            if (i > 0) Separateur()
-                            LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir)
-                        }
-                        if (etat.documents.size > DOCUMENTS_EN_TETE) {
-                            Separateur()
-                            LigneReglage(pluralStringResource(R.plurals.voir_documents, etat.documents.size, etat.documents.size), onClick = onDocuments)
+                    TitreSection(stringResource(R.string.documents_publies))
+                    if (etat.documentsCharges && etat.documents.isEmpty()) {
+                        Text(
+                            stringResource(R.string.documents_aucun), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
+                            modifier = Modifier.padding(horizontal = 10.dp),
+                        )
+                    } else if (etat.documents.isNotEmpty()) {
+                        Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                            etat.documents.take(DOCUMENTS_EN_TETE).forEachIndexed { i, d ->
+                                if (i > 0) Separateur()
+                                LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir)
+                            }
+                            if (etat.documents.size > DOCUMENTS_EN_TETE) {
+                                Separateur()
+                                LigneReglage(pluralStringResource(R.plurals.voir_documents, etat.documents.size, etat.documents.size), onClick = onDocuments)
+                            }
                         }
                     }
                 }

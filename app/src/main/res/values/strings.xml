@@ -69,7 +69,7 @@
     <string name="bibliotheque_compose">Jetpack Compose and Material 3</string>
     <string name="bibliotheque_kotlin">Kotlin and kotlinx.coroutines</string>
     <string name="envoi_sources_titre">The websites of the sources</string>
-    <string name="envoi_sources_texte">%1$s · to read the notices, when the app opens (at most every 3 hours) or when you ask.</string>
+    <string name="envoi_sources_texte">%1$s · to read the notices, 4 times a day in the background, when the app opens (at most every 3 hours) or when you ask.</string>
     <string name="envoi_images_titre">Notice images</string>
     <string name="envoi_images_texte">The server hosting them, sometimes not the source’s own · along with the notices.</string>
     <string name="envoi_pages_titre">Original pages</string>
@@ -191,4 +191,32 @@
         <item quantity="one">%d new notice</item>
         <item quantity="other">%d new notices</item>
     </plurals>
+    <!-- Step 6: Têt floods -->
+    <string name="source_crues_tet">Têt floods</string>
+    <string name="source_crues_tet_court">Floods</string>
+    <string name="crues_bandeau_vert">No flood warning on the Têt</string>
+    <string name="crues_bandeau_jaune">Yellow flood warning on the Têt</string>
+    <string name="crues_bandeau_orange">Orange flood warning on the Têt</string>
+    <string name="crues_bandeau_rouge">Red flood warning on the Têt</string>
+    <string name="crues_depuis_vigicrues">Since %1$s · Vigicrues</string>
+    <string name="quand_aujourdhui">today at %1$s</string>
+    <string name="quand_hier">yesterday at %1$s</string>
+    <string name="quand_le">on %1$s at %2$s</string>
+    <string name="voir">View</string>
+    <string name="vigilance_crues">Flood warning</string>
+    <string name="crues_etat_vert">No warning (green)</string>
+    <string name="crues_etat_jaune">Yellow warning</string>
+    <string name="crues_etat_orange">Orange warning</string>
+    <string name="crues_etat_rouge">Red warning</string>
+    <string name="crues_aucun_changement">No colour change received yet</string>
+    <string name="crues_depuis">since %1$s</string>
+    <string name="crues_retour_au_vert">back to green %1$s</string>
+    <string name="crues_hauteur_a">Water level at %1$s</string>
+    <string name="crues_metres">%1$s m</string>
+    <string name="crues_metres_quand">%1$s m · %2$s</string>
+    <string name="crues_sources">Sources: © Vigicrues and Hub’Eau, Licence Ouverte, via flux-conflent, rebuilt 4 times a day.</string>
+    <string name="voir_sur_vigicrues">View on Vigicrues</string>
+    <string name="derniers_changements">Latest changes</string>
+    <string name="donnees_crues_titre">Floods: © Vigicrues and Hub’Eau</string>
+    <string name="donnees_crues_texte">Flood warnings and water levels, under the Licence Ouverte</string>
 </resources>

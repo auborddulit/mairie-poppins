@@ -78,6 +78,15 @@ fun derniereVerification(ms: Long, maintenant: Long): String = when (jour(ms, ma
     Jour.AVANT -> stringResource(R.string.verification_le, jourEtMois(ms, true), heure(ms))
 }
 
+/** « aujourd'hui à 10:00 », « hier à 18:02 », « le 15 déc. à 18:02 » (après « depuis », « retour au vert »). */
+@Composable
+fun depuisLe(ms: Long, maintenant: Long): String = when (jour(ms, maintenant)) {
+    Jour.AUJOURDHUI -> stringResource(R.string.quand_aujourdhui, heure(ms))
+    Jour.HIER -> stringResource(R.string.quand_hier, heure(ms))
+    Jour.CETTE_ANNEE -> stringResource(R.string.quand_le, jourEtMois(ms, false), heure(ms))
+    Jour.AVANT -> stringResource(R.string.quand_le, jourEtMois(ms, true), heure(ms))
+}
+
 /** « Annonces de la vérification d'aujourd'hui à 8:02. », etc. */
 @Composable
 fun annoncesDeLaVerification(ms: Long, maintenant: Long): String = when (jour(ms, maintenant)) {

@@ -220,10 +220,11 @@ def dessin(s, chemins, x, y, color, size=24, sw=1.8):
           f'stroke-linecap="round" stroke-linejoin="round">{chemins}</g>')
 
 
-def puces(s, y, choisie=0):
+def puces(s, y, choisie=0, crues=False):
     c = s.c
     x = 16
-    for i, (nom, ic) in enumerate([("Tout", None), ("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]):
+    liste = [("Tout", None)] + ([("Crues", ALERTE)] if crues else []) + [("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]
+    for i, (nom, ic) in enumerate(liste):
         w = len(nom) * 8 + (40 if ic or i == choisie else 28) + 6
         if i == choisie:
             s.rect(x, y, w, 34, 10, c.soft)
@@ -236,7 +237,7 @@ def puces(s, y, choisie=0):
         x += w + 8
 
 
-def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, mairie=True):
+def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, mairie=True, icone=None):
     c = s.c
     h = 64 + 21 * len(titre) + (10 + 19 * len(extrait) if extrait else 0) + 18
     if vignette:
@@ -247,7 +248,7 @@ def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, 
         dessin(s, MAIRIE, 39, y + 23, c.softText, 22, 1.6)
     else:
         s.add(f'<circle cx="50" cy="{y + 34}" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
-        dessin(s, MONTAGNE, 39, y + 23, c.text, 22, 1.6)
+        dessin(s, icone or MONTAGNE, 39, y + 23, c.text, 22, 1.6)
     s.add(t(78, y + 30, source, 14, c.text, 500))
     s.add(t(78, y + 48, date, 13, c.muted))
     if nouveau:
@@ -266,14 +267,15 @@ def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, 
     return y + h + 12
 
 
-def bandeau(s, y, icone, lignes, action="Réessayer"):
+def bandeau(s, y, icone, lignes, action="Réessayer", fort=False):
     c = s.c
     h = 30 + 19 * len(lignes)
-    s.rect(16, y, 380, h, 16, c.card)
-    dessin(s, icone, 32, y + h / 2 - 12, c.text)
+    s.rect(16, y, 380, h, 16, c.soft if fort else c.card)
+    texte = c.softText if fort else c.text
+    dessin(s, icone, 32, y + h / 2 - 12, texte)
     yy = y + 25
     for i, l in enumerate(lignes):
-        s.add(t(68, yy, l, 14 if i == 0 else 13, c.text if i == 0 else c.muted, 500 if i == 0 else 400)); yy += 19
+        s.add(t(68, yy, l, 14 if i == 0 else 13, texte if i == 0 else (c.softText if fort else c.muted), 500 if i == 0 else 400)); yy += 19
     s.add(t(380, y + h / 2 + 5, action, 14, c.accent, 500, "end"))
     return y + h + 12
 
@@ -805,6 +807,75 @@ def notifications(th):
     s.navpill()
     return s
 
+# ----- Étape 6 : crues de la Têt
+
+def accueil_crues(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118, crues=True)
+    y = bandeau(s, 168, ALERTE, ["Vigilance crues jaune sur la Têt", "Depuis aujourd'hui à 10:00 · Vigicrues"], "Voir", fort=True)
+    y = carte(s, y, "Crues de la Têt", "Aujourd'hui, 10:47", ["Crues de la Têt : vigilance jaune"],
+              ["Vigilance crues jaune sur le tronçon Têt", "(Méditerranée Ouest). Hauteur de la Têt à…"],
+              nouveau=True, mairie=False, icone=ALERTE)
+    y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 9:20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+              ["Travaux sur le réseau, route du Col.", "Pensez à faire des réserves."], nouveau=True)
+    y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"],
+              vignette=True, mairie=False)
+    s.rect(0, 806, W, 109, 0, c.bg)
+    s.add(t(206, 828, "Vérifié aujourd'hui à 12:00", 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 848, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
+VAGUE = '<path d="M3 15c3-3 6 3 9 0s6 3 9 0"/><path d="M3 19.5c3-3 6 3 9 0s6 3 9 0"/><path d="M12 3v8M8.5 7.5L12 11l3.5-3.5"/>'
+
+
+def source_crues(th, vigilance=True):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Crues de la Têt", vigilance)
+    s.section(128, "Vigilance crues")
+    y = 140
+    s.rect(16, y, 380, 136, 16, c.card)
+    if vigilance:
+        s.add(f'<circle cx="50" cy="{y + 36}" r="18" fill="{c.soft}"/>')
+        dessin(s, ALERTE, 38, y + 24, c.softText)
+        s.add(t(80, y + 32, "Vigilance jaune", 17, c.text, 500))
+        s.add(t(80, y + 51, "depuis aujourd'hui à 10:00", 13, c.muted))
+    else:
+        s.add(f'<circle cx="50" cy="{y + 36}" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
+        dessin(s, ALERTE, 38, y + 24, c.text)
+        s.add(t(80, y + 32, "Pas de vigilance (vert)", 17, c.text, 500))
+        s.add(t(80, y + 51, "retour au vert le 2 nov. à 16:00", 13, c.muted))
+    s.sep(y + 72)
+    dessin(s, VAGUE, 32, y + 92, c.text)
+    s.add(t(68, y + 99, "Hauteur à Marquixanes", 16, c.text))
+    s.add(t(68, y + 119, "1,42 m le 18/12 à 9 h 55" if vigilance else "0,31 m le 02/11 à 15 h 55", 13, c.muted))
+    s.add(t(26, y + 158, "Sources : © Vigicrues et Hub'Eau, Licence Ouverte,", 12.5, c.muted))
+    s.add(t(26, y + 176, "par flux-conflent, refait 4 fois par jour.", 12.5, c.muted))
+    y += 192
+    y = lignes_carte(s, y, [(None, "Voir sur Vigicrues", "vigicrues.gouv.fr", None, True)], 64)
+    y += 32
+    s.section(y, "Derniers changements")
+    lignes = ([(ALERTE, "Crues de la Têt : vigilance jaune", "Aujourd'hui, 10:47", None, True)] if vigilance else []) + \
+             [(ALERTE, "Crues de la Têt : retour au vert", "2 nov.", None, True),
+              (ALERTE, "Crues de la Têt : vigilance orange", "1 nov.", None, True)]
+    y = lignes_carte(s, y + 12, lignes, 60)
+    y += 32
+    s.section(y, "Cette source")
+    y += 12
+    s.rect(16, y, 380, 132, 16, c.card)
+    s.add(t(32, y + 38, "Suivre sur l'accueil", 16, c.text))
+    s.switch(328, y + 16, True)
+    s.sep(y + 64)
+    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
+    s.add(t(32, y + 114, "auborddulit.github.io/flux-conflent/crues-tet.xml", 13, c.muted))
+    dessin(s, CHEVRON, 360, y + 86, c.faded)
+    s.rect(0, 880, W, 35, 0, c.bg)
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -833,7 +904,10 @@ def main():
               ("31-reglages-notifications", reglages_notifications),
               ("32-reglages-notifications-bloquees", lambda th: reglages_notifications(th, True)),
               ("33-notifications", notifications),
-              ("34-sources", sources)]
+              ("34-sources", sources),
+              ("35-accueil-crues", accueil_crues),
+              ("36-source-crues", source_crues),
+              ("37-source-crues-vert", lambda th: source_crues(th, False))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

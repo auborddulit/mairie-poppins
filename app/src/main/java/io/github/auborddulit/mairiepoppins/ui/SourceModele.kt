@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.mairiepoppins.Services
+import io.github.auborddulit.mairiepoppins.flux.Annonce
 import io.github.auborddulit.mairiepoppins.flux.Document
 import io.github.auborddulit.mairiepoppins.flux.EtatInfos
 import io.github.auborddulit.mairiepoppins.flux.LectureAnnuaire
@@ -21,6 +22,8 @@ import kotlinx.coroutines.withContext
 enum class LectureInfos { REPOS, EN_COURS, HORS_LIGNE, MUET }
 
 data class EtatEcranSource(
+    /** Les annonces de la source (pour les crues : ses changements de couleur). */
+    val annonces: List<Annonce> = emptyList(),
     val documents: List<Document> = emptyList(),
     val documentsCharges: Boolean = false,
     val infos: EtatInfos? = null,
@@ -39,7 +42,7 @@ class SourceModele(application: Application, private val id: String) : AndroidVi
 
     init {
         viewModelScope.launch {
-            services.depot.memoire.filterNotNull().collect { m -> _etat.update { it.copy(documents = m.documentsDe(id), documentsCharges = true) } }
+            services.depot.memoire.filterNotNull().collect { m -> _etat.update { it.copy(annonces = m.annonces.filter { a -> a.source == id }, documents = m.documentsDe(id), documentsCharges = true) } }
         }
         viewModelScope.launch {
             services.annuaire.etats.filterNotNull().collect { e -> _etat.update { it.copy(infos = e[id]) } }
