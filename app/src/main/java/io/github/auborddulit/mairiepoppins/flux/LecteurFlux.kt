@@ -23,6 +23,8 @@ data class EntreeLue(
     val texte: List<Paragraphe> = emptyList(),
     /** Le flux donne le texte entier (content:encoded, contenu Atom), pas seulement un résumé. */
     val complet: Boolean = false,
+    /** Les catégories de l'entrée (`category`), telles que le site les nomme. */
+    val categories: List<String> = emptyList(),
 )
 
 /** Le flux n'est pas un flux RSS ou Atom lisible. */
@@ -75,6 +77,7 @@ object LecteurFlux {
         var contenu = ""
         var image: String? = null
         val pdfs = mutableListOf<String>()
+        val categories = mutableListOf<String>()
 
         while (true) {
             val ev = p.next()
@@ -107,6 +110,12 @@ object LecteurFlux {
                 } else {
                     contenu = texte(p)
                 }
+                "category" -> if (ns == ATOM) {
+                    p.getAttributeValue(null, "term")?.trim()?.takeIf { it.isNotEmpty() }?.let(categories::add)
+                    sauter(p)
+                } else {
+                    Texte.depuisHtml(texte(p)).trim().takeIf { it.isNotEmpty() }?.let(categories::add)
+                }
                 "thumbnail" -> {
                     if (ns == MEDIA && image == null) image = p.getAttributeValue(null, "url")
                     sauter(p)
@@ -135,6 +144,7 @@ object LecteurFlux {
             pdfs = pdfs.mapNotNull { absolue(adresse, it) }.distinct(),
             texte = Html.paragraphes(if (complet) contenu else description, lienAbsolu.ifEmpty { adresse }),
             complet = complet,
+            categories = categories.distinct(),
         )
     }
 

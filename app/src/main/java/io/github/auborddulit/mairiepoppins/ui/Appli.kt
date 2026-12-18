@@ -35,7 +35,7 @@ data class Page(val ecran: Ecran, val cle: String? = null) {
  * La flèche de retour et le geste « retour » du téléphone font la même chose.
  */
 @Composable
-fun Appli(reglages: Reglages, annonceAOuvrir: MutableStateFlow<String?> = MutableStateFlow(null)) {
+fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = MutableStateFlow(null)) {
     KitTheme(mode = reglages.theme, accent = reglages.accent) {
         val pile = rememberSaveable(
             saver = listSaver(save = { liste -> liste.map { it.enTexte() } }, restore = { it.map(Page::depuisTexte).toMutableStateList() }),
@@ -49,14 +49,14 @@ fun Appli(reglages: Reglages, annonceAOuvrir: MutableStateFlow<String?> = Mutabl
 
         BackHandler(enabled = pile.size > 1) { retour() }
 
-        // Une notification touchée : l'annonce s'ouvre au-dessus de l'accueil (retour = l'accueil).
-        val aOuvrir by annonceAOuvrir.collectAsState()
+        // Une notification touchée : son annonce (ou les documents de sa source) s'ouvre au-dessus de l'accueil.
+        val aOuvrir by pagesAOuvrir.collectAsState()
         LaunchedEffect(aOuvrir) {
-            val id = aOuvrir ?: return@LaunchedEffect
+            val pages = aOuvrir ?: return@LaunchedEffect
             pile.clear()
             pile.add(Page(Ecran.ACCUEIL))
-            pile.add(Page(Ecran.ANNONCE, id))
-            annonceAOuvrir.value = null
+            pile.addAll(pages)
+            pagesAOuvrir.value = null
         }
 
         val haut = pile.last()

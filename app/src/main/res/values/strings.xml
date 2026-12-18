@@ -275,4 +275,25 @@
     <string name="filtre_alertes">Alerts</string>
     <string name="crues_retour_vert_titre">Back to green</string>
     <string name="changement_detail">%1$s · %2$s</string>
+
+    <!-- Rubriques : « Me prévenir pour » sur l'écran d'une source, et titres des notifications -->
+    <string name="me_prevenir_pour">Notify me about</string>
+    <string name="me_prevenir_pour_aide">Nothing already published is notified. The bell at the top turns everything off at once.</string>
+    <string name="me_prevenir_pour_coupee">Bell off: no notifications from this source. Tap the bell to choose again.</string>
+    <string name="rubrique_annonces">Announcements</string>
+    <string name="rubrique_annonces_detail">outages, roadworks, closures, notices</string>
+    <string name="rubrique_agenda">Events</string>
+    <string name="rubrique_agenda_detail">festivals, concerts, outings</string>
+    <string name="rubrique_conseil">Town council</string>
+    <string name="rubrique_conseil_detail">notices of meetings and minutes</string>
+    <string name="rubrique_actes">Orders and council decisions</string>
+    <string name="rubrique_actes_detail">official decisions of the town hall</string>
+    <string name="rubrique_bulletin">Newsletter</string>
+    <string name="rubrique_bulletin_detail">the town newsletter</string>
+    <string name="bulletin_fillols" translatable="false">La Fulla</string>
+    <string name="notif_rubrique_annonces">Announcement</string>
+    <string name="notif_rubrique_agenda">Events</string>
+    <string name="notif_rubrique_conseil">Town council</string>
+    <string name="notif_rubrique_actes">Orders and council decisions</string>
+    <string name="notif_rubrique_bulletin">Newsletter</string>
 </resources>

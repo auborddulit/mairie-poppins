@@ -98,4 +98,10 @@ class LecteurFluxTest {
         assertNull(LecteurFlux.lireDate("bientôt"))
         assertNull(LecteurFlux.lireDate(""))
     }
+
+    @Test
+    fun `les catégories sont lues`() {
+        val e = lire("fillols-documents.xml", Sources.FILLOLS.adresseDocuments!!)
+        assertEquals(listOf(listOf("Comptes rendus du conseil municipal"), listOf("La Fulla"), listOf("Arrêtés")), e.map { it.categories })
+    }
 }

@@ -8,22 +8,28 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import io.github.auborddulit.mairiepoppins.MainActivity
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.flux.Annonce
+import io.github.auborddulit.mairiepoppins.flux.Document
+import io.github.auborddulit.mairiepoppins.flux.Rubrique
+import io.github.auborddulit.mairiepoppins.flux.Rubriques
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
 
 /**
  * Les notifications : un canal Android par source (réglable aussi dans les réglages du téléphone),
- * une notification par nouvelle annonce, rangées sous le nom de leur source.
+ * une notification par nouvelle annonce ou nouveau document, rangées sous le nom de leur source.
  */
 object Notifications {
     /** L'identifiant de l'annonce à ouvrir, dans l'intention qui ouvre l'appli. */
     const val EXTRA_ANNONCE = "annonce"
+    /** La source dont il faut ouvrir « Documents publiés » (notification d'un document). */
+    const val EXTRA_DOCUMENTS = "documents"
     const val ACTION_LU = "io.github.auborddulit.mairiepoppins.LU"
     private const val NUMERO = 1
 
@@ -45,33 +51,49 @@ object Notifications {
     /** La fenêtre d'Android pour la permission existe (Android 13 et plus) ; avant, elles sont permises d'office. */
     val permissionADemander: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
-    /** Une notification par annonce, puis un résumé par source qui les range ensemble. */
-    fun annoncer(contexte: Context, annonces: List<Annonce>) {
-        if (annonces.isEmpty() || !autorisees(contexte)) return
+    /** Ce qu'une notification montre : une annonce, ou un document publié. */
+    private class Message(val tag: String, val source: Source, val rubrique: Rubrique, val titre: String, val quand: Long, val toucher: PendingIntent)
+
+    /** L'étiquette de la notification d'un document (celle d'une annonce est son identifiant). */
+    fun etiquetteDocument(document: Document) = "document:" + document.adresse
+
+    /**
+     * Une notification par annonce et par document, puis un résumé par source qui les range ensemble.
+     * Titre : la rubrique (« Conseil municipal ») si la source en a plusieurs, sinon le nom de la source.
+     * Toucher une annonce l'ouvre ; toucher un document ouvre « Documents publiés » de sa source.
+     */
+    fun annoncer(contexte: Context, annonces: List<Annonce>, documents: List<DocumentANotifier> = emptyList()) {
+        if ((annonces.isEmpty() && documents.isEmpty()) || !autorisees(contexte)) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(contexte, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         creerCanaux(contexte)
+        val messages = annonces.mapNotNull { a ->
+            val s = Sources.parId(a.source) ?: return@mapNotNull null
+            Message(a.id, s, Rubriques.annonce(s, a), a.titre, a.vueLe, ouvrir(contexte, a.id))
+        } + documents.map { (s, d) ->
+            Message(etiquetteDocument(d), s, Rubriques.document(s, d), d.titre, d.date, ouvrirDocuments(contexte, s))
+        }
         val nm = NotificationManagerCompat.from(contexte)
-        annonces.groupBy { it.source }.forEach { (id, liste) ->
-            val source = Sources.parId(id) ?: return@forEach
+        messages.groupBy { it.source }.forEach { (source, liste) ->
             val nom = contexte.getString(source.nom)
             // Compté avant d'envoyer : Android peut tarder à lister les notifications qu'on vient d'envoyer.
-            val total = actives(contexte, source, sauf = liste.map { it.id }.toSet()) + liste.size
-            liste.forEach { a ->
+            val total = actives(contexte, source, sauf = liste.map { it.tag }.toSet()) + liste.size
+            liste.forEach { m ->
+                val titre = if (source.rubriques.size > 1) contexte.getString(titreRubrique(m.rubrique)) else nom
                 val n = NotificationCompat.Builder(contexte, canal(source))
                     .setSmallIcon(R.drawable.ic_trait)
-                    .setContentTitle(nom)
-                    .setContentText(a.titre)
-                    .setStyle(NotificationCompat.BigTextStyle().bigText(a.titre))
+                    .setContentTitle(titre)
+                    .setContentText(m.titre)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(m.titre))
                     .setSubText(nom)
-                    .setWhen(a.vueLe).setShowWhen(true)
+                    .setWhen(m.quand).setShowWhen(true)
                     .setGroup(groupe(source))
                     .setAutoCancel(true)
-                    .setContentIntent(ouvrir(contexte, a.id))
-                    .addAction(0, contexte.getString(R.string.notif_marquer_lu), marquerLu(contexte, a.id))
+                    .setContentIntent(m.toucher)
+                    .addAction(0, contexte.getString(R.string.notif_marquer_lu), marquerLu(contexte, m.tag))
                     .build()
-                nm.notify(a.id, NUMERO, n)
+                nm.notify(m.tag, NUMERO, n)
             }
             val r = NotificationCompat.Builder(contexte, canal(source))
                 .setSmallIcon(R.drawable.ic_trait)
@@ -85,6 +107,16 @@ object Notifications {
                 .build()
             nm.notify(resume(source), NUMERO, r)
         }
+    }
+
+    /** Le titre d'une notification de cette rubrique. */
+    @StringRes
+    fun titreRubrique(r: Rubrique): Int = when (r) {
+        Rubrique.ANNONCES -> R.string.notif_rubrique_annonces
+        Rubrique.AGENDA -> R.string.notif_rubrique_agenda
+        Rubrique.CONSEIL -> R.string.notif_rubrique_conseil
+        Rubrique.ACTES -> R.string.notif_rubrique_actes
+        Rubrique.BULLETIN -> R.string.notif_rubrique_bulletin
     }
 
     /** Retire les notifications de ces annonces (lues dans l'appli ou par « Marquer comme lu »), et les résumés devenus vides. */
@@ -111,6 +143,14 @@ object Notifications {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (annonce != null) intent.putExtra(EXTRA_ANNONCE, annonce)
         return PendingIntent.getActivity(contexte, (annonce ?: "accueil").hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    private fun ouvrirDocuments(contexte: Context, source: Source): PendingIntent {
+        val intent = Intent(contexte, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW + ":documents:" + source.id)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(EXTRA_DOCUMENTS, source.id)
+        return PendingIntent.getActivity(contexte, ("documents:" + source.id).hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     private fun marquerLu(contexte: Context, annonce: String): PendingIntent {

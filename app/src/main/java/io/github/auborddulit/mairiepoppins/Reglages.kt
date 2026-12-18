@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.ModeTheme
+import io.github.auborddulit.mairiepoppins.flux.Rubrique
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.sourcesAVerifier
@@ -75,6 +76,26 @@ class Reglages(context: Context) {
         prefs.edit { putBoolean(CLE_CLOCHE + source.id, oui) }
     }
 
+    // « Me prévenir pour » : rubrique par rubrique, sous la cloche (qui coupe tout d'un coup).
+    private val rubriques = mutableStateMapOf<String, Boolean>().apply {
+        Sources.TOUTES.forEach { s ->
+            s.rubriques.forEach { r -> put(cleRubrique(s, r), prefs.getBoolean(CLE_PREVENIR + cleRubrique(s, r), r.prevenirParDefaut)) }
+        }
+    }
+
+    /** L'interrupteur de cette rubrique, sans tenir compte de la cloche. */
+    fun prevenirPour(source: Source, rubrique: Rubrique): Boolean = rubriques[cleRubrique(source, rubrique)] ?: rubrique.prevenirParDefaut
+
+    fun changerPrevenirPour(source: Source, rubrique: Rubrique, oui: Boolean) {
+        rubriques[cleRubrique(source, rubrique)] = oui
+        prefs.edit { putBoolean(CLE_PREVENIR + cleRubrique(source, rubrique), oui) }
+    }
+
+    /** Une notification pour cette rubrique de cette source : sa cloche, puis son interrupteur. */
+    fun prevenir(source: Source, rubrique: Rubrique): Boolean = cloche(source) && prevenirPour(source, rubrique)
+
+    private fun cleRubrique(source: Source, rubrique: Rubrique) = source.id + "_" + rubrique.name.lowercase()
+
     /** Les sources suivies sur l'accueil. */
     fun sourcesSuivies(): List<Source> = Sources.TOUTES.filter(::suivie)
 
@@ -115,6 +136,7 @@ class Reglages(context: Context) {
         const val CLE_ADRESSE = "adresse_flux_"
         const val CLE_SUIVIE = "suivie_"
         const val CLE_CLOCHE = "cloche_"
+        const val CLE_PREVENIR = "prevenir_"
         const val CLE_CARTE_NOTIFICATIONS = "carte_notifications_vue"
     }
 }

@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -49,6 +51,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -69,6 +72,7 @@ import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Document
 import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.InfosPratiques
+import io.github.auborddulit.mairiepoppins.flux.Rubrique
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.TypeAlerte
@@ -129,6 +133,7 @@ fun EcranSource(
                         else -> SectionCrues(source, etat.annonces, maintenant, ouvrir, onAnnonce)
                     }
                 } else {
+                    if (source.rubriques.size > 1) MePrevenirPour(source, reglages)
                     TitreSection(stringResource(R.string.infos_pratiques))
                     Infos(source, etat, maintenant, ouvrir, onReessayer = { modele.lireInfos() })
 
@@ -384,4 +389,51 @@ internal fun rememberOuvreurDeLiens(bandeau: SnackbarHostState): OuvreurDeLiens 
             direImpossible = { portee.launch { bandeau.showSnackbar(texte) } },
         )
     }
+}
+
+/**
+ * « Me prévenir pour » (maquettes 46 et 47) : un interrupteur par rubrique de la source. La cloche les coupe
+ * tous d'un coup : ils restent alors grisés et ne répondent plus, avec leur choix gardé pour plus tard.
+ */
+@Composable
+private fun MePrevenirPour(source: Source, reglages: Reglages) {
+    val cloche = reglages.cloche(source)
+    TitreSection(stringResource(R.string.me_prevenir_pour))
+    Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+        source.rubriques.forEachIndexed { i, r ->
+            if (i > 0) Separateur()
+            val sousTitre = if (r == Rubrique.BULLETIN && source.bulletin != null) stringResource(source.bulletin) else stringResource(sousTitreRubrique(r))
+            LigneInterrupteur(
+                stringResource(titreRubrique(r)), reglages.prevenirPour(source, r),
+                { if (cloche) reglages.changerPrevenirPour(source, r, it) },
+                modifier = if (cloche) Modifier else Modifier.alpha(GRISE).semantics { disabled() },
+                sousTitre = sousTitre,
+            )
+        }
+    }
+    Aide(
+        stringResource(if (cloche) R.string.me_prevenir_pour_aide else R.string.me_prevenir_pour_coupee),
+        Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp),
+    )
+}
+
+/** L'opacité d'une ligne qui ne répond plus (Material 3 : 38 %). */
+private const val GRISE = 0.38f
+
+@StringRes
+private fun titreRubrique(r: Rubrique): Int = when (r) {
+    Rubrique.ANNONCES -> R.string.rubrique_annonces
+    Rubrique.AGENDA -> R.string.rubrique_agenda
+    Rubrique.CONSEIL -> R.string.rubrique_conseil
+    Rubrique.ACTES -> R.string.rubrique_actes
+    Rubrique.BULLETIN -> R.string.rubrique_bulletin
+}
+
+@StringRes
+private fun sousTitreRubrique(r: Rubrique): Int = when (r) {
+    Rubrique.ANNONCES -> R.string.rubrique_annonces_detail
+    Rubrique.AGENDA -> R.string.rubrique_agenda_detail
+    Rubrique.CONSEIL -> R.string.rubrique_conseil_detail
+    Rubrique.ACTES -> R.string.rubrique_actes_detail
+    Rubrique.BULLETIN -> R.string.rubrique_bulletin_detail
 }

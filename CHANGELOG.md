@@ -35,6 +35,9 @@
 - Les alertes sont désormais sous une puce « Alertes » : « Tout » montre les mairies et la CC.
 - Les trois écrans d'alerte ont la même disposition ; les crues ont une icône d'eau.
 - « Nouveau » prend la pastille du kit.
+- Écran de Fillols : « Me prévenir pour » règle les notifications rubrique par rubrique (annonces, agenda, conseil municipal, arrêtés et délibérations, bulletin).
+- Les nouveaux documents publiés (procès-verbaux, La Fulla…) sont notifiés eux aussi ; les arrêtés et délibérations seulement si on le demande.
+
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -69,3 +72,5 @@
 - The alerts are now under an “Alerts” chip: “All” shows the town halls and the CC.
 - The three alert screens share the same layout; the floods get a water icon.
 - “New” uses the kit’s pill.
+- Fillols screen: “Notify me about” sets notifications topic by topic (announcements, events, town council, orders and decisions, newsletter).
+- Newly published documents (minutes, La Fulla…) are notified too; orders and council decisions only if asked.

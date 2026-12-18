@@ -254,4 +254,24 @@
     <string name="filtre_alertes">Alertes</string>
     <string name="crues_retour_vert_titre">Retour au vert</string>
     <string name="changement_detail">%1$s · %2$s</string>
+
+    <!-- Rubriques : « Me prévenir pour » sur l'écran d'une source, et titres des notifications -->
+    <string name="me_prevenir_pour">Me prévenir pour</string>
+    <string name="me_prevenir_pour_aide">Rien n\'est notifié pour ce qui était déjà publié. La cloche en haut coupe tout d\'un coup.</string>
+    <string name="me_prevenir_pour_coupee">Cloche coupée\u00A0: aucune notification de cette source. Touche la cloche pour choisir à nouveau.</string>
+    <string name="rubrique_annonces">Les annonces</string>
+    <string name="rubrique_annonces_detail">coupures, travaux, fermetures, avis</string>
+    <string name="rubrique_agenda">L\'agenda</string>
+    <string name="rubrique_agenda_detail">fêtes, concerts, sorties</string>
+    <string name="rubrique_conseil">Le conseil municipal</string>
+    <string name="rubrique_conseil_detail">convocations et procès-verbaux</string>
+    <string name="rubrique_actes">Les arrêtés et délibérations</string>
+    <string name="rubrique_actes_detail">décisions officielles de la mairie</string>
+    <string name="rubrique_bulletin">Le bulletin</string>
+    <string name="rubrique_bulletin_detail">le journal de la commune</string>
+    <string name="notif_rubrique_annonces">Annonce</string>
+    <string name="notif_rubrique_agenda">L\'agenda</string>
+    <string name="notif_rubrique_conseil">Conseil municipal</string>
+    <string name="notif_rubrique_actes">Arrêtés et délibérations</string>
+    <string name="notif_rubrique_bulletin">Le bulletin</string>
 </resources>

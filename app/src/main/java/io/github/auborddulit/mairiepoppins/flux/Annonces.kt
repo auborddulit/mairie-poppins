@@ -27,6 +27,8 @@ data class Annonce(
     val textePage: List<Paragraphe>? = null,
     /** Plus dans le flux à la dernière lecture (gardée en mémoire) : pour une vigilance, elle est levée. */
     val horsFlux: Boolean = false,
+    /** Les catégories données par le flux : elles servent à ranger l'annonce dans une rubrique. */
+    val categories: List<String> = emptyList(),
 )
 
 /** Pourquoi la dernière lecture d'une source a échoué. */
@@ -47,7 +49,7 @@ data class EtatSource(
 
 /** Un PDF publié par une source : lu dans son flux de documents, ou joint à une annonce. */
 @Serializable
-data class Document(val titre: String, val adresse: String, val date: Long)
+data class Document(val titre: String, val adresse: String, val date: Long, val categories: List<String> = emptyList())
 
 /** Tout ce qui est rangé dans annonces.json. */
 @Serializable

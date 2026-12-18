@@ -12,7 +12,6 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import io.github.auborddulit.mairiepoppins.Services
-import io.github.auborddulit.mairiepoppins.flux.Sources
 import java.util.concurrent.TimeUnit
 
 /**
@@ -36,7 +35,11 @@ class TravailVerification(contexte: Context, parametres: WorkerParameters) : Cor
             return Result.success()
         }
         runCatching { services.vignettes.preparer(apres.annonces) }
-        Notifications.annoncer(applicationContext, annoncesANotifier(avant, apres) { id -> Sources.parId(id)?.let(reglages::cloche) == true })
+        Notifications.annoncer(
+            applicationContext,
+            annoncesANotifier(avant, apres, reglages::prevenir),
+            documentsANotifier(avant, apres, reglages::prevenir),
+        )
         return Result.success()
     }
 

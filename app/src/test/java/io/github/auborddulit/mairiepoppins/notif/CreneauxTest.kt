@@ -1,7 +1,9 @@
 package io.github.auborddulit.mairiepoppins.notif
 
 import io.github.auborddulit.mairiepoppins.flux.Annonce
+import io.github.auborddulit.mairiepoppins.flux.Document
 import io.github.auborddulit.mairiepoppins.flux.Memoire
+import io.github.auborddulit.mairiepoppins.flux.Rubrique
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,8 +54,39 @@ class CreneauxTest {
 }
 
 class AnnoncesANotifierTest {
-    private fun annonce(id: String, source: String = "fillols", lue: Boolean = false) =
-        Annonce(id = id, source = source, titre = "Titre $id", lien = "https://exemple.fr/$id", date = 0, vueLe = 0, lue = lue)
+    private fun annonce(id: String, source: String = "fillols", lue: Boolean = false, titre: String = "Titre $id", categories: List<String> = emptyList(), pdfs: List<String> = emptyList()) =
+        Annonce(id = id, source = source, titre = titre, lien = "https://exemple.fr/$id", date = 0, vueLe = 0, lue = lue, categories = categories, pdfs = pdfs)
+
+    private fun doc(nom: String, categorie: String) = Document(nom, "https://exemple.fr/$nom.pdf", 0, listOf(categorie))
+
+    @Test
+    fun `seules les rubriques qui préviennent sont notifiées`() {
+        val apres = Memoire(
+            annonces = listOf(
+                annonce("fillols:1", titre = "Vide grenier", categories = listOf("Calendrier")),
+                annonce("fillols:2", titre = "Conseil municipal 15 décembre 2026", categories = listOf("Calendrier")),
+                annonce("fillols:3", titre = "Coupure d'eau", categories = listOf("Actualités")),
+            ),
+        )
+        val ids = annoncesANotifier(Memoire(), apres) { _, r -> r == Rubrique.CONSEIL }.map { it.id }
+        assertEquals(listOf("fillols:2"), ids)
+    }
+
+    @Test
+    fun `les nouveaux documents sont notifiés selon leur rubrique, jamais à la première lecture`() {
+        val pv = doc("pv-juin", "Comptes rendus du conseil municipal")
+        val arrete = doc("arrete-30", "Documents officiels et arrêtés")
+        val fulla = doc("fulla-13", "La Fulla")
+        val defaut: (io.github.auborddulit.mairiepoppins.flux.Source, Rubrique) -> Boolean = { _, r -> r.prevenirParDefaut }
+        val avant = Memoire(documents = mapOf("fillols" to listOf(pv)))
+        val apres = Memoire(documents = mapOf("fillols" to listOf(pv, arrete, fulla)))
+        assertEquals(listOf(fulla), documentsANotifier(avant, apres, defaut).map { it.document })
+        // Première lecture du flux de documents : rien.
+        assertTrue(documentsANotifier(Memoire(), apres, defaut).isEmpty())
+        // Un PDF déjà joint à une annonce est notifié avec elle, pas deux fois.
+        val avecAnnonce = apres.copy(annonces = listOf(annonce("fillols:9", pdfs = listOf(fulla.adresse))))
+        assertTrue(documentsANotifier(avant, avecAnnonce, defaut).isEmpty())
+    }
 
     @Test
     fun `seules les nouvelles annonces non lues des sources à cloche sont notifiées`() {
@@ -66,7 +99,7 @@ class AnnoncesANotifierTest {
                 annonce("catllar:1", source = "catllar"),
             ),
         )
-        val ids = annoncesANotifier(avant, apres) { it == "fillols" }.map { it.id }
+        val ids = annoncesANotifier(avant, apres) { s, _ -> s.id == "fillols" }.map { it.id }
         assertEquals(listOf("fillols:2"), ids)
     }
 
@@ -74,12 +107,12 @@ class AnnoncesANotifierTest {
     fun `rien au premier lancement`() {
         // À la première lecture d'une source, la fusion range ses annonces comme lues.
         val apres = Memoire(annonces = listOf(annonce("fillols:1", lue = true), annonce("fillols:2", lue = true)))
-        assertTrue(annoncesANotifier(Memoire(), apres) { true }.isEmpty())
+        assertTrue(annoncesANotifier(Memoire(), apres) { _, _ -> true }.isEmpty())
     }
 
     @Test
     fun `une annonce déjà connue n'est pas notifiée deux fois`() {
         val m = Memoire(annonces = listOf(annonce("fillols:1")))
-        assertTrue(annoncesANotifier(m, m) { true }.isEmpty())
+        assertTrue(annoncesANotifier(m, m) { _, _ -> true }.isEmpty())
     }
 }

@@ -1,7 +1,12 @@
 package io.github.auborddulit.mairiepoppins.notif
 
 import io.github.auborddulit.mairiepoppins.flux.Annonce
+import io.github.auborddulit.mairiepoppins.flux.Document
 import io.github.auborddulit.mairiepoppins.flux.Memoire
+import io.github.auborddulit.mairiepoppins.flux.Rubrique
+import io.github.auborddulit.mairiepoppins.flux.Rubriques
+import io.github.auborddulit.mairiepoppins.flux.Source
+import io.github.auborddulit.mairiepoppins.flux.Sources
 import java.time.Instant
 import java.time.ZoneId
 
@@ -27,9 +32,30 @@ object Creneaux {
 
 /**
  * Les annonces à notifier après une vérification : nouvelles (absentes avant), pas encore lues (à la première
- * lecture d'une source, elles le sont toutes : rien n'est notifié), et d'une source dont la cloche est active.
+ * lecture d'une source, elles le sont toutes : rien n'est notifié), et dont la source et la rubrique préviennent
+ * ([prevenir] : la cloche de la source et l'interrupteur de la rubrique).
  */
-fun annoncesANotifier(avant: Memoire, apres: Memoire, cloche: (String) -> Boolean): List<Annonce> {
+fun annoncesANotifier(avant: Memoire, apres: Memoire, prevenir: (Source, Rubrique) -> Boolean): List<Annonce> {
     val connues = avant.annonces.map { it.id }.toSet()
-    return apres.annonces.filter { it.id !in connues && !it.lue && cloche(it.source) }
+    return apres.annonces.filter { a ->
+        val s = Sources.parId(a.source) ?: return@filter false
+        a.id !in connues && !a.lue && prevenir(s, Rubriques.annonce(s, a))
+    }
+}
+
+/** Un document publié à notifier, avec sa source. */
+data class DocumentANotifier(val source: Source, val document: Document)
+
+/**
+ * Les documents à notifier : nouveaux dans le flux de documents d'une source déjà lu avant (à sa première lecture,
+ * rien n'est notifié), pas déjà joints à une annonce (notifiée, elle, avec l'annonce), et dont la rubrique prévient.
+ */
+fun documentsANotifier(avant: Memoire, apres: Memoire, prevenir: (Source, Rubrique) -> Boolean): List<DocumentANotifier> {
+    val joints = apres.annonces.flatMap { it.pdfs }.toSet()
+    return apres.documents.flatMap { (id, documents) ->
+        val s = Sources.parId(id) ?: return@flatMap emptyList()
+        val connus = avant.documents[id]?.map { it.adresse }?.toSet() ?: return@flatMap emptyList()
+        documents.filter { it.adresse !in connus && it.adresse !in joints && prevenir(s, Rubriques.document(s, it)) }
+            .map { DocumentANotifier(s, it) }
+    }
 }
