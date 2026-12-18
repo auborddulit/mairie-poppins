@@ -64,6 +64,10 @@ object Icones {
         )
     }
 
+    /** Onglets du bas (maquettes 49 à 53). */
+    val Fil: ImageVector by lazy { icone("Fil", "M4 6.5h16M4 12h16M4 17.5h10") }
+    val Agenda: ImageVector by lazy { icone("Agenda", "M6 5.5h12a2 2 0 0 1 2 2v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z", "M4 10h16M8.5 3.5v4M15.5 3.5v4") }
+
     /** Vigilance météo : un nuage et un éclair. */
     val Nuage: ImageVector by lazy { icone("Nuage", "M7 15h10.5a3.5 3.5 0 0 0 .3-7 5.5 5.5 0 0 0-10.6 1A3 3 0 0 0 7 15z", "M12.5 12.5l-2 4h3l-2 4") }
 

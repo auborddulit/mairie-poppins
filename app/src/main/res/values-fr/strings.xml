@@ -274,4 +274,41 @@
     <string name="notif_rubrique_conseil">Conseil municipal</string>
     <string name="notif_rubrique_actes">Arrêtés et délibérations</string>
     <string name="notif_rubrique_bulletin">Le bulletin</string>
+
+    <!-- Onglets Fil, Agenda, Documents -->
+    <string name="onglet_fil">Fil</string>
+    <string name="onglet_agenda">Agenda</string>
+    <string name="onglet_documents">Documents</string>
+    <string name="agenda_intro">Les événements des sources suivies, par date.</string>
+    <string name="agenda_cette_semaine">Cette semaine</string>
+    <string name="agenda_semaine_prochaine">La semaine prochaine</string>
+    <string name="agenda_plus_tard">Plus tard</string>
+    <string name="agenda_passes">Voir les événements passés</string>
+    <string name="agenda_passes_detail">ceux des 3 derniers mois</string>
+    <string name="agenda_passes_titre">Événements passés</string>
+    <string name="agenda_passes_intro">Les 3 derniers mois, du plus récent au plus ancien.</string>
+    <string name="agenda_passes_aucun">Aucun événement ces 3 derniers mois.</string>
+    <string name="agenda_vide_titre">Rien de prévu pour l\'instant</string>
+    <string name="agenda_vide_texte">Les fêtes, sorties et séances du conseil des sources suivies viendront ici.</string>
+    <string name="evenement_detail">%1$s · %2$s</string>
+    <string name="evenement_detail_conseil">%1$s · %2$s · conseil municipal</string>
+    <string name="evenement_jusqua">jusqu\'au %1$s</string>
+    <string name="aussi_cette_semaine">Aussi cette semaine</string>
+    <plurals name="aussi_evenements">
+        <item quantity="one">%d événement à l\'agenda</item>
+        <item quantity="many">%d événements à l\'agenda</item>
+        <item quantity="other">%d événements à l\'agenda</item>
+    </plurals>
+    <plurals name="aussi_documents">
+        <item quantity="one">%d nouveau document</item>
+        <item quantity="many">%d nouveaux documents</item>
+        <item quantity="other">%d nouveaux documents</item>
+    </plurals>
+    <string name="aussi_evenement_detail">%1$s, %2$s</string>
+    <string name="documents_onglet_intro">Les documents des sources suivies.</string>
+    <string name="documents_onglet_aucun">Aucun document pour l\'instant.</string>
+    <string name="document_detail">%1$s · %2$s</string>
+    <string name="document_aujourdhui">aujourd\'hui</string>
+    <string name="document_hier">hier</string>
+    <string name="pdf_au_toucher">Un PDF se télécharge au toucher.</string>
 </resources>

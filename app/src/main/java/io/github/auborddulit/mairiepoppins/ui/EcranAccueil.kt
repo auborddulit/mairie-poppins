@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -77,6 +76,7 @@ import io.github.auborddulit.kit.Pastille
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
+import io.github.auborddulit.mairiepoppins.flux.Agenda
 import io.github.auborddulit.mairiepoppins.flux.Annonce
 import io.github.auborddulit.mairiepoppins.flux.Echec
 import io.github.auborddulit.mairiepoppins.flux.Genre
@@ -95,7 +95,14 @@ import io.github.auborddulit.kit.base.R as KitR
  * récente à la plus ancienne. Sans réseau, l'appli montre ce qu'elle a, avec « Réessayer ».
  */
 @Composable
-fun EcranAccueil(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String) -> Unit, modele: AccueilModele = viewModel()) {
+fun EcranAccueil(
+    reglages: Reglages,
+    onReglages: () -> Unit,
+    onAnnonce: (String) -> Unit,
+    onAgenda: () -> Unit = {},
+    onDocuments: () -> Unit = {},
+    modele: AccueilModele = viewModel(),
+) {
     val etat by modele.etat.collectAsState()
     val c = Kit.couleurs
     val bandeau = remember { SnackbarHostState() }
@@ -136,7 +143,7 @@ fun EcranAccueil(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String)
         }
     }
 
-    Box(Modifier.fillMaxSize().background(c.fond).safeDrawingPadding()) {
+    Box(Modifier.fillMaxSize().background(c.fond).hautDOnglet()) {
         Column(Modifier.fillMaxSize()) {
             EnTeteAccueil(
                 icone = painterResource(R.drawable.ic_trait),
@@ -160,6 +167,7 @@ fun EcranAccueil(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String)
                 else -> ListeAnnonces(
                     etat, annonces, suivies, filtreActif, { filtre = it }, modele, ::ouvrir,
                     carteNotifications = carteNotifications, onAutoriser = ::autoriser, onPlusTard = reglages::oublierCarteNotifications,
+                    onAgenda = onAgenda, onDocuments = onDocuments,
                 )
             }
         }
@@ -180,10 +188,14 @@ private fun ColumnScope.ListeAnnonces(
     carteNotifications: Boolean,
     onAutoriser: () -> Unit,
     onPlusTard: () -> Unit,
+    onAgenda: () -> Unit,
+    onDocuments: () -> Unit,
 ) {
     val memoire = etat.memoire
     val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
-    val visibles = filtrer(annonces, filtre)
+    // Le Fil : les annonces ; l'agenda et les séances du conseil datées sont dans l'onglet Agenda.
+    val visibles = filtrer(annonces, filtre).filterNot(Agenda::estEvenement)
+    val aussi = if (filtre == null) aussiCetteSemaine(memoire, suivies, maintenant) else null
     val enEchec = if (etat.horsLigne) emptyList() else suivies.filter { memoire.sources[it.id]?.echec != null }
 
     val alertes = alertesDeLAccueil(suivies, memoire.annonces, maintenant)
@@ -230,6 +242,7 @@ private fun ColumnScope.ListeAnnonces(
                     )
                 }
             }
+            if (aussi != null) item(key = "aussi") { AussiCetteSemaine(aussi, onAgenda, onDocuments) }
             item(key = "pied") { Pied(memoire.derniereVerification, maintenant) }
         }
     }

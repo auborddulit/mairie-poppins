@@ -32,6 +32,9 @@ class AccueilModele(application: Application) : AndroidViewModel(application) {
     private val depot = services.depot
     val vignettes = services.vignettes
 
+    /** Les PDF de l'onglet Documents, téléchargés au toucher. */
+    val pdf = OuvreurPdf(viewModelScope, services.pdfs)
+
     private val _etat = MutableStateFlow(EtatAccueil())
     val etat: StateFlow<EtatAccueil> = _etat
 
