@@ -11,7 +11,7 @@ import io.github.auborddulit.mairiepoppins.R
 enum class Genre { ALERTE, INTERCOMMUNALITE, MAIRIE }
 
 /** Pour une source d'alerte (genre ALERTE) : ce qu'elle annonce, qui choisit son icône et son écran. */
-enum class TypeAlerte { CRUES, FEUX }
+enum class TypeAlerte { CRUES, FEUX, METEO }
 
 /**
  * Une source d'annonces. [adresseFlux] est l'adresse d'origine ; on peut la remplacer dans
@@ -84,8 +84,18 @@ object Sources {
         site = "https://www.risque-prevention-incendie.fr/pyrenees-orientales", fluxFabrique = false, alerte = TypeAlerte.FEUX,
     )
 
+    /**
+     * Vigilance Météo-France des Pyrénées-Orientales : flux fabriqué par flux-conflent avec sa clé (gardée dans ses
+     * secrets), aujourd'hui et demain, dès le jaune. Une entrée par jour, phénomène et couleur ; vide quand tout est vert.
+     */
+    val VIGILANCE_66 = Source(
+        id = "vigilance-66", nom = R.string.source_meteo, nomCourt = R.string.source_meteo_court, genre = Genre.ALERTE,
+        adresseFlux = "https://auborddulit.github.io/flux-conflent/vigilance-66.xml",
+        site = "https://vigilance.meteofrance.fr/fr/pyrenees-orientales", fluxFabrique = false, alerte = TypeAlerte.METEO,
+    )
+
     /** Dans l'ordre des puces de l'accueil : les alertes d'abord. */
-    val TOUTES = listOf(FEUX_66, CRUES_TET, FILLOLS, CATLLAR, CONFLENT_CANIGO)
+    val TOUTES = listOf(VIGILANCE_66, FEUX_66, CRUES_TET, FILLOLS, CATLLAR, CONFLENT_CANIGO)
 
     fun parId(id: String): Source? = TOUTES.firstOrNull { it.id == id }
 }
