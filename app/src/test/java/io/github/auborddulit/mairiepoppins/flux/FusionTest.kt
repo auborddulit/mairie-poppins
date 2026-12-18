@@ -39,6 +39,16 @@ class FusionTest {
     }
 
     @Test
+    fun gardeLeTexteLuSurLaPage() {
+        val avant = Fusion.fusionner(emptyList(), "fillols", listOf(entree("a")), t0, true)
+            .map { it.copy(textePage = listOf(Paragraphe("Texte entier"))) }
+        val memePage = Fusion.fusionner(avant, "fillols", listOf(entree("a")), t0 + jour, false)
+        assertEquals(listOf(Paragraphe("Texte entier")), memePage.single().textePage)
+        val autrePage = Fusion.fusionner(avant, "fillols", listOf(entree("a").copy(lien = "https://exemple.fr/ailleurs")), t0 + jour, false)
+        assertEquals(null, autrePage.single().textePage)
+    }
+
+    @Test
     fun uneAnnonceSortieDuFluxResteQuatreVingtDixJours() {
         val avant = Fusion.fusionner(emptyList(), "fillols", listOf(entree("vieille", t0 - 100 * jour), entree("recente", t0 - 10 * jour)), t0, true)
         val apres = Fusion.fusionner(avant, "fillols", emptyList(), t0, false)

@@ -19,6 +19,10 @@ data class EntreeLue(
     val extrait: String,
     val image: String?,
     val pdfs: List<String>,
+    /** Le texte de l'annonce tel que le flux le donne, en paragraphes. */
+    val texte: List<Paragraphe> = emptyList(),
+    /** Le flux donne le texte entier (content:encoded, contenu Atom), pas seulement un résumé. */
+    val complet: Boolean = false,
 )
 
 /** Le flux n'est pas un flux RSS ou Atom lisible. */
@@ -119,6 +123,7 @@ object LecteurFlux {
         val lienAbsolu = absolue(adresse, lien) ?: ""
         if (titre.isEmpty() && lienAbsolu.isEmpty()) return null
         val texteHtml = description.ifBlank { contenu }
+        val complet = contenu.isNotBlank()
         if (image == null) image = Texte.premiereImage(description) ?: Texte.premiereImage(contenu)
         return EntreeLue(
             guid = guid.ifEmpty { lienAbsolu }.ifEmpty { titre },
@@ -128,6 +133,8 @@ object LecteurFlux {
             extrait = Texte.extrait(Texte.depuisHtml(texteHtml)),
             image = image?.let { absolue(adresse, it) }?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
             pdfs = pdfs.mapNotNull { absolue(adresse, it) }.distinct(),
+            texte = Html.paragraphes(if (complet) contenu else description, lienAbsolu.ifEmpty { adresse }),
+            complet = complet,
         )
     }
 

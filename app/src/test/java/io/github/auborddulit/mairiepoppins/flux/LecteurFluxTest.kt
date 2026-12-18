@@ -1,6 +1,7 @@
 package io.github.auborddulit.mairiepoppins.flux
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,6 +39,7 @@ class LecteurFluxTest {
         assertEquals(ms("2026-12-17T09:15:00Z"), e[0].date)
         assertTrue(e[0].image!!.startsWith("https://static.wixstatic.com/media/a1b2c3_d4e5f6"))
         assertTrue(e[0].pdfs.isEmpty())
+        assertFalse("le flux de la CC ne donne qu'un résumé", e[0].complet)
         // Sans description : la carte n'aura que le titre.
         assertEquals("", e[1].extrait)
     }
@@ -52,6 +54,13 @@ class LecteurFluxTest {
             e[0].extrait,
         )
         assertEquals("https://catllar.fr/wp-content/uploads/2026/12/marche-noel.jpg", e[0].image)
+        // Le texte entier vient de content:encoded, en paragraphes.
+        assertTrue(e[0].complet)
+        assertEquals(
+            listOf("Vin chaud et artisans du village, de 10\u00A0h à 18\u00A0h.", "L’association des parents d’élèves tiendra un stand."),
+            e[0].texte.map { it.texte },
+        )
+        assertFalse(e[1].complet)
         assertEquals("Fermeture du secrétariat de mairie – vacances", e[1].titre)
         assertEquals(ms("2026-12-07T09:05:00Z"), e[1].date)
         // L'émoji reste, sa petite image n'est pas une vignette ; la phrase « The post… » de WordPress disparaît.
