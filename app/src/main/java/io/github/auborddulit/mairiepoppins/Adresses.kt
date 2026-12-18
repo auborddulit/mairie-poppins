@@ -1,8 +1,21 @@
 package io.github.auborddulit.mairiepoppins
 
-/** Toutes les adresses Internet de l'appli, à un seul endroit. */
+/** Toutes les adresses Internet de l'appli, à un seul endroit (celles des flux sont dans flux/Sources.kt). */
 object Adresses {
     const val CODE_SOURCE = "https://github.com/auborddulit/mairie-poppins"
     const val LICENCE = "$CODE_SOURCE/blob/main/LICENSE"
     const val JOURNAL = "$CODE_SOURCE/blob/main/CHANGELOG.md"
+
+    /**
+     * Annuaire de l'administration (Service-Public.gouv.fr / DILA), jeu « api-lannuaire-administration ».
+     * Adresse officielle depuis le 1er octobre 2025 (l'ancienne, en service-public.fr, devait fermer le 30 avril 2026).
+     */
+    const val ANNUAIRE = "https://api-lannuaire.service-public.gouv.fr/api/explore/v2.1/catalog/datasets/api-lannuaire-administration/records"
+
+    /** Page du jeu de données de l'annuaire, citée dans « À propos » (Licence Ouverte 2.0). */
+    const val ANNUAIRE_JEU = "https://www.data.gouv.fr/datasets/service-public-gouv-fr-annuaire-de-ladministration-base-de-donnees-locales"
+
+    /** Carte d'OpenStreetMap dans le navigateur, quand le téléphone n'a pas d'appli de cartes. */
+    fun carteOsm(latitude: Double, longitude: Double): String =
+        "https://www.openstreetmap.org/?mlat=$latitude&mlon=$longitude#map=17/$latitude/$longitude"
 }

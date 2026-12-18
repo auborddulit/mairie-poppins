@@ -1,0 +1,13 @@
+{
+ "total_count": 1,
+ "results": [
+  {
+   "nom": "Mairie - Exemple-de-Conflent",
+   "telephone": "[{\"valeur\": \"04 68 00 00 00\", \"description\": \"\"}, {\"valeur\": \"06 00 00 00 00\", \"description\": \"Astreinte\"}]",
+   "adresse_courriel": "secretariat@exemple.fr;accueil@exemple.fr",
+   "plage_ouverture": "[{\"nom_jour_debut\": \"Lundi\", \"nom_jour_fin\": \"Lundi\", \"valeur_heure_debut_1\": \"09:00:00\", \"valeur_heure_fin_1\": \"11:30:00\", \"valeur_heure_debut_2\": \"15:00:00\", \"valeur_heure_fin_2\": \"18:00:00\", \"commentaire\": \"\"}, {\"nom_jour_debut\": \"Mardi\", \"nom_jour_fin\": \"Mardi\", \"valeur_heure_debut_1\": \"09:00:00\", \"valeur_heure_fin_1\": \"11:30:00\", \"valeur_heure_debut_2\": \"\", \"valeur_heure_fin_2\": \"\", \"commentaire\": \"\"}, {\"nom_jour_debut\": \"Jeudi\", \"nom_jour_fin\": \"Jeudi\", \"valeur_heure_debut_1\": \"09:00:00\", \"valeur_heure_fin_1\": \"11:30:00\", \"valeur_heure_debut_2\": \"15:00:00\", \"valeur_heure_fin_2\": \"18:00:00\", \"commentaire\": \"\"}, {\"nom_jour_debut\": \"Vendredi\", \"nom_jour_fin\": \"Vendredi\", \"valeur_heure_debut_1\": \"09:00:00\", \"valeur_heure_fin_1\": \"11:30:00\", \"valeur_heure_debut_2\": \"\", \"valeur_heure_fin_2\": \"\", \"commentaire\": \"\"}]",
+   "commentaire_plage_ouverture": "Et sur rendez-vous.",
+   "adresse": "[{\"type_adresse\": \"Adresse postale\", \"complement1\": \"\", \"complement2\": \"\", \"numero_voie\": \"BP 1\", \"service_distribution\": \"\", \"code_postal\": \"66000\", \"nom_commune\": \"Perpignan\", \"pays\": \"France\", \"continent\": \"Europe\", \"longitude\": \"\", \"latitude\": \"\"}, {\"type_adresse\": \"Adresse\", \"complement1\": \"Mairie\", \"complement2\": \"\", \"numero_voie\": \"1 place de la Mairie\", \"service_distribution\": \"\", \"code_postal\": \"66820\", \"nom_commune\": \"Exemple-de-Conflent\", \"pays\": \"France\", \"continent\": \"Europe\", \"longitude\": \"2.40\", \"latitude\": \"42.56\"}]"
+  }
+ ]
+}
