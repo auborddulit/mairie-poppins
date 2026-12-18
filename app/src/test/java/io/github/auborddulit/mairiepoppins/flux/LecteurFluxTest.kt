@@ -34,10 +34,12 @@ class LecteurFluxTest {
         val e = lire("conflentcanigo.xml", Sources.CONFLENT_CANIGO.adresseFlux)
         assertEquals(2, e.size)
         assertEquals("Médiathèque fermée pendant les fêtes, réouverture le 5 janvier", e[0].titre)
-        assertEquals("https://www.conflentcanigo.fr/post/mediatheque-fermee-pendant-les-fetes", e[0].lien)
+        assertEquals("https://www.conflentcanigo.fr/single-post/mediatheque-fermee-pendant-les-fetes", e[0].lien)
         assertEquals(ms("2026-12-17T09:15:00Z"), e[0].date)
         assertTrue(e[0].image!!.startsWith("https://static.wixstatic.com/media/a1b2c3_d4e5f6"))
         assertTrue(e[0].pdfs.isEmpty())
+        // Sans description : la carte n'aura que le titre.
+        assertEquals("", e[1].extrait)
     }
 
     @Test
@@ -52,6 +54,9 @@ class LecteurFluxTest {
         assertEquals("https://catllar.fr/wp-content/uploads/2026/12/marche-noel.jpg", e[0].image)
         assertEquals("Fermeture du secrétariat de mairie – vacances", e[1].titre)
         assertEquals(ms("2026-12-07T09:05:00Z"), e[1].date)
+        // L'émoji reste, sa petite image n'est pas une vignette ; la phrase « The post… » de WordPress disparaît.
+        assertEquals("Le secrétariat sera fermé ⚠ du 28 au 31 décembre.", e[1].extrait)
+        assertNull(e[1].image)
     }
 
     @Test

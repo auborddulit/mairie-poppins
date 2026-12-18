@@ -7,7 +7,16 @@ object Texte {
     private val balises = Regex("""<[^>]*>""")
     private val entites = Regex("""&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);""")
     private val espaces = Regex("""[ \t]+""")
-    private val image = Regex("""<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val image = Regex("""<img\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val src = Regex("""\bsrc\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+    private val alt = Regex("""\balt\s*=\s*["']([^"']*)["']""", RegexOption.IGNORE_CASE)
+    /** Sur Catllar (WordPress), les émojis sont de petites images : on garde l'émoji, pas l'image. */
+    private val emoji = Regex("""wp-smiley|/images/core/emoji/""", RegexOption.IGNORE_CASE)
+    /** Phrase ajoutée par WordPress à la fin des flux : « The post … first appeared on … ». */
+    private val piedWordPress = Regex("""<p>\s*The post\s.*?\sfirst appeared on\s.*?</p>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    private val piedWordPressTexte = Regex("""\s*The post\s.+\sfirst appeared on\s.+$""")
+    /** Caractères invisibles laissés au début de certains titres (Wix). */
+    private val invisibles = Regex("""[\uFEFF\u200B]""")
     private val suiteWordPress = Regex("""\s*\[(…|\.\.\.)]\s*$""")
 
     private val nommees = mapOf(
@@ -37,10 +46,14 @@ object Texte {
     /** Du HTML (ou du texte) au texte simple, sur une seule ligne. Les espaces insécables restent. */
     fun depuisHtml(html: String): String {
         var t = blocsCaches.replace(html, " ")
+        t = piedWordPress.replace(t, " ")
+        t = image.replace(t) { m -> if (emoji.containsMatchIn(m.value)) alt.find(m.value)?.groupValues?.get(1).orEmpty() else " " }
         t = coupures.replace(t, " ")
         t = balises.replace(t, "")
         t = decoderEntites(t)
+        t = invisibles.replace(t, "")
         t = espaces.replace(t.replace('\n', ' ').replace('\r', ' '), " ").trim()
+        t = piedWordPressTexte.replace(t, "")
         return suiteWordPress.replace(t, "…").trim()
     }
 
@@ -53,5 +66,8 @@ object Texte {
     }
 
     /** La première image d'un morceau de HTML, s'il y en a une. */
-    fun premiereImage(html: String): String? = image.find(html)?.groupValues?.get(1)?.let(::decoderEntites)
+    fun premiereImage(html: String): String? = image.findAll(html)
+        .filterNot { emoji.containsMatchIn(it.value) }
+        .firstNotNullOfOrNull { src.find(it.value)?.groupValues?.get(1) }
+        ?.let(::decoderEntites)
 }

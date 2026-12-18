@@ -27,6 +27,22 @@ class TexteTest {
     }
 
     @Test
+    fun espacesInsecablesGardees() {
+        assertEquals("10\u00A0h", Texte.depuisHtml("10&nbsp;h"))
+    }
+
+    @Test
+    fun caracteresInvisiblesRetires() {
+        assertEquals("Programme", Texte.depuisHtml("\uFEFF\uFEFF Programme"))
+    }
+
+    @Test
+    fun piedDeWordPressRetire() {
+        assertEquals("Texte.", Texte.depuisHtml("<p>Texte.</p>\n<p>The post <a href=\"https://a.fr/x\">X</a> first appeared on <a href=\"https://a.fr\">A</a>.</p>"))
+        assertEquals("Texte.", Texte.depuisHtml("Texte. The post X first appeared on A."))
+    }
+
+    @Test
     fun extraitCoupeAUnMot() {
         val long = "mot ".repeat(100).trim()
         val e = Texte.extrait(long, 50)
@@ -39,5 +55,9 @@ class TexteTest {
     fun premiereImage() {
         assertEquals("https://a.fr/i.jpg?x=1&y=2", Texte.premiereImage("""<p><img class="a" src="https://a.fr/i.jpg?x=1&amp;y=2" /></p>"""))
         assertNull(Texte.premiereImage("<p>rien</p>"))
+        assertEquals(
+            "https://a.fr/vraie.jpg",
+            Texte.premiereImage("""<img src="https://s.w.org/images/core/emoji/17.0.2/72x72/26a0.png" alt="⚠" class="wp-smiley" /><img src="https://a.fr/vraie.jpg">"""),
+        )
     }
 }
