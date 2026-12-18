@@ -19,11 +19,15 @@ class VerificateurTest {
     private var maintenant = 1_800_000_000_000L
     private val adresses = mutableMapOf<String, String>()
 
+    /** Flux de documents : aucun, sauf ceux qu'un essai donne (jamais le vrai site). */
+    private val documents = mutableMapOf<String, String>()
+
     private fun verificateur(depot: Depot) = Verificateur(
         depot = depot,
         telechargeur = Telechargeur(userAgent("0.1.1"), delaiMs = 5_000),
         nouveauLecteurXml = { KXmlParser() },
         adresse = { adresses.getValue(it.id) },
+        adresseDocuments = { documents[it.id] },
         horloge = { maintenant },
     )
 
@@ -141,5 +145,80 @@ class VerificateurTest {
         f.writeText("{ pas du json")
         assertEquals(Memoire(), Depot(f).lire())
         assertFalse(Fusion.doitVerifierALOuverture(maintenant, maintenant))
+    }
+
+    @Test
+    fun documentsDuFluxEtDesAnnonces() = runTest {
+        ServeurDEssai().use { s ->
+            s.sert("/fillols.xml", "fillols.xml")
+            s.sert("/documents.xml", "fillols-documents.xml")
+            adresses["fillols"] = s.adresse("/fillols.xml")
+            documents["fillols"] = s.adresse("/documents.xml")
+            val v = verificateur(Depot(File(dossier.root, "annonces.json")))
+            val m = v.verifier(listOf(Sources.FILLOLS))
+            assertEquals(3, m.documents.getValue("fillols").size)
+            val tous = m.documentsDe("fillols")
+            // Les 3 du flux de documents, et les 2 PDF joints aux annonces (loto, compte rendu).
+            assertEquals(5, tous.size)
+            assertEquals("Pv conseil municipal du 09 juin 2026", tous.first { it.adresse.contains("09%20juin") }.titre)
+            assertTrue(tous.any { it.adresse == "https://www.fillols.fr/medias/affiche-loto.pdf" && it.titre == "Affiche loto" })
+            assertTrue(tous.any { it.adresse.endsWith("/medias/cr-2026-10-06.pdf") })
+            assertEquals(tous.sortedByDescending { it.date }, tous)
+
+            // Le flux de documents ne répond plus : on garde ceux d'avant.
+            s.reponses.remove("/documents.xml")
+            maintenant += 4 * heure
+            assertEquals(3, v.verifier(listOf(Sources.FILLOLS)).documents.getValue("fillols").size)
+        }
+    }
+
+    @Test
+    fun unPdfNApparaitQuUneFois() {
+        val pdf = "https://exemple.fr/a.pdf"
+        val annonce = Annonce("fillols:1", "fillols", "Annonce", "https://exemple.fr/1", date = 5, vueLe = 5, pdfs = listOf(pdf, "https://exemple.fr/b.pdf"))
+        val m = Memoire(annonces = listOf(annonce), documents = mapOf("fillols" to listOf(Document("Titre du flux", pdf, 1))))
+        assertEquals(listOf("B", "Titre du flux"), m.documentsDe("fillols").map { it.titre })
+        assertEquals(emptyList<Document>(), m.documentsDe("catllar"))
+    }
+
+    @Test
+    fun nouvelleAdresseEssayee() = runTest {
+        ServeurDEssai().use { s ->
+            s.sert("/fillols.xml", "fillols.xml")
+            s.sert("/catllar.xml", "catllar.xml")
+            s.sert("/page.html", "pas-un-flux.html")
+            adresses["fillols"] = s.adresse("/fillols.xml")
+            val depot = Depot(File(dossier.root, "annonces.json"))
+            val v = verificateur(depot)
+            v.verifier(listOf(Sources.FILLOLS))
+            val enregistrees = mutableListOf<String>()
+
+            // Pas un flux, rien à cette adresse, ou pas une adresse : rien n'est enregistré, rien ne change.
+            assertEquals(Essai.PasUnFlux, v.essayer(Sources.FILLOLS, s.adresse("/page.html")) { enregistrees += it })
+            assertEquals(Essai.SiteMuet, v.essayer(Sources.FILLOLS, s.adresse("/absent.xml")) { enregistrees += it })
+            assertEquals(Essai.AdresseIncorrecte, v.essayer(Sources.FILLOLS, "pas une adresse") { enregistrees += it })
+            assertEquals(emptyList<String>(), enregistrees)
+            assertTrue(depot.lire().annonces.all { it.id.startsWith("fillols:fillols-") })
+
+            // Un vrai flux : enregistré, et la source repart de zéro avec ses annonces, sans « Nouveau ».
+            maintenant += heure
+            val r = v.essayer(Sources.FILLOLS, "  " + s.adresse("/catllar.xml") + " ") { enregistrees += it; adresses["fillols"] = it }
+            assertEquals(Essai.Reussi(s.adresse("/catllar.xml"), 2), r)
+            assertEquals(listOf(s.adresse("/catllar.xml")), enregistrees)
+            val m = depot.lire()
+            assertEquals(2, m.annonces.size)
+            assertTrue(m.annonces.all { it.lue && it.id.startsWith("fillols:https://catllar.fr/") })
+            assertEquals(s.adresse("/catllar.xml"), m.sources.getValue("fillols").adresseLue)
+        }
+    }
+
+    @Test
+    fun adresseSaisie() {
+        assertEquals("https://exemple.fr/flux.xml", Verificateur.normaliser(" exemple.fr/flux.xml "))
+        assertEquals("http://exemple.fr/flux", Verificateur.normaliser("http://exemple.fr/flux"))
+        assertNull(Verificateur.normaliser(""))
+        assertNull(Verificateur.normaliser("ftp://exemple.fr/flux"))
+        assertNull(Verificateur.normaliser("exemple"))
+        assertNull(Verificateur.normaliser("exemple .fr"))
     }
 }

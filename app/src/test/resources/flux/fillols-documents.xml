@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flux de documents inventé, à la forme de fillols-documents.xml (auborddulit/flux-conflent) : chaque entrée est un PDF. -->
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>Mairie de Fillols · documents</title>
+    <link>https://www.fillols.fr/</link>
+    <description>PDF publiés sur fillols.fr (exemple inventé).</description>
+    <item>
+      <title>Pv conseil municipal du 09 juin 2026</title>
+      <link>https://www.fillols.fr/userdata/files/pv%20conseil%20du%2009%20juin%202026.pdf</link>
+      <guid isPermaLink="false">fillols-document-aaa111</guid>
+      <pubDate>Fri, 18 Dec 2026 13:26:08 +0000</pubDate>
+      <category>Comptes rendus du conseil municipal</category>
+      <media:content url="https://www.fillols.fr/userdata/files/pv%20conseil%20du%2009%20juin%202026.pdf" type="application/pdf" medium="document" />
+    </item>
+    <item>
+      <title>La Fulla n° 31</title>
+      <link>https://www.fillols.fr/userdata/files/la%20fulla%2031.pdf</link>
+      <guid isPermaLink="false">fillols-document-bbb222</guid>
+      <pubDate>Fri, 18 Dec 2026 13:26:08 +0000</pubDate>
+      <category>La Fulla</category>
+      <media:content url="https://www.fillols.fr/userdata/files/la%20fulla%2031.pdf" type="application/pdf" medium="document" />
+    </item>
+    <item>
+      <title>Arrêté d'interdiction de brûlage</title>
+      <link>https://www.fillols.fr/userdata/files/arrete%20brulage.pdf</link>
+      <guid isPermaLink="false">fillols-document-ccc333</guid>
+      <pubDate>Fri, 18 Dec 2026 13:26:08 +0000</pubDate>
+      <category>Arrêtés</category>
+      <media:content url="https://www.fillols.fr/userdata/files/arrete%20brulage.pdf" type="application/pdf" medium="document" />
+    </item>
+  </channel>
+</rss>

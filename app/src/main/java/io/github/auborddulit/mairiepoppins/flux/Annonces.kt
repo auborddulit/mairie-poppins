@@ -43,6 +43,10 @@ data class EtatSource(
     val dernierChangement: String? = null,
 )
 
+/** Un PDF publié par une source : lu dans son flux de documents, ou joint à une annonce. */
+@Serializable
+data class Document(val titre: String, val adresse: String, val date: Long)
+
 /** Tout ce qui est rangé dans annonces.json. */
 @Serializable
 data class Memoire(
@@ -50,4 +54,19 @@ data class Memoire(
     val sources: Map<String, EtatSource> = emptyMap(),
     /** Dernière vérification faite avec du réseau. */
     val derniereVerification: Long? = null,
-)
+    /** Les documents lus dans le flux de documents de chaque source (Fillols), par source. */
+    val documents: Map<String, List<Document>> = emptyMap(),
+) {
+    /**
+     * Les documents publiés par une source, du plus récent au plus ancien : ceux de son flux de documents,
+     * puis les PDF joints à ses annonces (un même PDF n'apparaît qu'une fois, avec le titre du flux).
+     */
+    fun documentsDe(source: String): List<Document> {
+        val duFlux = documents[source].orEmpty()
+        val connus = duFlux.map { it.adresse }.toMutableSet()
+        val desAnnonces = annonces.filter { it.source == source }.flatMap { a ->
+            a.pdfs.filter { connus.add(it) }.map { Document(Pdfs.nom(it), it, a.date) }
+        }
+        return (duFlux + desAnnonces).sortedByDescending { it.date }
+    }
+}
