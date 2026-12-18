@@ -8,6 +8,8 @@ L'appli range déjà les annonces en rubriques (annonces, agenda, conseil, actes
 
 Ce document demande à la fabrique de flux d'**écrire elle-même** ces renseignements dans chaque entrée, avec des mots fixes. L'appli n'aura plus à deviner.
 
+Il demande aussi un **catalogue** : la liste des communes et de leurs flux. L'appli en a besoin pour « Ta commune ? » et l'écran Sources, et une nouvelle commune arrivera alors sans nouvelle version de l'appli.
+
 - Rien ne casse : les balises demandées sont facultatives. Un lecteur RSS qui ne les connaît pas les ignore, et l'appli actuelle continue de marcher (vérifié, voir § 5).
 - L'appli lira ces balises dans une étape à venir. En attendant, elle devine comme aujourd'hui.
 
@@ -17,7 +19,7 @@ Ce document demande à la fabrique de flux d'**écrire elle-même** ces renseign
 
 Suis le `CLAUDE.md` de `flux-conflent` (une branche, une demande de fusion en français, essais avec des pages inventées, README à jour, fabrication au vert).
 
-**Demande A** (§ 1 à 6) : une seule demande de fusion. **Demande B** (§ 7, catalogue) : plus tard, seulement si la personne la valide.
+**Demande A** (§ 1 à 6) : une demande de fusion. **Demande B** (§ 7, catalogue) : une seconde demande de fusion, validée par la personne.
 
 Ce qui suit a été relevé sur la branche `main` de `flux-conflent` au commit `8506759` et sur les flux publiés le 18 décembre 2026.
 
@@ -244,32 +246,147 @@ Dans `tests/test_fabrique.py`, à côté de `test_flux_pdf_et_date` :
 
 Après la fabrication sur GitHub, ouvrir deux flux publiés (`fillols.xml` et `py-documents.xml`) et vérifier qu'ils ont les nouvelles balises.
 
-### 7. Demande B, plus tard : un catalogue des flux
+### 7. Demande B : un catalogue des flux
 
-**À ne faire qu'après accord de la personne, dans une autre demande de fusion.** Le catalogue servira à l'étape « Ta commune ? » de l'appli.
+**Validée par la personne le 18/12/2026.** C'est une demande de fusion à part, après la demande A (ou en même temps, si c'est plus simple). L'appli s'en servira pour l'écran « Ta commune ? » au premier lancement, et pour l'écran Sources.
 
-C'est un fichier `catalogue.json` publié à côté des flux (`https://auborddulit.github.io/flux-conflent/catalogue.json`), fabriqué depuis `SOURCES` :
+- Seule l'adresse du catalogue sera écrite dans l'appli.
+- Les adresses des flux viendront du catalogue.
+- Les 6 sources que l'appli connaît déjà resteront dans l'appli, en secours, si le catalogue est injoignable.
+
+#### 7.1. Le fichier
+
+C'est `catalogue.json`, publié à côté des flux : `https://auborddulit.github.io/flux-conflent/catalogue.json`.
+
+- Il est refait à chaque fabrication, depuis `SOURCES` et la table des flux d'origine du README. Le mieux est d'en faire une liste dans le code, que le README reprend.
+- Il est en UTF-8, et ses clés sont en minuscules sans accent.
 
 ```json
 {
   "version": 1,
-  "flux": [
+  "sources": [
     {
-      "id": "fillols-documents",
-      "nom": "Fillols · documents",
-      "adresse": "https://auborddulit.github.io/flux-conflent/fillols-documents.xml",
-      "commune": "66078",
-      "rubriques": ["documents"],
-      "site": "https://www.fillols.fr/"
+      "id": "fillols",
+      "nom": "Mairie de Fillols",
+      "nom_court": "Fillols",
+      "genre": "mairie",
+      "insee": "66078",
+      "annuaire": "d39cfe09-fbf4-471d-aab3-a36fd32fa4d7",
+      "site": "https://www.fillols.fr/",
+      "flux": [
+        {"adresse": "https://auborddulit.github.io/flux-conflent/fillols.xml",
+         "rubriques": ["annonces", "agenda"], "fabrique": true},
+        {"adresse": "https://auborddulit.github.io/flux-conflent/fillols-documents.xml",
+         "rubriques": ["documents"], "fabrique": true}
+      ]
+    },
+    {
+      "id": "vinca",
+      "nom": "Mairie de Vinça",
+      "nom_court": "Vinça",
+      "genre": "mairie",
+      "insee": "66230",
+      "annuaire": "f78c6097-ceef-4e03-9b50-1ed804081550",
+      "site": "https://mairiedevinca.fr/",
+      "flux": [
+        {"adresse": "https://mairiedevinca.fr/feed/", "rubriques": ["annonces"], "fabrique": false}
+      ]
+    },
+    {
+      "id": "crues-tet",
+      "nom": "Crues de la Têt",
+      "nom_court": "Crues",
+      "genre": "alerte",
+      "alerte": "crues",
+      "flux": [
+        {"adresse": "https://auborddulit.github.io/flux-conflent/crues-tet.xml",
+         "rubriques": ["alertes"], "fabrique": true}
+      ]
     }
   ]
 }
 ```
 
-- `commune` est absente pour un flux qui n'en a pas.
-- `rubriques` donne les rubriques qu'on peut trouver dans le flux (§ 2.1).
-- Les vrais flux RSS notés dans le README (« Flux d'origine » : Catllar, Vinça…) pourraient y figurer aussi. Leur `adresse` serait alors celle du site, et `fabrique: false`.
-- Essai : le fichier se relit, chaque `id` est unique, chaque `adresse` est celle d'un flux publié, et chaque `commune` a 5 chiffres.
+#### 7.2. Une source par commune, pas une par flux
+
+Une **source** est ce que l'habitant suit : une mairie, la CC, une alerte. Elle réunit un ou plusieurs **flux**.
+
+Pour une mairie, la source réunit ses flux fabriqués et ses vrais flux. Par exemple, Ria-Sirach réunit :
+- `https://riasirach.fr/feed/` ;
+- `https://riasirach.fr/events/feed/` ;
+- `ria-sirach-documents.xml`.
+
+| Clé | Toujours ? | Contenu |
+|---|---|---|
+| `id` | oui | Lettres minuscules, chiffres et tirets. **Ne change jamais** : l'appli range les réglages de la personne sous cet identifiant. |
+| `nom`, `nom_court` | oui | En français. `nom_court` sert sur les puces et les notifications. |
+| `genre` | oui | `alerte`, `intercommunalite`, `mairie` ou `territoire` (parc, office de tourisme, préfecture, département). |
+| `alerte` | alertes seulement | `meteo`, `crues` ou `feux`. |
+| `insee` | mairies seulement | Le code INSEE de la commune (tableau du § 2.3 et ci-dessous). |
+| `annuaire` | si elle existe | L'`id` de la fiche dans l'annuaire du service public (jeu `api-lannuaire-administration`). L'appli s'en sert pour les infos pratiques. |
+| `site` | si il existe | L'accueil du site d'origine. |
+| `flux` | oui, au moins un | Pour chaque flux : `adresse`, `rubriques` (les valeurs du § 2.1 qu'on peut y trouver) et `fabrique` (`true` si c'est un flux de la fabrique). |
+
+**Identifiants déjà utilisés par l'appli, à reprendre tels quels :**
+- `fillols` ;
+- `catllar` ;
+- `cc-conflent-canigo` ;
+- `crues-tet` ;
+- `feux-66` ;
+- `vigilance-66`.
+
+Pour les autres communes, l'identifiant est le nom de la commune, sans accent, en minuscules, avec des tirets (`villefranche-de-conflent`, `los-masos`).
+
+**Adresses des deux vrais flux déjà suivis par l'appli :**
+- CC Conflent Canigó : `https://www.conflentcanigo.fr/blog-feed.xml` (annonces). Ce n'est pas `cc-conflent-canigo-actes.xml`, qui est un second flux de la même source (documents).
+- Catllar : `https://catllar.fr/feed/` (annonces).
+
+#### 7.3. Les mairies à mettre dans le catalogue
+
+Ce sont les communes qui ont au moins un flux vivant, fabriqué ou d'origine.
+
+**On ne liste pas un flux vide, ni un flux figé** (rien depuis plus d'un an, d'après le README). Une commune qui n'a plus aucun flux après ce tri n'est pas listée : c'est le cas de Valmanya. On la listera quand un flux vivra.
+
+Fiches relevées le 18/12/2026 dans l'annuaire du service public (fiche « Mairie - … ») :
+
+| Commune | `insee` | `annuaire` |
+|---|---|---|
+| Arboussols | 66007 | `816410ce-0434-4fae-91c8-c53f7612b3e3` |
+| Baillestavy | 66013 | `8138de40-3bab-4f61-95f2-c23752178cac` |
+| Campôme | 66034 | `1571f4bd-f814-4f0a-a1b6-1800c4e03f87` |
+| Catllar | 66045 | `91b461da-3bfb-42f8-aaa2-14284eab40a1` |
+| Codalet | 66052 | `1c176bbe-b36a-4c0a-b017-9b80471441dd` |
+| Corneilla-de-Conflent | 66057 | `b12f5260-c091-4042-b3b3-7b078d14ddfe` |
+| Fillols | 66078 | `d39cfe09-fbf4-471d-aab3-a36fd32fa4d7` |
+| Fontpédrouse | 66080 | `6a7d381c-a1ef-4e6e-b0b0-bb369964adfd` |
+| Fuilla | 66085 | `dfd8f425-2b22-40f6-b3bd-a966ed907243` |
+| Joch | 66089 | `f9c7f2ef-8b79-4c1e-8e13-fea7ef0f3421` |
+| Los Masos | 66104 | `3e1f3702-0bb2-456c-9e60-04ed89a3180b` |
+| Marquixanes | 66103 | `92d2ff6e-2db2-496f-b19f-c0b1a3aa19fa` |
+| Nohèdes | 66122 | `303b7236-3c9d-4947-ab71-b1ba8a4ebc98` |
+| Nyer | 66123 | `5b096ff3-4b7a-4f57-abab-8ccf31697b9e` |
+| Oreilla | 66128 | `26450432-cc03-45d2-9203-30668da69c70` |
+| Prades | 66149 | `b02a6925-d253-44df-8963-1fc0e22c47cb` |
+| Py | 66155 | `b5f558f0-ad66-4445-a6f2-3a6e29f81eff` |
+| Ria-Sirach | 66161 | `4d965aeb-28ea-4378-83ac-f74efe143682` |
+| Valmanya | 66221 | `47b4b9d2-b6c0-44ed-ae9f-a16231e8effb` (pas listée pour l'instant) |
+| Villefranche-de-Conflent | 66223 | `ff385aab-3f2f-42b9-9c52-05269de41c10` |
+| Vinça | 66230 | `f78c6097-ceef-4e03-9b50-1ed804081550` |
+
+- La CC Conflent Canigó : `cc-conflent-canigo`, genre `intercommunalite`, `annuaire` = `512d8839-1409-4986-93ea-0235d973b571`, pas d'`insee`.
+- Les sources `territoire` (parc, office de tourisme, préfecture, département) peuvent être listées. L'appli ne les montrera peut-être pas tout de suite.
+
+#### 7.4. Les essais à ajouter
+
+1. Le catalogue se relit en JSON, et sa `version` vaut 1.
+2. Chaque `id` est unique et suit la règle (minuscules, chiffres, tirets). Les 6 identifiants du § 7.2 sont présents.
+3. Chaque `adresse` d'un flux fabriqué est celle d'un flux déclaré dans `SOURCES`. Chaque flux de `SOURCES` est dans une source du catalogue.
+4. Chaque `insee` a 5 chiffres et commence par 66. Chaque source `mairie` a un `insee`, et aucune autre n'en a.
+5. Chaque `genre`, `alerte` et `rubriques` prend une valeur des listes ci-dessus.
+6. Chaque source a au moins un flux, et aucun flux n'est en double.
+7. Un flux marqué vide ou figé dans la table des flux d'origine n'est pas dans le catalogue.
+
+Après la fabrication, ouvrir `catalogue.json` publié et y retrouver Fillols, avec ses deux flux.
 
 ---
 
@@ -277,7 +394,8 @@ C'est un fichier `catalogue.json` publié à côté des flux (`https://auborddul
 
 Donne à la conversation de Mairie Poppins :
 
-- le numéro de la demande de fusion fusionnée ;
-- une ligne qui dit quels flux ont les nouvelles balises.
+- les numéros des demandes de fusion fusionnées ;
+- une ligne qui dit quels flux ont les nouvelles balises ;
+- l'adresse du catalogue publié, et le nombre de sources qu'il contient.
 
-L'appli pourra alors les lire.
+L'appli pourra alors s'en servir.
