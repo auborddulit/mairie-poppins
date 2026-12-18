@@ -104,7 +104,7 @@
     <string name="bibliotheque_jsoup" translatable="false">jsoup</string>
     <!-- Step 4: followed sources -->
     <string name="section_sources">Followed sources</string>
-    <string name="sources_aide">The bell: one notification per new announcement, or none.</string>
+    <string name="sources_aide">The bell: one notification per new notice, or none.</string>
     <string name="sources_aide_toucher">Tap a source for its details and settings.</string>
     <string name="me_prevenir">Notify me</string>
     <string name="me_prevenir_source">Notify me · %1$s</string>
@@ -118,7 +118,7 @@
     <string name="annuaire_muet">The directory is not responding</string>
     <string name="infos_introuvables">This source has no entry in the public service directory.</string>
     <string name="documents_publies">Published documents</string>
-    <string name="documents_aucun">No PDF in this source\'s announcements yet.</string>
+    <string name="documents_aucun">No PDF in this source\'s notices yet.</string>
     <string name="pdf_date">PDF · %1$s</string>
     <string name="cette_source">This source</string>
     <string name="suivre_accueil">Show on the home screen</string>
@@ -158,7 +158,7 @@
         <item quantity="other">%1$s · %2$d documents</item>
     </plurals>
     <plurals name="adresse_enregistree">
-        <item quantity="one">Address saved: %d announcement read.</item>
-        <item quantity="other">Address saved: %d announcements read.</item>
+        <item quantity="one">Address saved: %d notice read.</item>
+        <item quantity="other">Address saved: %d notices read.</item>
     </plurals>
 </resources>
