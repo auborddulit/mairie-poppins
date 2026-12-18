@@ -42,6 +42,7 @@
 - Le Fil garde les annonces, avec « Aussi cette semaine » pour les événements et les nouveaux documents.
 - Onglet Documents : les documents de toutes les sources suivies.
 - Onglet Documents : une recherche dans les titres, des puces Conseil, Actes et Bulletins, et les documents rangés par année.
+- Les flux fabriqués disent eux-mêmes la rubrique, le type, les dates d'un événement et la date d'un document : l'appli ne les devine plus.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -84,3 +85,4 @@
 - The Feed keeps the announcements, with “Also this week” for events and new documents.
 - Documents tab: documents from all the sources you follow.
 - Documents tab: search in titles, Council, Decisions and Newsletters chips, and documents grouped by year.
+- Generated feeds now state the section, type, event dates and document date themselves: the app no longer guesses them.

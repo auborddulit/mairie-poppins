@@ -15,8 +15,8 @@ enum class Periode { CETTE_SEMAINE, SEMAINE_PROCHAINE, PLUS_TARD }
 
 /**
  * L'agenda (choix du 18 décembre 2026) : rangé par date de l'événement, et non de publication.
- * Les flux fabriqués de flux-conflent écrivent cette date en tête du texte : « Le 26/12/2026. » ou
- * « Du 15/12/2026 au 15/01/2027. ». Sans elle, c'est le jour de publication.
+ * Les flux fabriqués de flux-conflent donnent cette date dans `ev:startdate` et `ev:enddate` ([Reperes]), et aussi en
+ * tête du texte : « Le 26/12/2026. » ou « Du 15/12/2026 au 15/01/2027. ». Sans elle, c'est le jour de publication.
  */
 object Agenda {
     private val LE = Regex("""^\s*Le (\d{1,2})/(\d{1,2})/(\d{4})\b""")
@@ -30,10 +30,14 @@ object Agenda {
         val s = Sources.parId(a.source) ?: return false
         return when (Rubriques.annonce(s, a)) {
             Rubrique.AGENDA -> true
-            Rubrique.CONSEIL -> jours(a.extrait) != null
+            Rubrique.CONSEIL -> jours(a) != null
             else -> false
         }
     }
+
+    /** Les jours de l'événement : ceux que donne le flux, sinon ceux écrits en tête du texte ; null s'il n'y en a pas. */
+    fun jours(a: Annonce): Pair<LocalDate, LocalDate>? =
+        a.reperes.jourDeDebut?.let { it to a.reperes.jourDeFin!! } ?: jours(a.extrait)
 
     /** Les jours écrits en tête du texte ; null s'il n'y en a pas (ou s'ils sont impossibles). */
     fun jours(texte: String): Pair<LocalDate, LocalDate>? {
@@ -55,7 +59,7 @@ object Agenda {
         runCatching { LocalDate.of(an.toInt(), mois.toInt(), jour.toInt()) }.getOrNull()
 
     fun evenement(a: Annonce, zone: ZoneId = ZoneId.systemDefault()): Evenement {
-        val (debut, fin) = jours(a.extrait) ?: Instant.ofEpochMilli(a.date).atZone(zone).toLocalDate().let { it to it }
+        val (debut, fin) = jours(a) ?: Instant.ofEpochMilli(a.date).atZone(zone).toLocalDate().let { it to it }
         return Evenement(a, debut, fin)
     }
 

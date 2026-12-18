@@ -58,10 +58,13 @@ import io.github.auborddulit.mairiepoppins.flux.Source
 import java.time.Month
 import java.time.format.TextStyle
 
-/** Un document, avec la source qui l'a publié, son type (null : sous « Tous » seulement) et la date de son titre. */
+/**
+ * Un document, avec la source qui l'a publié, son type (null : sous « Tous » seulement) et sa date : celle de la séance
+ * ou de l'acte que donne le flux, sinon celle écrite dans son titre.
+ */
 data class DocumentDe(val source: Source, val document: Document) {
-    val type: Rubrique? by lazy { Rubriques.typeDeDocument(document.categories, document.titre) }
-    val dateDuTitre: DateDuTitre? by lazy { DateDuTitre.lire(document.titre) }
+    val type: Rubrique? by lazy { Rubriques.typeDeDocument(document.reperes, document.categories, document.titre) }
+    val dateDuTitre: DateDuTitre? by lazy { document.reperes.dateDuDocument ?: DateDuTitre.lire(document.titre) }
 }
 
 /** Les documents des sources suivies (hors alertes), du plus récent au plus ancien d'après le flux. */

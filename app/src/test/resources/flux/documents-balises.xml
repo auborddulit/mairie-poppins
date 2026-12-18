@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flux de documents inventé, à la forme des flux de documents depuis les demandes à flux-conflent : le type et,
+     quand la fabrique la connaît, la date de la séance ou de l'acte (dc:date, au jour, au mois ou à l'année). -->
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>Mairie de Fillols · documents</title>
+    <link>https://www.fillols.fr/</link>
+    <description>Exemple inventé.</description>
+    <item>
+      <title>Compte rendu de la séance</title>
+      <link>https://www.fillols.fr/userdata/files/cr-seance.pdf</link>
+      <guid isPermaLink="false">fillols-document-ddd444</guid>
+      <pubDate>Fri, 18 Dec 2026 13:26:08 +0000</pubDate>
+      <category>Divers</category>
+      <category domain="rubrique">documents</category>
+      <category domain="type">conseil</category>
+      <category domain="commune">66078</category>
+      <dc:date>2026-06-09</dc:date>
+      <media:content url="https://www.fillols.fr/userdata/files/cr-seance.pdf" type="application/pdf" medium="document" />
+    </item>
+    <item>
+      <title>La Fulla d'été 2024</title>
+      <link>https://www.fillols.fr/userdata/files/fulla-ete.pdf</link>
+      <guid isPermaLink="false">fillols-document-eee555</guid>
+      <pubDate>Fri, 18 Dec 2026 13:26:08 +0000</pubDate>
+      <category>La Fulla</category>
+      <category domain="rubrique">documents</category>
+      <category domain="type">bulletins</category>
+      <dc:date>2025-06</dc:date>
+      <media:content url="https://www.fillols.fr/userdata/files/fulla-ete.pdf" type="application/pdf" medium="document" />
+    </item>
+    <item>
+      <title>Plan du village</title>
+      <link>https://www.fillols.fr/userdata/files/plan.pdf</link>
+      <guid isPermaLink="false">fillols-document-fff666</guid>
+      <pubDate>Fri, 18 Dec 2026 13:26:08 +0000</pubDate>
+      <category>Documents officiels et arrêtés</category>
+      <category domain="rubrique">documents</category>
+      <category domain="type">autres</category>
+      <dc:date>2026-12-18T10:00:00+01:00</dc:date>
+      <media:content url="https://www.fillols.fr/userdata/files/plan.pdf" type="application/pdf" medium="document" />
+    </item>
+  </channel>
+</rss>

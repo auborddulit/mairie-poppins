@@ -97,7 +97,7 @@ class Verificateur(
             val adr = e.pdfs.firstOrNull() ?: return@mapNotNull null
             val ancien = avant[adr]
             val nouveauLe = if (ancien != null) ancien.nouveauLe else if (dejaLu != null) maintenant else null
-            Document(e.titre.ifEmpty { Pdfs.nom(adr) }, adr, e.date ?: ancien?.date ?: maintenant, e.categories, nouveauLe)
+            Document(e.titre.ifEmpty { Pdfs.nom(adr) }, adr, e.date ?: ancien?.date ?: maintenant, e.categories, nouveauLe, e.reperes)
         }.distinctBy { it.adresse }
         return m.copy(documents = m.documents + (s.id to documents))
     }

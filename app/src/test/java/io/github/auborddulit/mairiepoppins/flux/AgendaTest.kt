@@ -67,4 +67,21 @@ class AgendaTest {
         assertEquals(Periode.CETTE_SEMAINE, Agenda.periode(dimanche, vendredi))
         assertEquals(Periode.SEMAINE_PROCHAINE, Agenda.periode(lundi, vendredi))
     }
+
+    @Test
+    fun `les dates données par le flux passent avant celles du texte`() {
+        val lues = LecteurFlux.lire(org.kxml2.io.KXmlParser(), javaClass.getResourceAsStream("/flux/fillols-balises.xml")!!, Sources.FILLOLS.adresseFlux)
+        val annonces = Fusion.fusionner(emptyList(), Sources.FILLOLS.id, lues, 0, premiereLecture = true)
+        val parTitre = annonces.associateBy { it.titre }
+        // Le texte dit le 27, le flux le 29 (avec l'heure) : c'est le 29.
+        assertEquals(LocalDate.of(2026, 12, 29) to LocalDate.of(2026, 12, 29), Agenda.jours(parTitre.getValue("Veillée des contes")))
+        assertEquals(LocalDate.of(2026, 12, 20) to LocalDate.of(2027, 1, 3), Agenda.jours(parTitre.getValue("Exposition de crèches")))
+        // La séance (type conseil) est dans l'agenda ; l'annonce dont le titre dit « Calendrier » n'y est pas.
+        assertEquals(listOf("Exposition de crèches", "Veillée des contes", "Séance publique"), Agenda.aVenir(annonces, vendredi, zone).map { it.annonce.titre })
+        // Une fin avant le début, ou un début illisible : on s'en tient à ce qui se lit.
+        assertEquals(LocalDate.of(2027, 1, 3) to LocalDate.of(2027, 1, 3),
+            Agenda.jours(annonce("x", "X", "").copy(reperes = Reperes(debut = "2027-01-03", fin = "2026-12-20"))))
+        assertEquals(LocalDate.of(2026, 12, 26) to LocalDate.of(2026, 12, 26),
+            Agenda.jours(annonce("y", "Y", "Le 26/12/2026. Salle").copy(reperes = Reperes(debut = "bientôt"))))
+    }
 }
