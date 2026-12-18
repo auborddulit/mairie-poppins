@@ -1318,10 +1318,15 @@ def fil_sans_commune(th):
 
 
 def ligne_source(s, yy, ic, nom, sous, on, h=60):
+    """Une ligne de l'écran Sources ; un nom trop long ([nom] en liste) tient sur deux lignes, et la ligne grandit."""
     c = s.c
-    dessin(s, ic, 32, yy + 18, c.text)
-    s.add(t(68, yy + 27, nom, 16, c.text)); s.add(t(68, yy + 46, sous, 13, c.muted))
-    s.add(f'<g transform="translate(0,{yy + 30 - 34}) translate(356,34) scale(0.9) translate(-356,-34)">')
+    noms = nom if isinstance(nom, list) else [nom]
+    dessin(s, ic, 32, yy + 18 + 10 * (len(noms) - 1), c.text)
+    for i, n in enumerate(noms):
+        s.add(t(68, yy + 27 + 20 * i, n, 16, c.text))
+    s.add(t(68, yy + 46 + 20 * (len(noms) - 1), sous, 13, c.muted))
+    milieu = yy + h / 2
+    s.add(f'<g transform="translate(0,{milieu - 34}) translate(356,34) scale(0.9) translate(-356,-34)">')
     cloche(s, 356, 34, on)
     s.add('</g>')
 
@@ -1331,32 +1336,52 @@ def groupes_sources(s, y, groupes, h=60):
     for titre, lignes in groupes:
         s.section(y, titre)
         y += 12
-        s.rect(16, y, 380, h * len(lignes), 16, c.card)
-        for i, l in enumerate(lignes):
+        hauteurs = [h + 20 * (len(l[1]) - 1 if isinstance(l[1], list) else 0) for l in lignes]
+        s.rect(16, y, 380, sum(hauteurs), 16, c.card)
+        yy = y
+        for i, (l, hl) in enumerate(zip(lignes, hauteurs)):
             if i:
-                s.sep(y + h * i)
-            ligne_source(s, y + h * i, *l)
-        y += h * len(lignes) + 22
+                s.sep(yy)
+            ligne_source(s, yy, *l, h=hl)
+            yy += hl
+        y = yy + 22
     return y
 
 
-def sources_communes(th, recherche=None):
+TERRITOIRE = [(LIEU, ["Parc naturel régional", "des Pyrénées catalanes"], "Pas sur l'accueil", False),
+              (LIEU, "Office de tourisme Conflent Canigó", "Pas sur l'accueil", False),
+              (LIEU, "Préfecture des Pyrénées-Orientales", "Pas sur l'accueil", False),
+              (LIEU, ["Département", "des Pyrénées-Orientales"], "Pas sur l'accueil", False)]
+
+
+def sources_communes(th, recherche=None, defile=False):
     s = S(th); c = s.c
     s.statusbar(); entete_titre(s, "Sources")
-    champ(s, 112, recherche, "Chercher une commune ou une source")
+    if not defile:
+        champ(s, 112, recherche, "Chercher une commune ou une source")
     if recherche:
         s.add(t(26, 190, "2 résultats", 13, c.muted))
         groupes_sources(s, 222, [("Mairies", [(MAIRIE, "Codalet", "Pas sur l'accueil", False),
                                              (MAIRIE, "Corneilla-de-Conflent", "Pas sur l'accueil", False)])])
-    else:
+    elif not defile:
         groupes_sources(s, 190, [
             ("Alertes", [(NUAGE, "Vigilance météo", "Sur l'accueil", True), (FLAMME, "Feux de forêt", "Sur l'accueil", True),
                          (VAGUE, "Crues de la Têt", "Sur l'accueil", True)]),
             ("Intercommunalité", [(MONTAGNE, "CC Conflent Canigó", "Sur l'accueil", True)]),
+            ("Territoire", TERRITOIRE),
+            ("Tes communes", [(MAIRIE, "Fillols", "Sur l'accueil", True), (MAIRIE, "Prades", "Sur l'accueil", False)])])
+    else:
+        # Plus bas dans la liste : la fin du territoire, puis les communes.
+        groupes_sources(s, 190 - 330, [
+            ("Alertes", [(NUAGE, "Vigilance météo", "Sur l'accueil", True), (FLAMME, "Feux de forêt", "Sur l'accueil", True),
+                         (VAGUE, "Crues de la Têt", "Sur l'accueil", True)]),
+            ("Intercommunalité", [(MONTAGNE, "CC Conflent Canigó", "Sur l'accueil", True)]),
+            ("Territoire", TERRITOIRE),
             ("Tes communes", [(MAIRIE, "Fillols", "Sur l'accueil", True), (MAIRIE, "Prades", "Sur l'accueil", False)]),
-            ("Autres communes · 18", [(MAIRIE, "Arboussols", "Pas sur l'accueil", False),
-                                      (MAIRIE, "Baillestavy", "Pas sur l'accueil", False)])])
-        s.rect(16, 880, 380, 35, 0, c.bg)
+            ("Autres communes · 20", [(MAIRIE, n, "Pas sur l'accueil", False) for n in ["Arboussols", "Baillestavy", "Campôme", "Catllar", "Codalet"]])])
+        s.rect(0, 0, W, 104, 0, c.bg)
+        s.statusbar(); entete_titre(s, "Sources")
+    s.rect(0, 880, W, 35, 0, c.bg)
     s.rect(0, 880, W, 35, 0, c.bg)
     s.navpill()
     return s
@@ -1417,7 +1442,8 @@ def main():
               ("58-ta-commune-recherche", lambda th: ta_commune(th, "vi")),
               ("59-fil-sans-commune", fil_sans_commune),
               ("60-sources-communes", sources_communes),
-              ("61-sources-recherche", lambda th: sources_communes(th, "co"))]
+              ("61-sources-recherche", lambda th: sources_communes(th, "co")),
+              ("62-sources-communes-defile", lambda th: sources_communes(th, defile=True))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
