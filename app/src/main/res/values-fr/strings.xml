@@ -138,4 +138,33 @@
         <item quantity="many">Adresse enregistrée\u00A0: %d annonces lues.</item>
         <item quantity="other">Adresse enregistrée\u00A0: %d annonces lues.</item>
     </plurals>
+    <!-- Étape 5 : notifications et écran Sources -->
+    <string name="titre_sources">Sources</string>
+    <string name="sources_compte">%1$d sur %2$d · %3$d avec la cloche</string>
+    <string name="sources_reglages_aide">Le choix des sources, et la cloche de chacune.</string>
+    <string name="titre_notifications">Notifications</string>
+    <string name="notifications_bloquees">Notifications bloquées</string>
+    <string name="notifications_bloquees_texte">Le téléphone les bloque pour l\'appli\u00A0: les cloches n\'ont pas d\'effet.</string>
+    <string name="autoriser">Autoriser</string>
+    <string name="plus_tard">Plus tard</string>
+    <string name="verifie_quatre_fois">Vérifié 4\u00A0fois par jour</string>
+    <string name="verifie_heures">vers 8\u00A0h, 12\u00A0h, 18\u00A0h et 21\u00A0h</string>
+    <string name="verifier">Vérifier</string>
+    <string name="verification_aujourdhui">Seulement avec du réseau. Dernière vérification\u00A0: aujourd\'hui à %1$s.</string>
+    <string name="verification_hier">Seulement avec du réseau. Dernière vérification\u00A0: hier à %1$s.</string>
+    <string name="verification_le">Seulement avec du réseau. Dernière vérification\u00A0: le %1$s à %2$s.</string>
+    <string name="verification_jamais">Seulement avec du réseau. Aucune vérification pour l\'instant.</string>
+    <string name="groupe_alertes">Alertes</string>
+    <string name="groupe_intercommunalite">Intercommunalité</string>
+    <string name="groupe_mairies">Mairies</string>
+    <string name="sur_accueil">Sur l\'accueil</string>
+    <string name="pas_sur_accueil">Pas sur l\'accueil</string>
+    <string name="carte_notifications_titre">Une notification par nouvelle annonce\u00A0?</string>
+    <string name="carte_notifications_texte">L\'appli vérifie les sources 4\u00A0fois par jour. La cloche de chaque source se règle dans Réglages.</string>
+    <string name="notif_marquer_lu">Marquer comme lu</string>
+    <plurals name="notif_resume">
+        <item quantity="one">%d nouvelle annonce</item>
+        <item quantity="many">%d nouvelles annonces</item>
+        <item quantity="other">%d nouvelles annonces</item>
+    </plurals>
 </resources>

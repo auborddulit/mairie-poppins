@@ -132,6 +132,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    // Vérifications en arrière-plan, sans services Google (Apache 2.0).
+    implementation("androidx.work:work-runtime:2.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // Lecture du HTML (texte des annonces, pages d'origine). Licence MIT.
     implementation("org.jsoup:jsoup:1.24.1")

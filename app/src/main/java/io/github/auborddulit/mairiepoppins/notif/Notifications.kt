@@ -1,0 +1,121 @@
+package io.github.auborddulit.mairiepoppins.notif
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import io.github.auborddulit.mairiepoppins.MainActivity
+import io.github.auborddulit.mairiepoppins.R
+import io.github.auborddulit.mairiepoppins.flux.Annonce
+import io.github.auborddulit.mairiepoppins.flux.Source
+import io.github.auborddulit.mairiepoppins.flux.Sources
+
+/**
+ * Les notifications : un canal Android par source (réglable aussi dans les réglages du téléphone),
+ * une notification par nouvelle annonce, rangées sous le nom de leur source.
+ */
+object Notifications {
+    /** L'identifiant de l'annonce à ouvrir, dans l'intention qui ouvre l'appli. */
+    const val EXTRA_ANNONCE = "annonce"
+    const val ACTION_LU = "io.github.auborddulit.mairiepoppins.LU"
+    private const val NUMERO = 1
+
+    fun canal(source: Source) = "source-" + source.id
+    private fun groupe(source: Source) = "groupe-" + source.id
+    private fun resume(source: Source) = "resume-" + source.id
+
+    /** Crée (ou renomme, si la langue a changé) le canal de chaque source. */
+    fun creerCanaux(contexte: Context) {
+        val nm = contexte.getSystemService(NotificationManager::class.java) ?: return
+        Sources.TOUTES.forEach { s ->
+            nm.createNotificationChannel(NotificationChannel(canal(s), contexte.getString(s.nom), NotificationManager.IMPORTANCE_DEFAULT))
+        }
+    }
+
+    /** Le téléphone laisse l'appli envoyer des notifications (permission accordée, pas coupées dans ses réglages). */
+    fun autorisees(contexte: Context): Boolean = NotificationManagerCompat.from(contexte).areNotificationsEnabled()
+
+    /** La fenêtre d'Android pour la permission existe (Android 13 et plus) ; avant, elles sont permises d'office. */
+    val permissionADemander: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+    /** Une notification par annonce, puis un résumé par source qui les range ensemble. */
+    fun annoncer(contexte: Context, annonces: List<Annonce>) {
+        if (annonces.isEmpty() || !autorisees(contexte)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(contexte, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        creerCanaux(contexte)
+        val nm = NotificationManagerCompat.from(contexte)
+        annonces.groupBy { it.source }.forEach { (id, liste) ->
+            val source = Sources.parId(id) ?: return@forEach
+            val nom = contexte.getString(source.nom)
+            // Compté avant d'envoyer : Android peut tarder à lister les notifications qu'on vient d'envoyer.
+            val total = actives(contexte, source, sauf = liste.map { it.id }.toSet()) + liste.size
+            liste.forEach { a ->
+                val n = NotificationCompat.Builder(contexte, canal(source))
+                    .setSmallIcon(R.drawable.ic_trait)
+                    .setContentTitle(nom)
+                    .setContentText(a.titre)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(a.titre))
+                    .setSubText(nom)
+                    .setWhen(a.vueLe).setShowWhen(true)
+                    .setGroup(groupe(source))
+                    .setAutoCancel(true)
+                    .setContentIntent(ouvrir(contexte, a.id))
+                    .addAction(0, contexte.getString(R.string.notif_marquer_lu), marquerLu(contexte, a.id))
+                    .build()
+                nm.notify(a.id, NUMERO, n)
+            }
+            val r = NotificationCompat.Builder(contexte, canal(source))
+                .setSmallIcon(R.drawable.ic_trait)
+                .setContentTitle(nom)
+                .setContentText(contexte.resources.getQuantityString(R.plurals.notif_resume, total, total))
+                .setSubText(nom)
+                .setGroup(groupe(source)).setGroupSummary(true)
+                .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
+                .setAutoCancel(true)
+                .setContentIntent(ouvrir(contexte, null))
+                .build()
+            nm.notify(resume(source), NUMERO, r)
+        }
+    }
+
+    /** Retire les notifications de ces annonces (lues dans l'appli ou par « Marquer comme lu »), et les résumés devenus vides. */
+    fun retirer(contexte: Context, ids: Collection<String>) {
+        if (ids.isEmpty()) return
+        val nm = NotificationManagerCompat.from(contexte)
+        ids.forEach { nm.cancel(it, NUMERO) }
+        Sources.TOUTES.forEach { s ->
+            if (actives(contexte, s, sauf = ids.toSet()) == 0) nm.cancel(resume(s), NUMERO)
+        }
+    }
+
+    /** Combien de notifications d'annonces de cette source sont encore affichées. */
+    private fun actives(contexte: Context, source: Source, sauf: Set<String> = emptySet()): Int {
+        val nm = contexte.getSystemService(NotificationManager::class.java) ?: return 0
+        return nm.activeNotifications.count { sb ->
+            sb.notification.group == groupe(source) && sb.tag != resume(source) && sb.tag !in sauf
+        }
+    }
+
+    private fun ouvrir(contexte: Context, annonce: String?): PendingIntent {
+        val intent = Intent(contexte, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW + ":" + (annonce ?: "accueil"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (annonce != null) intent.putExtra(EXTRA_ANNONCE, annonce)
+        return PendingIntent.getActivity(contexte, (annonce ?: "accueil").hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
+    private fun marquerLu(contexte: Context, annonce: String): PendingIntent {
+        val intent = Intent(contexte, RecepteurNotifications::class.java).setAction(ACTION_LU).putExtra(EXTRA_ANNONCE, annonce)
+            .setData(android.net.Uri.fromParts("annonce", annonce, null))
+        return PendingIntent.getBroadcast(contexte, annonce.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+}

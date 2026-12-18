@@ -48,27 +48,27 @@ class Reglages(context: Context) {
         prefs.edit { putString(CLE_ACCENT, choix.cle) }
     }
 
-    // Suivie sur l'accueil, et cloche (« Me prévenir ») : oui par défaut pour chaque source.
+    // Suivie sur l'accueil, et cloche (« Me prévenir ») : oui au départ pour les sources de départ, non pour les autres.
     private val suivies = mutableStateMapOf<String, Boolean>().apply {
-        Sources.TOUTES.forEach { put(it.id, prefs.getBoolean(CLE_SUIVIE + it.id, true)) }
+        Sources.TOUTES.forEach { put(it.id, prefs.getBoolean(CLE_SUIVIE + it.id, it.parDefaut)) }
     }
     private val cloches = mutableStateMapOf<String, Boolean>().apply {
-        Sources.TOUTES.forEach { put(it.id, prefs.getBoolean(CLE_CLOCHE + it.id, true)) }
+        Sources.TOUTES.forEach { put(it.id, prefs.getBoolean(CLE_CLOCHE + it.id, it.parDefaut)) }
     }
     private val adresses = mutableStateMapOf<String, String>().apply {
         Sources.TOUTES.forEach { s -> prefs.getString(CLE_ADRESSE + s.id, null)?.let { put(s.id, it) } }
     }
 
     /** Ses annonces et sa puce sont sur l'accueil. */
-    fun suivie(source: Source): Boolean = suivies[source.id] ?: true
+    fun suivie(source: Source): Boolean = suivies[source.id] ?: source.parDefaut
 
     fun changerSuivie(source: Source, oui: Boolean) {
         suivies[source.id] = oui
         prefs.edit { putBoolean(CLE_SUIVIE + source.id, oui) }
     }
 
-    /** « Me prévenir » : une notification par nouvelle annonce (les notifications arrivent à l'étape 5). */
-    fun cloche(source: Source): Boolean = cloches[source.id] ?: true
+    /** « Me prévenir » : une notification par nouvelle annonce de cette source. */
+    fun cloche(source: Source): Boolean = cloches[source.id] ?: source.parDefaut
 
     fun changerCloche(source: Source, oui: Boolean) {
         cloches[source.id] = oui
@@ -99,6 +99,15 @@ class Reglages(context: Context) {
         prefs.edit { remove(CLE_ADRESSE + source.id) }
     }
 
+    /** La carte « Une notification par nouvelle annonce ? » de l'accueil a eu sa réponse (Autoriser ou Plus tard). */
+    var carteNotificationsVue by mutableStateOf(prefs.getBoolean(CLE_CARTE_NOTIFICATIONS, false))
+        private set
+
+    fun oublierCarteNotifications() {
+        carteNotificationsVue = true
+        prefs.edit { putBoolean(CLE_CARTE_NOTIFICATIONS, true) }
+    }
+
     private companion object {
         const val FICHIER = "reglages"
         const val CLE_THEME = "theme"
@@ -106,5 +115,6 @@ class Reglages(context: Context) {
         const val CLE_ADRESSE = "adresse_flux_"
         const val CLE_SUIVIE = "suivie_"
         const val CLE_CLOCHE = "cloche_"
+        const val CLE_CARTE_NOTIFICATIONS = "carte_notifications_vue"
     }
 }

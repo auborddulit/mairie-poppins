@@ -1,5 +1,9 @@
 package io.github.auborddulit.mairiepoppins.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +27,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -55,12 +61,14 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.auborddulit.kit.BoutonSecondaire
 import io.github.auborddulit.kit.EnTeteAccueil
@@ -74,6 +82,7 @@ import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.Vignettes
+import io.github.auborddulit.mairiepoppins.notif.Notifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -100,6 +109,23 @@ fun EcranAccueil(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String)
     val filtreActif = filtre?.takeIf { it in idsSuivies }
 
     fun ouvrir(a: Annonce) = onAnnonce(a.id)
+
+    // Carte « Une notification par nouvelle annonce ? » (maquette 30) : Android 13 et plus, une seule fois.
+    val contexte = LocalContext.current
+    var autorisees by remember { mutableStateOf(Notifications.autorisees(contexte)) }
+    LifecycleResumeEffect(Unit) {
+        autorisees = Notifications.autorisees(contexte)
+        onPauseOrDispose { }
+    }
+    val demande = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        autorisees = Notifications.autorisees(contexte)
+        reglages.oublierCarteNotifications()
+    }
+    val carteNotifications = Notifications.permissionADemander && !autorisees && !reglages.carteNotificationsVue
+    fun autoriser() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) demande.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else reglages.oublierCarteNotifications()
+    }
 
     fun toutLu() {
         val ids = modele.toutMarquerLu(idsSuivies)
@@ -130,7 +156,10 @@ fun EcranAccueil(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String)
                 suivies.isEmpty() -> AucuneSource(onReglages)
                 annonces.isEmpty() && etat.enCours -> PremiereVerification()
                 annonces.isEmpty() && etat.horsLigne -> PremiereHorsLigne(onReessayer = modele::verifier)
-                else -> ListeAnnonces(etat, annonces, suivies, filtreActif, { filtre = it }, modele, ::ouvrir)
+                else -> ListeAnnonces(
+                    etat, annonces, suivies, filtreActif, { filtre = it }, modele, ::ouvrir,
+                    carteNotifications = carteNotifications, onAutoriser = ::autoriser, onPlusTard = reglages::oublierCarteNotifications,
+                )
             }
         }
         SnackbarHost(bandeau, Modifier.align(Alignment.BottomCenter).padding(16.dp))
@@ -147,6 +176,9 @@ private fun ColumnScope.ListeAnnonces(
     onFiltre: (String?) -> Unit,
     modele: AccueilModele,
     onOuvrir: (Annonce) -> Unit,
+    carteNotifications: Boolean,
+    onAutoriser: () -> Unit,
+    onPlusTard: () -> Unit,
 ) {
     val memoire = etat.memoire
     val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
@@ -160,6 +192,7 @@ private fun ColumnScope.ListeAnnonces(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (carteNotifications) item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
             if (etat.horsLigne) {
                 item(key = "hors-ligne") {
                     Bandeau(
@@ -327,9 +360,38 @@ private fun Vignette(fichier: File, version: Long?) {
     }
 }
 
-/** Bandeau en haut de la liste : pas de connexion, ou un site qui ne répond pas. */
+/** « Une notification par nouvelle annonce ? », avec « Plus tard » et « Autoriser » (fenêtre d'Android). */
 @Composable
-internal fun Bandeau(icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?) {
+private fun CarteNotifications(onAutoriser: () -> Unit, onPlusTard: () -> Unit) {
+    val c = Kit.couleurs
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(c.accentDoux), contentAlignment = Alignment.Center) {
+                Icon(Icones.Cloche, contentDescription = null, tint = c.texteAccentDoux, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                stringResource(R.string.carte_notifications_titre), style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium, color = c.texte,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.carte_notifications_texte), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onPlusTard) {
+                Text(stringResource(R.string.plus_tard), style = MaterialTheme.typography.labelLarge, color = c.accent)
+            }
+            Spacer(Modifier.width(4.dp))
+            Button(onClick = onAutoriser, colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.surAccent)) {
+                Text(stringResource(R.string.autoriser), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+/** Bandeau en haut de la liste : pas de connexion, un site qui ne répond pas (ou, dans Réglages, notifications bloquées). */
+@Composable
+internal fun Bandeau(icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?, action: String? = null) {
     val c = Kit.couleurs
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
@@ -343,7 +405,7 @@ internal fun Bandeau(icone: ImageVector, titre: String, texte: String?, onReessa
         }
         if (onReessayer != null) {
             TextButton(onClick = onReessayer) {
-                Text(stringResource(R.string.reessayer), style = MaterialTheme.typography.labelLarge, color = c.accent)
+                Text(action ?: stringResource(R.string.reessayer), style = MaterialTheme.typography.labelLarge, color = c.accent)
             }
         } else {
             Spacer(Modifier.width(12.dp))
