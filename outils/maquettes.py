@@ -451,6 +451,212 @@ def annonce_pdf(th, sans_lecteur=False):
     return s
 
 
+# ------------------------------------------------------------------ Étape 4 : sources suivies et écran d'une source
+CLOCHE = '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
+CLOCHE_COUPEE = CLOCHE + '<path d="M4 4l16 16"/>'
+HORLOGE = '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
+TELEPHONE = '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>'
+COURRIEL = '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4 7l8 6 8-6"/>'
+LIEU = '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'
+
+
+def cloche(s, cx, cy, active=True):
+    c = s.c
+    if active:
+        s.add(f'<circle cx="{cx}" cy="{cy}" r="22" fill="{c.soft}"/>')
+        dessin(s, CLOCHE, cx - 12, cy - 12, c.softText)
+    else:
+        s.add(f'<circle cx="{cx}" cy="{cy}" r="21.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
+        dessin(s, CLOCHE_COUPEE, cx - 12, cy - 12, c.text)
+
+
+def entete_titre(s, titre, cloche_active=None):
+    c = s.c
+    dessin(s, RETOUR, 20, 64, c.text)
+    s.add(t(60, 83, titre, 21, c.text, 500))
+    if cloche_active is not None:
+        cloche(s, 364, 76, cloche_active)
+
+
+def lignes_carte(s, y, lignes, h=64):
+    """lignes : (icône, titre, sous-titre, action, chevron). Renvoie le bas de la carte."""
+    c = s.c
+    s.rect(16, y, 380, h * len(lignes), 16, c.card)
+    for i, (ic, titre, sous, action, chevron) in enumerate(lignes):
+        yy = y + i * h
+        if i:
+            s.sep(yy)
+        x = 32
+        if ic:
+            dessin(s, ic, 32, yy + h / 2 - 12, c.text); x = 68
+        if sous:
+            s.add(t(x, yy + h / 2 - 3, titre, 16, c.text)); s.add(t(x, yy + h / 2 + 17, sous, 13, c.muted))
+        else:
+            s.add(t(x, yy + h / 2 + 5, titre, 16, c.text))
+        if action:
+            s.add(t(380, yy + h / 2 + 5, action, 15, c.accent, 500, "end"))
+        if chevron:
+            dessin(s, CHEVRON, 360, yy + h / 2 - 12, c.faded)
+    return y + h * len(lignes)
+
+
+def reglages_sources(th):
+    s = S(th); c = s.c
+    s.statusbar(); s.sub_header("Réglages")
+    y = 128
+    s.section(y, "Sources suivies")
+    y += 12
+    s.rect(16, y, 380, 204, 16, c.card)
+    for i, (ic, nom, site, on) in enumerate([(MAIRIE, "Mairie de Fillols", "fillols.fr", True),
+                                              (MONTAGNE, "CC Conflent Canigó", "conflentcanigo.fr", True),
+                                              (MAIRIE, "Mairie de Catllar", "catllar.fr", False)]):
+        yy = y + 68 * i
+        if i:
+            s.sep(yy)
+        dessin(s, ic, 32, yy + 22, c.text)
+        s.add(t(68, yy + 31, nom, 16, c.text)); s.add(t(68, yy + 51, site, 13, c.muted))
+        cloche(s, 356, yy + 34, on)
+    s.add(t(26, y + 226, "La cloche : une notification par nouvelle annonce, ou rien.", 12.5, c.muted))
+    s.add(t(26, y + 244, "Touche une source pour ses infos et ses réglages.", 12.5, c.muted))
+    y = 420
+    s.section(y, "Apparence")
+    s.rect(16, y + 12, 380, 234, 16, c.card)
+    s.add(t(32, y + 44, "Thème", 16, c.text, 500))
+    s.segmented(32, y + 56, 348, ["Système", "Clair", "Sombre"], 0)
+    s.add(t(32, y + 118, "« Système » suit le mode clair ou sombre du téléphone.", 12.5, c.muted))
+    s.add(t(32, y + 150, "Couleur d'accent", 16, c.text, 500))
+    s.swatches(32, y + 182, 3)
+    s.add(t(32, y + 232, "Prune", 12.5, c.muted))
+    y = 688
+    s.section(y, "Langue")
+    s.rect(16, y + 12, 380, 92, 16, c.card)
+    s.segmented(32, y + 24, 348, ["Système", "Français", "English"], 0)
+    s.add(t(32, y + 88, "« Système » suit la langue du téléphone.", 12.5, c.muted))
+    s.section(828, "L'appli")
+    s.rect(16, 840, 380, 56, 16, c.card)
+    s.row(840, 56, "À propos")
+    s.navpill()
+    return s
+
+
+def source_fillols(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Mairie de Fillols", True)
+    s.section(128, "Infos pratiques")
+    y = lignes_carte(s, 140, [(HORLOGE, "Lundi et jeudi, 9 h – 12 h", None, None, False),
+                              (TELEPHONE, "04 68 00 00 00", None, "Appeler", False),
+                              (COURRIEL, "mairie@exemple.fr", None, "Écrire", False),
+                              (LIEU, "1 place de la Mairie", None, "Carte", False)], 52)
+    s.add(t(26, y + 20, "Source : annuaire du service public · vérifié le 14 déc.", 12.5, c.muted))
+    y += 52
+    s.section(y, "Documents publiés")
+    y = lignes_carte(s, y + 12, [(FICHIER, "Compte rendu du conseil du 6 octobre", "PDF · 9 oct.", None, True),
+                                 (FICHIER, "Affiche loto", "PDF · 12 déc.", None, True),
+                                 (FICHIER, "Bulletin municipal n° 12", "PDF · 2 juil.", None, True),
+                                 (None, "Voir les 56 documents", None, None, True)], 60)
+    y += 32
+    s.section(y, "Cette source")
+    y += 12
+    s.rect(16, y, 380, 132, 16, c.card)
+    s.add(t(32, y + 38, "Suivre sur l'accueil", 16, c.text))
+    s.switch(328, y + 16, True)
+    s.sep(y + 64)
+    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
+    s.add(t(32, y + 114, "auborddulit.github.io/flux-conflent/fillols.xml", 13, c.muted))
+    dessin(s, CHEVRON, 360, y + 86, c.faded)
+    s.navpill()
+    return s
+
+
+def adresse_flux(th, etat="saisie"):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Adresse du flux")
+    s.add(t(26, 128, "Mairie de Fillols", 13, c.muted, 500))
+    s.rect(16.5, 140.5, 379, 76, 12, None, c.accent if etat == "saisie" else c.faded, 2 if etat == "saisie" else 1)
+    s.rect(28, 132, 120, 16, 0, c.bg)
+    s.add(t(34, 145, "Adresse du flux", 12, c.accent if etat == "saisie" else c.muted, 500))
+    adresse = ["https://exemple.fr/fillols.xml"] if etat != "echec" else ["https://exemple.fr/fillols"]
+    for i, l in enumerate(adresse):
+        s.add(t(32, 184 + 22 * i, l, 16, c.text))
+    if etat == "saisie":
+        s.rect(32 + 7.9 * len(adresse[-1]), 168, 2, 22, 0, c.accent)
+    s.add(t(26, 240, "Un flux RSS ou Atom. L'appli le lit pour le tester", 12.5, c.muted))
+    s.add(t(26, 258, "avant d'enregistrer l'adresse.", 12.5, c.muted))
+    y = 288
+    if etat == "echec":
+        y = bandeau(s, y, ALERTE, ["Ce n'est pas un flux", "La page répond, mais ce n'est ni du RSS", "ni de l'Atom. Rien n'a été enregistré."], "")
+    if etat == "test":
+        s.rect(16, y, 380, 56, 16, c.accent)
+        s.add(f'<circle cx="138" cy="{y + 28}" r="9" fill="none" stroke="{c.on}" stroke-opacity="0.4" stroke-width="2.5"/>')
+        s.add(f'<path d="M138 {y + 19}a9 9 0 0 1 9 9" fill="none" stroke="{c.on}" stroke-width="2.5" stroke-linecap="round"/>')
+        s.add(t(222, y + 33, "Test en cours…", 16, c.on, 500, "middle"))
+    else:
+        s.primary("Enregistrer et tester", y)
+    s.rect(16.5, y + 68.5, 379, 51, 16, None, c.faded, 1)
+    s.add(t(206, y + 99, "Rétablir l'adresse d'origine", 16, c.text, 500, "middle"))
+    s.add(t(26, y + 146, "Adresse d'origine :", 12.5, c.muted))
+    s.add(t(26, y + 164, "https://auborddulit.github.io/flux-conflent/fillols.xml", 12.5, c.muted))
+    if etat == "reussi":
+        s.rect(16, 808, 380, 52, 8, c.text)
+        s.add(t(32, 839, "Adresse enregistrée : 14 annonces lues.", 14, c.bg))
+    s.navpill()
+    return s
+
+
+def documents(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Documents publiés")
+    s.add(t(26, 128, "Mairie de Fillols · 56 documents", 13, c.muted, 500))
+    docs = [("Affiche loto", "12 déc."), ("Pv conseil du 09 juin 2026", "18 déc."),
+            ("Pv conseil du 21 avril 2026", "18 déc."), ("Pv conseil du 20 mars 2026", "18 déc."),
+            ("Arrêté de circulation, fête du village", "18 déc."), ("La Fulla n° 31", "18 déc."),
+            ("Pv conseil du 15 décembre 2025", "18 déc."), ("La Fulla n° 30", "18 déc."),
+            ("Arrêté d'interdiction de brûlage", "18 déc."), ("Pv conseil du 26 septembre 2023", "18 déc."),
+            ("La Fulla n° 29", "18 déc.")]
+    lignes_carte(s, 140, [(FICHIER, n, "PDF · " + d, None, True) for n, d in docs], 64)
+    s.rect(0, 860, W, 55, 0, c.bg)
+    s.navpill()
+    return s
+
+
+def source_cc_sans_infos(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "CC Conflent Canigó", False)
+    s.section(128, "Infos pratiques")
+    y = bandeau(s, 140, HORS_LIGNE, ["Pas de connexion", "Les infos pratiques viennent de", "l'annuaire du service public."])
+    s.section(y + 20, "Documents publiés")
+    s.add(t(26, y + 48, "Aucun PDF dans les annonces de cette source", 14, c.muted))
+    s.add(t(26, y + 68, "pour l'instant.", 14, c.muted))
+    y += 104
+    s.section(y, "Cette source")
+    y += 12
+    s.rect(16, y, 380, 132, 16, c.card)
+    s.add(t(32, y + 38, "Suivre sur l'accueil", 16, c.text))
+    s.switch(328, y + 16, False)
+    s.sep(y + 64)
+    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
+    s.add(t(32, y + 114, "www.conflentcanigo.fr/blog-feed.xml", 13, c.muted))
+    dessin(s, CHEVRON, 360, y + 86, c.faded)
+    s.add(t(26, y + 156, "Ni suivie ni cloche : l'appli ne va plus voir", 12.5, c.muted))
+    s.add(t(26, y + 174, "cette source.", 12.5, c.muted))
+    s.navpill()
+    return s
+
+
+def accueil_aucune_source(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    dessin(s, MAIRIE, 178, 300, c.faded, 56, 1.4)
+    s.add(t(206, 400, "Aucune source suivie", 19, c.text, 500, "middle"))
+    s.add(t(206, 428, "Choisis les sources à suivre sur l'accueil", 14, c.muted, 400, "middle"))
+    s.add(t(206, 448, "dans Réglages.", 14, c.muted, 400, "middle"))
+    s.rect(131, 476, 150, 48, 16, None, c.line, 1)
+    s.add(t(206, 506, "Réglages", 15, c.text, 500, "middle"))
+    s.add(t(206, 838, "Appli non officielle : la source fait foi.", 13, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -466,7 +672,15 @@ def main():
               ("18-annonce-illisible", lambda th: annonce_fillols(th, "illisible")),
               ("19-annonce-cc-debut", annonce_cc),
               ("20-annonce-pdf", annonce_pdf),
-              ("21-annonce-sans-lecteur-pdf", lambda th: annonce_pdf(th, True))]
+              ("21-annonce-sans-lecteur-pdf", lambda th: annonce_pdf(th, True)),
+              ("22-reglages-sources", reglages_sources),
+              ("23-source", source_fillols),
+              ("24-adresse-flux", adresse_flux),
+              ("25-adresse-flux-echec", lambda th: adresse_flux(th, "echec")),
+              ("26-adresse-flux-reussi", lambda th: adresse_flux(th, "reussi")),
+              ("27-documents", documents),
+              ("28-source-sans-infos", source_cc_sans_infos),
+              ("29-accueil-aucune-source", accueil_aucune_source)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
