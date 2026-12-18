@@ -326,6 +326,131 @@ def premiere_verification(th, hors_ligne=False):
     return s
 
 
+# ------------------------------------------------------------------ Étape 3 : écran Annonce
+RETOUR = '<path d="M19 12H5M11 6l-6 6 6 6"/>'
+PARTAGER = ('<circle cx="17" cy="5.5" r="2.3"/><circle cx="6.5" cy="12" r="2.3"/><circle cx="17" cy="18.5" r="2.3"/>'
+            '<path d="M8.6 10.8l6.3-4M8.6 13.2l6.3 4"/>')
+FICHIER = '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'
+CHEVRON = '<path d="M9 6l6 6-6 6"/>'
+
+
+def roue(s, cx, cy, r=9, ep=2.5):
+    c = s.c
+    s.add(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{c.soft}" stroke-width="{ep}"/>')
+    s.add(f'<path d="M{cx} {cy - r}a{r} {r} 0 0 1 {r} {r}" fill="none" stroke="{c.accent}" stroke-width="{ep}" stroke-linecap="round"/>')
+
+
+def entete_annonce(s):
+    c = s.c
+    dessin(s, RETOUR, 20, 64, c.text)
+    s.add(t(60, 83, "Annonce", 21, c.text, 500))
+    dessin(s, PARTAGER, 364, 64, c.text)
+
+
+def tete_annonce(s, source, date, titre, mairie=True):
+    c = s.c
+    if mairie:
+        s.add(f'<circle cx="38" cy="134" r="18" fill="{c.soft}"/>')
+        dessin(s, MAIRIE, 27, 123, c.softText, 22, 1.6)
+    else:
+        s.add(f'<circle cx="38" cy="134" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
+        dessin(s, MONTAGNE, 27, 123, c.text, 22, 1.6)
+    s.add(t(66, 130, source, 14, c.text, 500))
+    s.add(t(66, 148, date, 13, c.muted))
+    y = 190
+    for l in titre:
+        s.add(t(20, y, l, 22, c.text, 500)); y += 29
+    return y - 4
+
+
+def paragraphes(s, y, lignes, couleur=None):
+    c = s.c
+    for l in lignes:
+        if l:
+            s.add(t(20, y, l, 15.5, couleur or c.text))
+        y += 23
+    return y
+
+
+def piece_jointe(s, y, nom, etat=None):
+    c = s.c
+    s.add(t(26, y, "Pièce jointe", 13, c.muted, 500))
+    y += 12
+    s.rect(16, y, 380, 60, 16, c.card)
+    dessin(s, FICHIER, 32, y + 18, c.text)
+    if etat == "telechargement":
+        s.add(t(68, y + 26, nom, 15.5, c.text))
+        s.add(t(68, y + 45, "Téléchargement…", 13, c.muted))
+        roue(s, 371, y + 30)
+    else:
+        s.add(t(68, y + 35, nom, 15.5, c.text))
+        dessin(s, CHEVRON, 360, y + 18, c.faded)
+    return y + 72
+
+
+def bouton_principal(s, y=768, label="Voir sur le site d'origine"):
+    c = s.c
+    s.rect(16, y, 380, 56, 16, c.accent)
+    s.add(t(206, y + 33, label, 16, c.on, 500, "middle"))
+
+
+FILLOLS_TITRE = ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"]
+FILLOLS_EXTRAIT = ["Travaux sur le réseau, route du Col.", "Pensez à faire des réserves."]
+
+
+def annonce_fillols(th, etat):
+    s = S(th); c = s.c
+    s.statusbar(); entete_annonce(s)
+    y = tete_annonce(s, "Mairie de Fillols", "vendredi 18 décembre", FILLOLS_TITRE) + 30
+    y = paragraphes(s, y, FILLOLS_EXTRAIT) + 12
+    if etat == "chargement":
+        roue(s, 32, y + 2)
+        s.add(t(52, y + 7, "Lecture du texte entier sur fillols.fr…", 14, c.muted))
+    elif etat == "hors-ligne":
+        bandeau(s, y - 14, HORS_LIGNE, ["Pas de connexion", "Le texte entier se lit sur fillols.fr."])
+    elif etat == "illisible":
+        bandeau(s, y - 14, ALERTE, ["Texte entier introuvable", "La page de fillols.fr a peut-être", "changé. Elle reste lisible sur le site."], "")
+    bouton_principal(s)
+    s.navpill()
+    return s
+
+
+def annonce_cc(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_annonce(s)
+    y = tete_annonce(s, "CC Conflent Canigó", "jeudi 3 décembre", ["Calendriers de collecte des bacs", "individuels 2027"], mairie=False)
+    s.rect(16, y + 14, 380, 176, 16, c.card)
+    dessin(s, IMAGE, 182, y + 78, c.muted, 48, 1.4)
+    y = paragraphes(s, y + 226, ["Vous bénéficiez de bacs de collecte", "individuels d'ordures ménagères et de tri",
+                                 "sélectif ? Les calendriers de collecte 2027",
+                                 "sont disponibles pour les quartiers", "concernés par la collecte individuelle.",
+                                 "Des ajustements ont été apportés aux", "jours de collecte…"])
+    s.add(t(20, y + 8, "La suite se lit sur le site de la CC.", 14, c.muted))
+    bouton_principal(s)
+    s.navpill()
+    return s
+
+
+def annonce_pdf(th, sans_lecteur=False):
+    s = S(th); c = s.c
+    s.statusbar(); entete_annonce(s)
+    y = tete_annonce(s, "Mairie de Fillols", "samedi 12 décembre", ["Loto de l'association, samedi", "9 janvier à la salle des fêtes"]) + 30
+    y = paragraphes(s, y, ["Le 09/01/2027.", "", "Ouverture des portes à 20 h. Nombreux lots,",
+                           "buvette et pâtisseries maison. Les bénéfices", "financent la sortie des enfants au printemps."]) + 10
+    piece_jointe(s, y, "Affiche loto (PDF)", None if sans_lecteur else "telechargement")
+    bouton_principal(s)
+    s.navpill()
+    if sans_lecteur:
+        s.add(f'<rect width="{W}" height="{H}" fill="#000000" fill-opacity="0.32"/>')
+        s.rect(40, 340, 332, 200, 28, c.card if th == "sombre" else c.bg)
+        s.add(t(64, 390, "Aucune appli pour les PDF", 21, c.text, 500))
+        for i, l in enumerate(["Ce téléphone n'a pas d'appli pour", "ouvrir les PDF. Le navigateur peut", "l'afficher."]):
+            s.add(t(64, 424 + 21 * i, l, 14.5, c.muted))
+        s.add(t(348, 512, "Ouvrir dans le navigateur", 14.5, c.accent, 500, "end"))
+        s.add(t(156, 512, "Fermer", 14.5, c.accent, 500, "end"))
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -335,7 +460,13 @@ def main():
               ("12-accueil-hors-ligne", lambda th: accueil_annonces(th, "hors-ligne")),
               ("13-accueil-site-muet", lambda th: accueil_annonces(th, "site")),
               ("14-premiere-verification", premiere_verification),
-              ("15-premiere-hors-ligne", lambda th: premiere_verification(th, True))]
+              ("15-premiere-hors-ligne", lambda th: premiere_verification(th, True)),
+              ("16-annonce-chargement", lambda th: annonce_fillols(th, "chargement")),
+              ("17-annonce-hors-ligne", lambda th: annonce_fillols(th, "hors-ligne")),
+              ("18-annonce-illisible", lambda th: annonce_fillols(th, "illisible")),
+              ("19-annonce-cc-debut", annonce_cc),
+              ("20-annonce-pdf", annonce_pdf),
+              ("21-annonce-sans-lecteur-pdf", lambda th: annonce_pdf(th, True))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
