@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème de la fenêtre avant que Compose dessine. Les couleurs des écrans viennent du kit (KitTheme). -->
+    <style name="Theme.MairiePoppins" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/kit_fond</item>
+    </style>
+</resources>

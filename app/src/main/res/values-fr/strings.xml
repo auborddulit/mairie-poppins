@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes de Mairie Poppins en français (tutoiement). -->
+<resources>
+    <string name="app_name_essai">Mairie Poppins (essai)</string>
+    <string name="signature">Un panneau de sucre aide la nouvelle à passer.</string>
+
+    <!-- Accueil -->
+    <string name="accueil_vide_titre">Pas encore d\'annonce</string>
+    <string name="accueil_vide_texte">Les annonces de Fillols, de Catllar et du Conflent Canigó s\'afficheront ici.</string>
+    <string name="non_officielle_court">Appli non officielle\u00A0: la source fait foi.</string>
+    <string name="menu_verifier">Vérifier maintenant</string>
+    <string name="menu_tout_lu">Tout marquer comme lu</string>
+
+    <!-- Réglages -->
+    <string name="langue_aide">«\u00A0Système\u00A0» suit la langue du téléphone.</string>
+
+    <!-- À propos -->
+    <string name="non_officielle_titre">Appli non officielle</string>
+    <string name="non_officielle_texte">Liée à aucune mairie ni communauté de communes. Elle lit ce qu\'elles publient\u00A0: la source fait foi.</string>
+    <string name="credits_icone">Icône au trait dans le style Arcticons · CC BY-SA 4.0</string>
+    <string name="credits_police">Police Outfit · SIL Open Font License</string>
+    <string name="bibliotheque_kit">Kit graphisme d\'auborddulit</string>
+    <string name="bibliotheque_compose">Jetpack Compose et Material 3</string>
+    <string name="bibliotheque_kotlin">Kotlin et kotlinx.coroutines</string>
+    <string name="liste_ouverte">Liste ouverte</string>
+    <string name="liste_fermee">Liste fermée</string>
+    <string name="lien_impossible">Aucune appli ne peut ouvrir ce lien. Installe un navigateur pour l\'ouvrir.</string>
+
+    <!-- Quoi de neuf -->
+    <string name="journal_illisible">Le journal des changements n\'a pas pu être lu. Il est aussi sur la page du code source.</string>
+</resources>
