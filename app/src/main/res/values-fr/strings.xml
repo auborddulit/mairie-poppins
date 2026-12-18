@@ -305,10 +305,27 @@
         <item quantity="other">%d nouveaux documents</item>
     </plurals>
     <string name="aussi_evenement_detail">%1$s, %2$s</string>
-    <string name="documents_onglet_intro">Les documents des sources suivies.</string>
     <string name="documents_onglet_aucun">Aucun document pour l\'instant.</string>
     <string name="document_detail">%1$s · %2$s</string>
-    <string name="document_aujourdhui">aujourd\'hui</string>
-    <string name="document_hier">hier</string>
     <string name="pdf_au_toucher">Un PDF se télécharge au toucher.</string>
+
+    <!-- Onglet Documents : recherche, types, années -->
+    <string name="filtre_tous">Tous</string>
+    <string name="type_conseil">Conseil</string>
+    <string name="type_actes">Actes</string>
+    <string name="type_bulletins">Bulletins</string>
+    <string name="documents_chercher">Chercher\u00A0: budget, eau, cantine…</string>
+    <string name="documents_effacer">Effacer la recherche</string>
+    <string name="documents_sans_date">Sans date</string>
+    <string name="document_jour">%1$d %2$s</string>
+    <plurals name="documents_nombre">
+        <item quantity="one">%d document</item>
+        <item quantity="many">%d documents</item>
+        <item quantity="other">%d documents</item>
+    </plurals>
+    <string name="documents_pour">%1$s pour «\u00A0%2$s\u00A0»</string>
+    <string name="documents_du_type">%1$s · %2$s</string>
+    <string name="documents_aucun_pour">Aucun document pour «\u00A0%1$s\u00A0»</string>
+    <string name="documents_aucun_du_type">Aucun document dans «\u00A0%1$s\u00A0»</string>
+    <string name="documents_recherche_aide">La recherche se fait dans les titres des documents des sources suivies.</string>
 </resources>

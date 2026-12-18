@@ -281,7 +281,7 @@ private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) ->
 }
 
 @Composable
-private fun Puce(texte: String, icone: ImageVector?, choisie: Boolean, onClick: () -> Unit) {
+internal fun Puce(texte: String, icone: ImageVector?, choisie: Boolean, onClick: () -> Unit) {
     val c = Kit.couleurs
     FilterChip(
         selected = choisie,
