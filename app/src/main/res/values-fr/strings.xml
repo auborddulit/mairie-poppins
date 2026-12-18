@@ -195,4 +195,33 @@
     <string name="derniers_changements">Derniers changements</string>
     <string name="donnees_crues_titre">Crues\u00A0: © Vigicrues et Hub\'Eau</string>
     <string name="donnees_crues_texte">Vigilance crues et hauteurs d\'eau, sous Licence Ouverte</string>
+
+    <!-- Étape 7 : feux de forêt -->
+    <string name="source_feux">Feux de forêt</string>
+    <string name="source_feux_court">Feux</string>
+    <string name="feux_massif_orange">Massif du Conflent en orange</string>
+    <string name="feux_massif_rouge">Massif du Conflent en rouge</string>
+    <string name="feux_danger_modere">Danger de feux modéré</string>
+    <string name="feux_danger_eleve">Danger de feux élevé</string>
+    <string name="feux_danger_tres_eleve">Danger de feux très élevé</string>
+    <string name="feux_vehicules_interdits">Véhicules interdits sur les pistes · %1$s</string>
+    <string name="feux_acces_interdit">Accès interdit à tous · %1$s</string>
+    <string name="feux_meteo_france">%1$s · Météo-France</string>
+    <string name="feux_aujourdhui">aujourd\'hui</string>
+    <string name="feux_demain">demain</string>
+    <string name="feux_le">le %1$s</string>
+    <string name="feux_jusqu_a_demain">jusqu\'à demain</string>
+    <string name="feux_jusqu_au">jusqu\'au %1$s</string>
+    <string name="feux_du_au">du %1$s au %2$s</string>
+    <string name="en_ce_moment">En ce moment</string>
+    <string name="feux_rien">Rien à signaler</string>
+    <string name="feux_rien_detail">Ni danger élevé, ni massif fermé</string>
+    <string name="feux_regle_orange">Risque élevé\u00A0: véhicules à moteur interdits sur les pistes non revêtues du massif\u00A0; matériels pouvant faire des étincelles de 6\u00A0h à 13\u00A0h seulement.</string>
+    <string name="feux_regle_rouge">Risque exceptionnel\u00A0: pistes et sentiers du massif interdits à tous, à pied, à cheval, à vélo ou en véhicule (sauf résidents)\u00A0; matériels pouvant faire des étincelles interdits.</string>
+    <string name="feux_hors_saison">Hors saison, de mi-septembre à mai, les sources ne publient rien.</string>
+    <string name="feux_sources">Sources\u00A0: Météo-France et préfecture, Licence Ouverte, par flux-conflent, refait 4\u00A0fois par jour.</string>
+    <string name="feux_carte_massifs">Carte d\'accès aux massifs</string>
+    <string name="feux_meteo_des_forets">Météo des forêts</string>
+    <string name="donnees_feux_titre">Feux de forêt\u00A0: Météo-France et préfecture</string>
+    <string name="donnees_feux_texte">Météo des forêts et accès aux massifs des Pyrénées-Orientales, sous Licence Ouverte</string>
 </resources>

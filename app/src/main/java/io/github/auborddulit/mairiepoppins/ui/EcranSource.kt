@@ -71,6 +71,7 @@ import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.InfosPratiques
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
+import io.github.auborddulit.mairiepoppins.flux.TypeAlerte
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -121,8 +122,9 @@ fun EcranSource(
             )
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 if (alerte) {
-                    // Crues (maquettes 36 et 37) : ni fiche dans l'annuaire ni documents.
-                    SectionCrues(source, etat.annonces, maintenant, ouvrir, onAnnonce)
+                    // Crues (maquettes 36 et 37) et feux (39 et 40) : ni fiche dans l'annuaire ni documents.
+                    if (source.alerte == TypeAlerte.FEUX) SectionFeux(source, etat.annonces, maintenant, ouvrir, onAnnonce)
+                    else SectionCrues(source, etat.annonces, maintenant, ouvrir, onAnnonce)
                 } else {
                     TitreSection(stringResource(R.string.infos_pratiques))
                     Infos(source, etat, maintenant, ouvrir, onReessayer = { modele.lireInfos() })

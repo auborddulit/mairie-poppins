@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -116,6 +117,13 @@ internal fun SectionCrues(source: Source, annonces: List<Annonce>, maintenant: L
     }
 
     val changements = annonces.filter { it.source == source.id && Crues.couleur(it) != null }.sortedByDescending { Crues.depuis(it) }
+    DerniersChangements(changements, Icones.Alerte, maintenant, onAnnonce)
+}
+
+/** « Derniers changements » d'une alerte (crues, feux) : une ligne par annonce, qui l'ouvre. */
+@Composable
+internal fun DerniersChangements(changements: List<Annonce>, icone: ImageVector, maintenant: Long, onAnnonce: (String) -> Unit) {
+    val c = Kit.couleurs
     if (changements.isNotEmpty()) {
         TitreSection(stringResource(R.string.derniers_changements))
         Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
@@ -126,7 +134,7 @@ internal fun SectionCrues(source: Source, annonces: List<Annonce>, maintenant: L
                         .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icones.Alerte, contentDescription = null, tint = c.texte)
+                    Icon(icone, contentDescription = null, tint = c.texte)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(a.titre, style = MaterialTheme.typography.bodyLarge, color = c.texte)
