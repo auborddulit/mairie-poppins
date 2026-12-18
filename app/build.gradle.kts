@@ -111,6 +111,12 @@ val copierJournal = tasks.register<CopierJournal>("copierJournal") {
     journal.set(layout.projectDirectory.file("../CHANGELOG.md"))
 }
 
+// Des essais relisent le vrai journal et les textes de l'appli : Gradle doit les relancer quand ils changent.
+tasks.withType<Test>().configureEach {
+    inputs.file(layout.projectDirectory.file("../CHANGELOG.md")).withPropertyName("journal").withPathSensitivity(PathSensitivity.NONE)
+    inputs.dir(layout.projectDirectory.dir("src/main/res")).withPropertyName("textes").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 androidComponents {
     onVariants { variante ->
         variante.sources.assets?.addGeneratedSourceDirectory(copierJournal, CopierJournal::sortie)
