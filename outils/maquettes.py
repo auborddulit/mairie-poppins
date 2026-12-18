@@ -1167,6 +1167,79 @@ def documents_onglet(th):
     return s
 
 
+# ----- Onglet Documents : recherche, puces par type, années
+
+LOUPE = '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>'
+EFFACER = '<path d="M7 7l10 10M17 7L7 17"/>'
+
+
+def puces_types(s, y, choisie):
+    c = s.c; x = 16
+    for i, nom in enumerate(["Tous", "Conseil", "Actes", "Bulletins"]):
+        w = len(nom) * 7.6 + 34
+        if i == choisie:
+            s.rect(x, y, w, 34, 10, c.soft)
+            s.add(t(x + w / 2, y + 22, nom, 14, c.softText, 500, "middle"))
+        else:
+            s.rect(x + 0.5, y + 0.5, w - 1, 33, 10, None, c.faded, 1)
+            s.add(t(x + w / 2, y + 22, nom, 14, c.text, 400, "middle"))
+        x += w + 8
+
+
+def champ_recherche(s, y, texte=None):
+    c = s.c
+    s.rect(16, y, 380, 48, 24, c.card)
+    dessin(s, LOUPE, 32, y + 12, c.muted)
+    if texte:
+        s.add(t(66, y + 30, texte, 15, c.text))
+        dessin(s, EFFACER, 356, y + 12, c.muted)
+    else:
+        s.add(t(66, y + 30, "Chercher : budget, eau, cantine…", 15, c.muted))
+
+
+def documents_annees(s, y, groupes):
+    c = s.c
+    for annee, lignes in groupes:
+        s.section(y, annee)
+        y = lignes_carte(s, y + 12, [(FICHIER, a, b, None, True) for a, b in lignes], 60) + 28
+    return y
+
+
+def documents_complet(th, etat="type"):
+    s = S(th); c = s.c
+    s.statusbar(); titre_onglet(s, "Documents")
+    if etat == "type":
+        champ_recherche(s, 112)
+        puces_types(s, 172, 1)
+        s.add(t(26, 232, "Conseil · 18 documents", 12.5, c.muted))
+        y = documents_annees(s, 266, [
+            ("2026", [("Pv conseil du 15 décembre 2026", "Fillols · 15 déc."),
+                      ("Pv conseil du 09 juin 2026", "Fillols · 9 juin"),
+                      ("Pv conseil du 21 avril 2026", "Fillols · 21 avril")]),
+            ("2025", [("Pv conseil du 18 novembre 2025", "Fillols · 18 nov."),
+                      ("Pv conseil du 23 septembre 2025", "Fillols · 23 sept.")]),
+            ("Sans date", [("Ordre du jour du prochain conseil", "Fillols")])])
+    elif etat == "recherche":
+        champ_recherche(s, 112, "fulla")
+        puces_types(s, 172, 0)
+        s.add(t(26, 232, "3 documents pour « fulla »", 12.5, c.muted))
+        y = documents_annees(s, 266, [
+            ("2026", [("La Fulla n° 32 · décembre 2026", "Fillols")]),
+            ("Sans date", [("La Fulla n° 31", "Fillols"), ("La Fulla n° 30", "Fillols")])])
+    else:
+        champ_recherche(s, 112, "piscine")
+        puces_types(s, 172, 0)
+        dessin(s, LOUPE, 182, 300, c.faded, 48, 1.6)
+        s.add(t(206, 390, "Aucun document pour « piscine »", 17, c.text, 500, "middle"))
+        s.add(t(206, 416, "La recherche se fait dans les titres", 14, c.muted, 400, "middle"))
+        s.add(t(206, 436, "des documents des sources suivies.", 14, c.muted, 400, "middle"))
+        y = None
+    if y:
+        s.add(t(26, y - 6, "Un PDF se télécharge au toucher.", 12.5, c.muted))
+    onglets(s, 2)
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -1214,7 +1287,10 @@ def main():
               ("50-agenda", agenda_onglet),
               ("51-agenda-passes", agenda_passes),
               ("52-agenda-vide", agenda_vide),
-              ("53-documents-onglet", documents_onglet)]
+              ("53-documents-onglet", documents_onglet),
+              ("54-documents-type", documents_complet),
+              ("55-documents-recherche", lambda th: documents_complet(th, "recherche")),
+              ("56-documents-aucun", lambda th: documents_complet(th, "aucun"))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

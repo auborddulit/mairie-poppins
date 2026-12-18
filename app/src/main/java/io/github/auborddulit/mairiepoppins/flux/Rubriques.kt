@@ -49,6 +49,20 @@ object Rubriques {
         }
     }
 
+    /**
+     * Le type d'un document pour les puces de l'onglet Documents (Conseil, Actes, Bulletins), quelle que soit sa
+     * source. Null quand rien ne le dit (une affiche jointe à une annonce) : il n'est alors que sous « Tous ».
+     */
+    fun typeDeDocument(categories: List<String>, titre: String): Rubrique? {
+        val mots = (categories + titre).map(::simplifier)
+        return when {
+            mots.any { CONSEIL.containsMatchIn(it) } -> Rubrique.CONSEIL
+            mots.any { BULLETIN.containsMatchIn(it) } -> Rubrique.BULLETIN
+            mots.any { ACTES.containsMatchIn(it) } -> Rubrique.ACTES
+            else -> null
+        }
+    }
+
     private fun dansLaSource(source: Source, r: Rubrique): Rubrique = if (r in source.rubriques) r else source.rubriques.first()
 
     /** « Arrêtés » → « arretes » ; « 019-2026_arrete » → « 019 2026 arrete ». */

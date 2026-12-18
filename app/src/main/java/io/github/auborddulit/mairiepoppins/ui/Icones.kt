@@ -88,6 +88,9 @@ object Icones {
         Genre.ALERTE -> Alerte
     }
 
+    /** Une icône au trait, faite ailleurs dans l'appli (recherche). */
+    fun trait(nom: String, vararg chemins: String): ImageVector = icone(nom, *chemins)
+
     private fun icone(nom: String, vararg chemins: String): ImageVector =
         ImageVector.Builder(nom, 24.dp, 24.dp, 24f, 24f).apply {
             chemins.forEach {

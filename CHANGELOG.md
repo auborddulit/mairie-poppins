@@ -41,6 +41,7 @@
 - Nouvel Agenda : les événements rangés par date (cette semaine, la semaine prochaine, plus tard), et les événements passés des 3 derniers mois.
 - Le Fil garde les annonces, avec « Aussi cette semaine » pour les événements et les nouveaux documents.
 - Onglet Documents : les documents de toutes les sources suivies.
+- Onglet Documents : une recherche dans les titres, des puces Conseil, Actes et Bulletins, et les documents rangés par année.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -82,3 +83,4 @@
 - New Events tab: events sorted by date (this week, next week, later), and past events from the last 3 months.
 - The Feed keeps the announcements, with “Also this week” for events and new documents.
 - Documents tab: documents from all the sources you follow.
+- Documents tab: search in titles, Council, Decisions and Newsletters chips, and documents grouped by year.
