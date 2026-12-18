@@ -13,8 +13,9 @@ enum class Rubrique {
 }
 
 /**
- * Range une annonce ou un document dans une rubrique, d'après les catégories du flux et, à défaut, le titre.
- * Les sites ne nomment pas leurs catégories de la même façon : on cherche des mots, sans accents ni majuscules.
+ * Range une annonce ou un document dans une rubrique. D'abord d'après ce que le flux en dit lui-même, avec des mots
+ * fixes ([Reperes] : type, puis rubrique) ; sinon d'après les catégories du flux et le titre : les sites ne nomment
+ * pas leurs catégories de la même façon, on y cherche des mots, sans accents ni majuscules.
  * Une rubrique que la source ne publie pas devient sa première (« Les annonces »).
  */
 object Rubriques {
@@ -23,9 +24,33 @@ object Rubriques {
     private val ACTES = Regex("""\b(arretes?|deliberations?|actes?|documents officiels|recueils?)\b""")
     private val AGENDA = Regex("""\b(calendriers?|agendas?|evenements?|sorties|manifestations?)\b""")
 
-    fun annonce(source: Source, a: Annonce): Rubrique = dansLaSource(source, annonce(a.categories, a.titre))
+    fun annonce(source: Source, a: Annonce): Rubrique = dansLaSource(source, annonce(a.reperes, a.categories, a.titre))
 
-    fun document(source: Source, d: Document): Rubrique = dansLaSource(source, document(d.categories, d.titre))
+    fun document(source: Source, d: Document): Rubrique = dansLaSource(source, document(d.reperes, d.categories, d.titre))
+
+    /** Le type du flux d'abord ; sinon sa rubrique ; sinon ce qu'on devine. Une entrée « documents » sans type se devine en document. */
+    fun annonce(r: Reperes, categories: List<String>, titre: String): Rubrique =
+        duType(r.type) ?: when (r.rubrique) {
+            "agenda" -> Rubrique.AGENDA
+            "annonces", "alertes" -> Rubrique.ANNONCES
+            "documents" -> document(categories, titre)
+            else -> null
+        } ?: annonce(categories, titre)
+
+    /** Le type du flux d'abord (« autres » : un acte, comme ce qu'on ne sait pas ranger) ; sinon ce qu'on devine. */
+    fun document(r: Reperes, categories: List<String>, titre: String): Rubrique =
+        duType(r.type) ?: if (r.type == "autres") Rubrique.ACTES else document(categories, titre)
+
+    /** Le type pour les puces de l'onglet Documents : celui du flux (« autres » : sous « Tous » seulement), sinon deviné. */
+    fun typeDeDocument(r: Reperes, categories: List<String>, titre: String): Rubrique? =
+        duType(r.type) ?: if (r.type == "autres") null else typeDeDocument(categories, titre)
+
+    private fun duType(type: String?): Rubrique? = when (type) {
+        "conseil" -> Rubrique.CONSEIL
+        "deliberations", "arretes" -> Rubrique.ACTES
+        "bulletins" -> Rubrique.BULLETIN
+        else -> null
+    }
 
     /** Une annonce : le conseil municipal d'abord (convocation au calendrier), puis ce que disent les catégories. */
     fun annonce(categories: List<String>, titre: String): Rubrique {

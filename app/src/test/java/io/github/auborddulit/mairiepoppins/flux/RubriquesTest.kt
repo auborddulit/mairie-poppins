@@ -41,4 +41,30 @@ class RubriquesTest {
         assertFalse(Rubrique.ACTES.prevenirParDefaut)
         assertTrue(Rubrique.entries.filter { it != Rubrique.ACTES }.all { it.prevenirParDefaut })
     }
+
+    @Test
+    fun `ce que dit le flux passe avant ce qu'on devine`() {
+        // Le type d'abord : une séance du conseil au calendrier.
+        assertEquals(Rubrique.CONSEIL, Rubriques.annonce(Reperes(rubrique = "agenda", type = "conseil"), listOf("Calendrier"), "Séance publique"))
+        // Puis la rubrique, même quand les mots du titre diraient autre chose.
+        assertEquals(Rubrique.AGENDA, Rubriques.annonce(Reperes(rubrique = "agenda"), listOf("Divers"), "Veillée des contes"))
+        assertEquals(Rubrique.ANNONCES, Rubriques.annonce(Reperes(rubrique = "annonces"), listOf("Calendrier"), "Collecte des encombrants"))
+        // Une entrée « documents » sans type, dans un flux d'annonces : devinée comme un document.
+        assertEquals(Rubrique.BULLETIN, Rubriques.annonce(Reperes(rubrique = "documents"), listOf("Bulletin municipal"), "Bulletin n° 7"))
+        // Sans repères, rien ne change.
+        assertEquals(Rubrique.CONSEIL, Rubriques.annonce(Reperes(), listOf("Calendrier"), "Conseil municipal 15 décembre 2026"))
+        // Une valeur inconnue est ignorée.
+        assertEquals(Rubrique.AGENDA, Rubriques.annonce(Reperes(rubrique = "fetes", type = "divers"), listOf("Calendrier"), "Rifla"))
+    }
+
+    @Test
+    fun `le type d'un document vient du flux, autres n'est sous aucune puce`() {
+        assertEquals(Rubrique.CONSEIL, Rubriques.document(Reperes(type = "conseil"), listOf("Divers"), "Plan du village"))
+        assertEquals(Rubrique.ACTES, Rubriques.document(Reperes(type = "deliberations"), emptyList(), "Liste du 19/11/2026"))
+        assertEquals(Rubrique.ACTES, Rubriques.document(Reperes(type = "arretes"), emptyList(), "Décision n° 3"))
+        assertEquals(Rubrique.BULLETIN, Rubriques.document(Reperes(type = "bulletins"), emptyList(), "Codalet Infos"))
+        assertEquals(Rubrique.ACTES, Rubriques.document(Reperes(type = "autres"), listOf("La Fulla"), "Plan du village"))
+        assertEquals(null, Rubriques.typeDeDocument(Reperes(type = "autres"), listOf("La Fulla"), "Plan du village"))
+        assertEquals(Rubrique.BULLETIN, Rubriques.typeDeDocument(Reperes(), listOf("La Fulla"), "La Fulla n° 31"))
+    }
 }
