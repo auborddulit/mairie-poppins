@@ -20,8 +20,9 @@ C'est une appli **non officielle** : elle le dit sur l'accueil et dans « À pro
 | Feux de forêt | Niveau de danger feux de forêt du jour, et accès aux massifs des Pyrénées-Orientales (ouverts, réglementés, fermés) | Sources officielles à trouver et vérifier avant de coder (étape à part, après les crues) |
 
 - **PanneauPocket** : les 45 communes de la CC y publient. Ses mentions légales interdisent de reprendre son contenu sans autorisation : l'appli ne le lit **pas** tant que PanneauPocket n'a pas donné son accord par écrit. Un message leur demandant cette autorisation a été rédigé en décembre 2026.
-- La fabrique produit aussi un flux pour **Prades**, que l'on pourra ajouter par « Ajouter une source ».
-- **Infos pratiques** (horaires, téléphone, e-mail, adresse) : l'API ouverte de l'[annuaire du service public](https://api-lannuaire.service-public.fr/) (licence ouverte), qui couvre les 45 communes et la CC. Lue au plus une fois par semaine.
+- La fabrique produit aussi un flux pour **Prades**, que l'on pourra ajouter plus tard (pas de ligne « Ajouter une source » pour l'instant : choix de l'étape 4).
+- Elle fabrique aussi `fillols-documents.xml` : les PDF publiés sur fillols.fr (comptes rendus, arrêtés, La Fulla). L'appli le lit à chaque vérification de Fillols pour « Documents publiés ».
+- **Infos pratiques** (horaires, téléphone, e-mail, adresse) : l'API ouverte de l'annuaire du service public (`https://api-lannuaire.service-public.gouv.fr/`, jeu `api-lannuaire-administration`), qui couvre les 45 communes et la CC. Lue au plus une fois par semaine, en ouvrant l'écran d'une source. Depuis le 1er octobre 2025, l'adresse officielle est en `service-public.gouv.fr` ; l'ancienne, en `service-public.fr`, devait fermer le 30 avril 2026 (documentation de data.gouv.fr, lue le 18 décembre 2026). Données sous **Licence Ouverte 2.0** : l'appli cite « Service-Public.gouv.fr / DILA » sur l'écran de la source et, dans « À propos », l'adresse du jeu de données (`https://www.data.gouv.fr/datasets/service-public-gouv-fr-annuaire-de-ladministration-base-de-donnees-locales`). Chaque source est retrouvée par l'identifiant de sa fiche (écrit dans `Sources.kt`).
 - Le relevé des 45 communes et des organismes publics du secteur (site, flux RSS, page PanneauPocket) est dans la feuille « Sources publiques du Conflent Canigó ».
 
 ## 2 bis. La fabrique de flux (`flux-conflent`)
@@ -49,22 +50,23 @@ Maquettes : `docs/maquettes/` (clair et sombre).
    - En ouvrant l'appli, elle vérifie les sources si la dernière vérification date de plus de 3 heures. On peut aussi tirer la liste vers le bas pour vérifier.
    - Une source qui ne répond pas, ou dont le flux est illisible, est signalée par un bandeau au-dessus des annonces ; ses annonces déjà reçues restent affichées.
    - Toucher une carte ouvre l'écran « Annonce » et la marque comme lue.
+   - Seules les sources **suivies** ont leur puce et leurs annonces sur l'accueil. S'il n'y en a aucune : « Aucune source suivie », avec un bouton « Réglages » (`29-accueil-aucune-source`).
    - Maquettes de l'étape 2 : `11-accueil-annonces`, `12-accueil-hors-ligne`, `13-accueil-site-muet`, `14-premiere-verification`, `15-premiere-hors-ligne`.
-2. **Annonce** (`02-annonce`) : flèche retour, « Annonce », bouton Partager. La source et la date, le titre, l'image, le texte entier, les pièces jointes (PDF), et le bouton principal « Voir sur le site d'origine ».
+2. **Annonce** (`02-annonce`) : flèche retour, « Annonce », bouton Partager. La source (un toucher sur son nom ouvre l'écran de la source) et la date, le titre, l'image, le texte entier, les pièces jointes (PDF), et le bouton principal « Voir sur le site d'origine ».
    - **Texte entier** : Catllar le donne dans son flux. Pour les flux fabriqués (Fillols), l'appli lit la page d'origine en ouvrant l'annonce (`16-annonce-chargement`) ; sans réseau (`17-annonce-hors-ligne`) ou si la page a changé (`18-annonce-illisible`), elle montre l'extrait du flux. Le texte lu est gardé sur le téléphone : il se relit sans réseau.
    - **CC Conflent Canigó** : son flux ne donne que le début des annonces (environ 500 caractères). L'appli montre ce début, puis « La suite se lit sur conflentcanigo.fr. » (`19-annonce-cc-debut`) ; la page de la CC, très lourde (environ 1,4 Mo), n'est pas lue.
    - Les liens du texte se touchent et s'ouvrent dans le navigateur.
    - **PDF** : un toucher le télécharge (`20-annonce-pdf`) puis l'ouvre dans le lecteur de PDF du téléphone. S'il n'y en a pas : « Aucune appli pour les PDF », avec « Ouvrir dans le navigateur » (`21-annonce-sans-lecteur-pdf`). Les PDF ouverts restent une semaine dans le cache de l'appli.
    - **Partager** : le titre et le lien de la page d'origine.
 3. **Réglages** (`03-reglages`), dans l'ordre du guide du kit :
-   - **Sources suivies** : une ligne par source, avec son icône, son nom, son adresse et une **cloche** à droite. Toucher la cloche active ou coupe les notifications de cette source seule ; les annonces restent sur l'accueil dans tous les cas. Toucher la ligne ouvre l'écran de la source. Dernière ligne : « Ajouter une source ».
-   - **Adresse du flux** : sur l'écran de chaque source, l'adresse lue peut être changée (« Enregistrer et tester ») et l'adresse d'origine rétablie (« Rétablir l'adresse d'origine »). De même pour la station des crues. Avec une nouvelle adresse, l'appli repart de zéro pour cette source, sans marquer « Nouveau » ce qui était déjà publié.
+   - **Sources suivies** (`22-reglages-sources`) : une ligne par source, avec son icône, son nom, son site et une **cloche** à droite (active par défaut). Toucher la cloche active ou coupe les notifications de cette source seule ; les annonces restent sur l'accueil dans tous les cas. Toucher la ligne ouvre l'écran de la source. Pas de ligne « Ajouter une source » pour l'instant (choix de l'étape 4). Les notifications elles-mêmes arrivent à l'étape 5 : à l'étape 4, la cloche est seulement enregistrée.
+   - **Adresse du flux** (`24-adresse-flux`, `25-adresse-flux-echec`, `26-adresse-flux-reussi`) : sur l'écran de chaque source, l'adresse lue peut être changée (« Enregistrer et tester ») et l'adresse d'origine rétablie (« Rétablir l'adresse d'origine »). De même pour la station des crues (étape 6). L'appli lit l'adresse pour la tester : elle ne l'enregistre que si c'est un flux RSS ou Atom ; sinon un bandeau dit pourquoi (pas un flux, site muet, adresse incorrecte, pas de connexion) et **rien n'est enregistré**. Une adresse écrite sans « https:// » le reçoit. Avec une nouvelle adresse, l'appli repart de zéro pour cette source, sans marquer « Nouveau » ce qui était déjà publié, et le dit : « Adresse enregistrée : 14 annonces lues. »
    - **Notifications** : « Vérifié 4 fois par jour, vers 8 h, 12 h, 18 h et 21 h » et « Vérifier ».
    - **Apparence** (section commune du kit), puis **L'appli** → « À propos ».
-4. **Écran d'une source** (`04-source`) : on y arrive en touchant la source dans Réglages, ou son nom sur une annonce. En haut, le nom et la **cloche** (la même que dans Réglages). Puis, l'un sous l'autre :
-   - **Infos pratiques** : horaires, téléphone (« Appeler »), e-mail (« Écrire »), adresse (« Carte »), avec la mention « Source : annuaire du service public ». Pour une source qui n'est pas une mairie ou une intercommunalité (Météo-France, crues), cette partie n'apparaît pas.
-   - **Documents publiés** : les PDF joints aux annonces de cette source, du plus récent au plus ancien, avec leur taille et leur date. Un toucher télécharge le PDF à ce moment-là (rien n'est téléchargé d'avance) et l'ouvre dans le lecteur de PDF du téléphone.
-   - **Cette source** : « Suivre sur l'accueil ».
+4. **Écran d'une source** (`04-source`, `23-source`, `28-source-sans-infos`) : on y arrive en touchant la source dans Réglages, ou son nom sur une annonce. En haut, le nom et la **cloche** (la même que dans Réglages). Puis, l'un sous l'autre :
+   - **Infos pratiques** : horaires (les jours aux mêmes heures sont réunis : « Mardi et vendredi, 8 h – 12 h »), téléphone (« Appeler »), e-mail (« Écrire »), adresse (« Carte » : l'appli de cartes du téléphone, sinon OpenStreetMap dans le navigateur), avec la mention « Source : Service-Public.gouv.fr / DILA · vérifié le 14 déc. ». Elles sont gardées sur le téléphone ; sans réseau et sans infos gardées, un bandeau « Pas de connexion » avec « Réessayer » (`28-source-sans-infos`). Pour une source qui n'est pas une mairie ou une intercommunalité (Météo-France, crues), cette partie n'apparaîtra pas.
+   - **Documents publiés** : les PDF de cette source (pour Fillols, ceux de `fillols-documents.xml`, et pour toutes, ceux joints à leurs annonces), du plus récent au plus ancien, avec leur date (sans leur taille : le flux ne la donne pas, choix de l'étape 4). Les 3 plus récents, puis « Voir les 56 documents » qui ouvre la liste entière (`27-documents`). Un toucher télécharge le PDF à ce moment-là (rien n'est téléchargé d'avance) et l'ouvre dans le lecteur de PDF du téléphone.
+   - **Cette source** : « Suivre sur l'accueil » (oui par défaut), puis « Adresse du flux ». Une source ni suivie ni à cloche n'est plus interrogée du tout, et l'écran le dit.
 5. **À propos** : modèle commun du kit (version, quoi de neuf, ce que l'appli envoie sur Internet, licences, code source), plus la mention « non officielle ».
 
 ## 4. Les notifications
@@ -95,7 +97,8 @@ Maquettes : `docs/maquettes/` (clair et sombre).
 | Une demande d'image, pour la vignette d'une carte | Le site qui publie l'image (par exemple `static.wixstatic.com` pour la CC) | À la vérification, une seule fois par image ; elle est ensuite gardée, réduite, sur le téléphone |
 | Une demande de la page d'une annonce | Le site d'origine de l'annonce | Quand on ouvre une annonce d'un flux fabriqué, une seule fois (le texte est ensuite gardé) |
 | Une demande de PDF | Le site qui publie le PDF | Quand on touche un document |
-| Une demande des infos pratiques | L'annuaire du service public | Au plus une fois par semaine, par source |
+| Une demande des infos pratiques | L'annuaire du service public (`api-lannuaire.service-public.gouv.fr`) | En ouvrant l'écran d'une source, au plus une fois par semaine par source |
+| Une demande du flux de documents | GitHub Pages (`fillols-documents.xml`) | À chaque vérification de Fillols |
 
 Rien d'autre : ni position, ni identifiant, ni statistique. Les annonces et les réglages restent sur le téléphone.
 
