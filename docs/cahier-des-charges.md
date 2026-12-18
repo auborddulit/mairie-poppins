@@ -12,14 +12,26 @@ C'est une appli **non officielle** : elle le dit sur l'accueil et dans « À pro
 
 | Source | Ce que l'appli lit | Comment |
 |---|---|---|
-| Mairie de Fillols | Actualités et calendrier de [fillols.fr](https://www.fillols.fr/) | Les pages publiques « Actualités » et « Calendrier » (le site n'a pas de flux RSS) |
+| Mairie de Fillols | Actualités et calendrier de [fillols.fr](https://www.fillols.fr/) | Le flux fabriqué par `flux-conflent` (le site n'a pas de flux RSS, voir § 2 bis) |
 | CC Conflent Canigó | Actualités de [conflentcanigo.fr](https://www.conflentcanigo.fr/) | Le flux RSS `https://www.conflentcanigo.fr/blog-feed.xml` |
 | Mairie de Catllar | Actualités de [catllar.fr](https://catllar.fr/) | Le flux RSS `https://catllar.fr/feed/` |
 | Vigilance Météo-France | Niveau de vigilance des Pyrénées-Orientales (aujourd'hui et demain) | L'API publique « Bulletin Vigilance » de Météo-France (voir question 1) |
 | Crues de la Têt | Niveau de vigilance crues et hauteur d'eau à Prades | Vigicrues et l'API Hub'Eau Hydrométrie (sans compte), station Prades [Pont amont Seuges] |
 
 - **PanneauPocket** : les 45 communes de la CC y publient. Ses mentions légales interdisent de reprendre son contenu sans autorisation : l'appli ne le lit **pas** tant que PanneauPocket n'a pas donné son accord par écrit. Un message leur demandant cette autorisation a été rédigé en décembre 2026.
+- La fabrique produit aussi un flux pour **Prades**, que l'on pourra ajouter par « Ajouter une source ».
 - Le relevé des 45 communes et des organismes publics du secteur (site, flux RSS, page PanneauPocket) est dans la feuille « Sources publiques du Conflent Canigó ».
+
+## 2 bis. La fabrique de flux (`flux-conflent`)
+
+Certains sites de mairie n'ont pas de flux RSS. Un dépôt public à part, `auborddulit/flux-conflent`, en fabrique un pour chacun :
+
+- 4 fois par jour, GitHub Actions lit les pages publiques du site (pour commencer : Actualités et Calendrier de fillols.fr, et la page d'accueil de prades.com), en respectant leur `robots.txt` et avec un `User-Agent` qui dit qui lit.
+- Il écrit un flux RSS par site, publié par GitHub Pages à une adresse fixe (`https://auborddulit.github.io/flux-conflent/<site>.xml`).
+- Chaque entrée ne contient que le **titre, la date, un court extrait et le lien** vers la page d'origine. Le flux ne republie ni le texte entier ni les images.
+- Si une page ne donne plus aucune entrée (le site a changé), la fabrication échoue et GitHub prévient par e-mail ; le dernier flux bon reste en ligne.
+- Mairie Poppins ne lit donc que des flux RSS : les vrais (CC, Catllar) et ceux de la fabrique. Pour l'écran « Annonce », elle va chercher le texte entier sur la page d'origine au moment où on l'ouvre.
+- La veille « conseil municipal » de Fillols (dépôt privé `fillols-conseil-municipal`) reste telle quelle.
 
 ## 3. Les écrans
 
@@ -63,7 +75,8 @@ Maquettes : `docs/maquettes/` (clair et sombre).
 
 | Ce qui part | Vers qui | Quand |
 |---|---|---|
-| Une demande de page ou de flux (l'adresse IP du téléphone est vue par le site) | Chaque source suivie : fillols.fr, conflentcanigo.fr, catllar.fr, Météo-France, Hub'Eau / Vigicrues | À chaque vérification |
+| Une demande de flux (l'adresse IP du téléphone est vue par le site) | Chaque source suivie : conflentcanigo.fr, catllar.fr, Météo-France, Hub'Eau / Vigicrues, et GitHub Pages pour les flux fabriqués | À chaque vérification |
+| Une demande de la page d'une annonce | Le site d'origine de l'annonce | Quand on ouvre une annonce d'un flux fabriqué |
 
 Rien d'autre : ni position, ni identifiant, ni statistique. Les annonces et les réglages restent sur le téléphone.
 
@@ -77,5 +90,5 @@ Rien d'autre : ni position, ni identifiant, ni statistique. Les annonces et les 
 ## 8. Questions ouvertes
 
 1. **Vigilance Météo-France** : l'API publique demande un compte gratuit et une clé. Une clé ne peut pas aller dans le dépôt public. Choix possibles : chaque utilisateur colle sa propre clé dans l'appli, ou on trouve une autre source ouverte. À trancher avant de coder cette source.
-2. **fillols.fr** n'a pas de flux RSS : l'appli lira la page « Actualités ». Un message demandant un flux à la mairie a été rédigé.
+2. **fillols.fr** n'a pas de flux RSS : la fabrique en fait un (§ 2 bis). Si la mairie en ouvre un, on le prendra à la place. Les mentions légales de fillols.fr et de prades.com sont à relire avant d'ouvrir leurs flux.
 3. **Signature** : « Un panneau de sucre aide la nouvelle à passer. » à confirmer, avec sa version anglaise.

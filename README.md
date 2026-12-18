@@ -24,7 +24,7 @@ Bientôt : un APK signé sera publié dans les [versions](https://github.com/aub
 
 ## Vie privée
 
-L'appli demande les pages et les flux des seules sources que tu suis. Ces sites voient l'adresse IP de ton téléphone, comme pour n'importe quelle page web. Rien d'autre ne sort : ni position, ni identifiant, ni statistique.
+L'appli demande les pages et les flux des seules sources que tu suis. Ces sites, et GitHub pour les flux fabriqués par [flux-conflent](https://github.com/auborddulit/flux-conflent), voient l'adresse IP de ton téléphone, comme pour n'importe quelle page web. Rien d'autre ne sort : ni position, ni identifiant, ni statistique.
 
 ## Licence
 
