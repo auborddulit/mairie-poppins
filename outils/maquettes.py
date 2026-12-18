@@ -657,6 +657,123 @@ def accueil_aucune_source(th):
     return s
 
 
+
+# ----- Étape 5 : notifications
+
+def carte_autoriser(s, y):
+    c = s.c
+    s.rect(16, y, 380, 156, 16, c.card)
+    s.add(f'<circle cx="50" cy="{y + 36}" r="18" fill="{c.soft}"/>')
+    dessin(s, CLOCHE, 38, y + 24, c.softText)
+    s.add(t(80, y + 32, "Une notification par", 15, c.text, 500))
+    s.add(t(80, y + 51, "nouvelle annonce ?", 15, c.text, 500))
+    s.add(t(32, y + 82, "L'appli vérifie les sources 4 fois par jour. La", 13, c.muted))
+    s.add(t(32, y + 100, "cloche de chaque source se règle dans Réglages.", 13, c.muted))
+    s.add(t(232, y + 136, "Plus tard", 14, c.accent, 500, "middle"))
+    s.rect(282, y + 114, 98, 36, 18, c.accent)
+    s.add(t(331, y + 137, "Autoriser", 14, c.on, 500, "middle"))
+    return y + 168
+
+
+def accueil_autoriser(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118)
+    y = carte_autoriser(s, 168)
+    y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 11:20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+              ["Travaux sur le réseau, route du Col.", "Pensez à faire des réserves."], nouveau=True)
+    y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"],
+              nouveau=True, vignette=True, mairie=False)
+    y = carte(s, y, "Mairie de Catllar", "16 déc.", ["Marché de Noël sur la place,", "dimanche 20 décembre"],
+              ["Vin chaud et artisans du village."])
+    s.rect(0, 806, W, 109, 0, c.bg)
+    s.add(t(206, 828, "Vérifié aujourd'hui à 12:00", 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 848, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
+def reglages_notifications(th, bloquees=False):
+    s = S(th); c = s.c
+    s.statusbar(); s.sub_header("Réglages")
+    y = 128
+    s.section(y, "Sources suivies")
+    y += 12
+    s.rect(16, y, 380, 204, 16, c.card)
+    for i, (ic, nom, site, on) in enumerate([(MAIRIE, "Mairie de Fillols", "fillols.fr", True),
+                                              (MONTAGNE, "CC Conflent Canigó", "conflentcanigo.fr", True),
+                                              (MAIRIE, "Mairie de Catllar", "catllar.fr", False)]):
+        yy = y + 68 * i
+        if i:
+            s.sep(yy)
+        dessin(s, ic, 32, yy + 22, c.text)
+        s.add(t(68, yy + 31, nom, 16, c.text)); s.add(t(68, yy + 51, site, 13, c.muted))
+        cloche(s, 356, yy + 34, on)
+    s.add(t(26, y + 226, "La cloche : une notification par nouvelle annonce, ou rien.", 12.5, c.muted))
+    s.add(t(26, y + 244, "Touche une source pour ses infos et ses réglages.", 12.5, c.muted))
+    y = 420
+    s.section(y, "Notifications")
+    y += 12
+    if bloquees:
+        y = bandeau(s, y, ALERTE, ["Notifications bloquées", "Le téléphone les bloque pour l'appli :", "les cloches n'ont pas d'effet."], "Autoriser")
+    s.rect(16, y, 380, 72, 16, c.card)
+    dessin(s, HORLOGE, 32, y + 24, c.text)
+    s.add(t(68, y + 31, "Vérifié 4 fois par jour", 16, c.text))
+    s.add(t(68, y + 51, "vers 8 h, 12 h, 18 h et 21 h", 13, c.muted))
+    s.add(t(380, y + 41, "Vérifier", 15, c.accent, 500, "end"))
+    s.add(t(26, y + 94, "Seulement avec du réseau. Dernière vérification :", 12.5, c.muted))
+    s.add(t(26, y + 112, "aujourd'hui à 12:00.", 12.5, c.muted))
+    y += 144
+    s.section(y, "Apparence")
+    s.rect(16, y + 12, 380, 234, 16, c.card)
+    s.add(t(32, y + 44, "Thème", 16, c.text, 500))
+    s.segmented(32, y + 56, 348, ["Système", "Clair", "Sombre"], 0)
+    s.add(t(32, y + 118, "« Système » suit le mode clair ou sombre du téléphone.", 12.5, c.muted))
+    s.add(t(32, y + 150, "Couleur d'accent", 16, c.text, 500))
+    s.swatches(32, y + 182, 3)
+    s.rect(0, 880, W, 35, 0, c.bg)
+    s.navpill()
+    return s
+
+
+def notification(s, y, titre, texte, entete=None, action=True, h=None, x=None):
+    c = s.c
+    x = x or (62 if entete else 32)
+    lignes = len(texte)
+    h = h or (58 + 19 * lignes + (40 if action else 0) + (30 if entete else 0))
+    s.rect(12, y, 388, h, 22, c.card)
+    yy = y + 16
+    if entete:
+        s.add(f'<circle cx="40" cy="{yy + 12}" r="13" fill="{c.accent}"/>')
+        s.add(f'<g transform="translate(29,{yy + 1}) scale(0.46)" fill="none" stroke="{c.on}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">{MP}</g>')
+        s.add(t(62, yy + 17, entete, 12.5, c.muted))
+        yy += 36
+    s.add(t(x, yy + 14, titre, 14.5, c.text, 500))
+    yy += 34
+    for l in texte:
+        s.add(t(x, yy, l, 14, c.muted)); yy += 19
+    if action:
+        s.add(t(x, yy + 18, "Marquer comme lu", 14, c.accent, 500))
+    return y + h + 4
+
+
+def notifications(th):
+    s = S(th); c = s.c
+    s.rect(0, 0, W, H, 0, c.bg)
+    s.statusbar()
+    s.add(t(28, 92, "10:02", 44, c.text, 400))
+    s.add(t(30, 122, "vendredi 18 décembre", 15, c.muted))
+    y = 150
+    y = notification(s, y, "Mairie de Fillols", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+                     entete="Mairie Poppins · Mairie de Fillols · maintenant")
+    y = notification(s, y, "Mairie de Fillols", ["Loto du village, samedi 9 janvier"], x=62)
+    y += 12
+    y = notification(s, y, "CC Conflent Canigó", ["Médiathèque fermée pendant les fêtes,", "réouverture le 5 janvier"],
+                     entete="Mairie Poppins · CC Conflent Canigó · 2 min")
+    s.add(t(206, y + 34, "Toucher une notification ouvre l'annonce.", 13, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -680,7 +797,11 @@ def main():
               ("26-adresse-flux-reussi", lambda th: adresse_flux(th, "reussi")),
               ("27-documents", documents),
               ("28-source-sans-infos", source_cc_sans_infos),
-              ("29-accueil-aucune-source", accueil_aucune_source)]
+              ("29-accueil-aucune-source", accueil_aucune_source),
+              ("30-accueil-autoriser-notifications", accueil_autoriser),
+              ("31-reglages-notifications", reglages_notifications),
+              ("32-reglages-notifications-bloquees", lambda th: reglages_notifications(th, True)),
+              ("33-notifications", notifications)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
