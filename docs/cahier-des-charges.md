@@ -20,6 +20,7 @@ C'est une appli **non officielle** : elle le dit sur l'accueil et dans « À pro
 
 - **PanneauPocket** : les 45 communes de la CC y publient. Ses mentions légales interdisent de reprendre son contenu sans autorisation : l'appli ne le lit **pas** tant que PanneauPocket n'a pas donné son accord par écrit. Un message leur demandant cette autorisation a été rédigé en décembre 2026.
 - La fabrique produit aussi un flux pour **Prades**, que l'on pourra ajouter par « Ajouter une source ».
+- **Infos pratiques** (horaires, téléphone, e-mail, adresse) : l'API ouverte de l'[annuaire du service public](https://api-lannuaire.service-public.fr/) (licence ouverte), qui couvre les 45 communes et la CC. Lue au plus une fois par semaine.
 - Le relevé des 45 communes et des organismes publics du secteur (site, flux RSS, page PanneauPocket) est dans la feuille « Sources publiques du Conflent Canigó ».
 
 ## 2 bis. La fabrique de flux (`flux-conflent`)
@@ -28,7 +29,8 @@ Certains sites de mairie n'ont pas de flux RSS. Un dépôt public à part, `aubo
 
 - 4 fois par jour, GitHub Actions lit les pages publiques du site (pour commencer : Actualités et Calendrier de fillols.fr, et la page d'accueil de prades.com), en respectant leur `robots.txt` et avec un `User-Agent` qui dit qui lit.
 - Il écrit un flux RSS par site, publié par GitHub Pages à une adresse fixe (`https://auborddulit.github.io/flux-conflent/<site>.xml`).
-- Chaque entrée ne contient que le **titre, la date, un court extrait et le lien** vers la page d'origine. Le flux ne republie ni le texte entier ni les images.
+- Chaque entrée ne contient que le **titre, la date, un court extrait et le lien** vers la page d'origine, plus les liens des PDF joints. Le flux ne republie ni le texte entier, ni les images, ni les PDF eux-mêmes.
+- **Prades** : ses mentions légales réservent tous les droits de reproduction. Son flux ne contient que le **titre, la date et le lien**, sans extrait.
 - Si une page ne donne plus aucune entrée (le site a changé), la fabrication échoue et GitHub prévient par e-mail ; le dernier flux bon reste en ligne.
 - Mairie Poppins ne lit donc que des flux RSS : les vrais (CC, Catllar) et ceux de la fabrique. Pour l'écran « Annonce », elle va chercher le texte entier sur la page d'origine au moment où on l'ouvre.
 - La veille « conseil municipal » de Fillols (dépôt privé `fillols-conseil-municipal`) reste telle quelle.
@@ -48,7 +50,10 @@ Maquettes : `docs/maquettes/` (clair et sombre).
    - **Sources suivies** : une ligne par source, avec son icône, son nom, son adresse et une **cloche** à droite. Toucher la cloche active ou coupe les notifications de cette source seule ; les annonces restent sur l'accueil dans tous les cas. Toucher la ligne ouvre l'écran de la source. Dernière ligne : « Ajouter une source ».
    - **Notifications** : « Vérifié 4 fois par jour, vers 8 h, 12 h, 18 h et 21 h » et « Vérifier ».
    - **Apparence** (section commune du kit), puis **L'appli** → « À propos ».
-4. **Écran d'une source** (`04-source`) : l'icône et l'adresse de la source, puis deux interrupteurs : « Suivre cette source » (ses annonces sur l'accueil) et « Me prévenir » (une notification par annonce). Dessous : la dernière vérification et le nombre de nouvelles annonces.
+4. **Écran d'une source** (`04-source`) : on y arrive en touchant la source dans Réglages, ou son nom sur une annonce. En haut, le nom et la **cloche** (la même que dans Réglages). Puis, l'un sous l'autre :
+   - **Infos pratiques** : horaires, téléphone (« Appeler »), e-mail (« Écrire »), adresse (« Carte »), avec la mention « Source : annuaire du service public ». Pour une source qui n'est pas une mairie ou une intercommunalité (Météo-France, crues), cette partie n'apparaît pas.
+   - **Documents publiés** : les PDF joints aux annonces de cette source, du plus récent au plus ancien, avec leur taille et leur date. Un toucher télécharge le PDF à ce moment-là (rien n'est téléchargé d'avance) et l'ouvre dans le lecteur de PDF du téléphone.
+   - **Cette source** : « Suivre sur l'accueil ».
 5. **À propos** : modèle commun du kit (version, quoi de neuf, ce que l'appli envoie sur Internet, licences, code source), plus la mention « non officielle ».
 
 ## 4. Les notifications
@@ -77,6 +82,8 @@ Maquettes : `docs/maquettes/` (clair et sombre).
 |---|---|---|
 | Une demande de flux (l'adresse IP du téléphone est vue par le site) | Chaque source suivie : conflentcanigo.fr, catllar.fr, Météo-France, Hub'Eau / Vigicrues, et GitHub Pages pour les flux fabriqués | À chaque vérification |
 | Une demande de la page d'une annonce | Le site d'origine de l'annonce | Quand on ouvre une annonce d'un flux fabriqué |
+| Une demande de PDF | Le site qui publie le PDF | Quand on touche un document |
+| Une demande des infos pratiques | L'annuaire du service public | Au plus une fois par semaine, par source |
 
 Rien d'autre : ni position, ni identifiant, ni statistique. Les annonces et les réglages restent sur le téléphone.
 
@@ -90,5 +97,5 @@ Rien d'autre : ni position, ni identifiant, ni statistique. Les annonces et les 
 ## 8. Questions ouvertes
 
 1. **Vigilance Météo-France** : l'API publique demande un compte gratuit et une clé. Une clé ne peut pas aller dans le dépôt public. Choix possibles : chaque utilisateur colle sa propre clé dans l'appli, ou on trouve une autre source ouverte. À trancher avant de coder cette source.
-2. **fillols.fr** n'a pas de flux RSS : la fabrique en fait un (§ 2 bis). Si la mairie en ouvre un, on le prendra à la place. Les mentions légales de fillols.fr et de prades.com sont à relire avant d'ouvrir leurs flux.
+2. **fillols.fr** n'a pas de flux RSS : la fabrique en fait un (§ 2 bis). Si la mairie en ouvre un, on le prendra à la place. fillols.fr n'affiche ni `robots.txt` ni mentions légales ; prades.com autorise les robots mais réserve la reproduction (d'où son flux sans extrait).
 3. **Signature** : « Un panneau de sucre aide la nouvelle à passer. » à confirmer, avec sa version anglaise.
