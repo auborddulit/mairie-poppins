@@ -173,6 +173,29 @@ class VerificateurTest {
     }
 
     @Test
+    fun unDocumentArriveApresLaPremiereLectureEstNouveau() = runTest {
+        ServeurDEssai().use { s ->
+            s.sert("/fillols.xml", "fillols.xml")
+            s.sert("/documents.xml", "fillols-documents.xml")
+            adresses["fillols"] = s.adresse("/fillols.xml")
+            documents["fillols"] = s.adresse("/documents.xml")
+            val v = verificateur(Depot(File(dossier.root, "annonces.json")))
+            val m1 = v.verifier(listOf(Sources.FILLOLS))
+            assertTrue("rien de nouveau à la première lecture", m1.documents.getValue("fillols").all { it.nouveauLe == null })
+
+            val nouveau = "<item><title>La Fulla n° 32</title><guid>fillols-document-ddd444</guid><category>La Fulla</category>" +
+                "<media:content url=\"https://www.fillols.fr/userdata/files/la%20fulla%2032.pdf\" type=\"application/pdf\" /></item>"
+            val flux = String(ressource("fillols-documents.xml")).replaceFirst("<item>", nouveau + "<item>")
+            s.reponses["/documents.xml"] = { ServeurDEssai.Reponse(200, flux.toByteArray()) }
+            maintenant += 4 * heure
+            val docs = v.verifier(listOf(Sources.FILLOLS)).documents.getValue("fillols")
+            assertEquals(listOf("La Fulla n° 32"), docs.filter { it.nouveauLe == maintenant }.map { it.titre })
+            assertEquals(listOf("La Fulla"), docs.first { it.titre == "La Fulla n° 32" }.categories)
+            assertEquals(3, docs.count { it.nouveauLe == null })
+        }
+    }
+
+    @Test
     fun unPdfNApparaitQuUneFois() {
         val pdf = "https://exemple.fr/a.pdf"
         val annonce = Annonce("fillols:1", "fillols", "Annonce", "https://exemple.fr/1", date = 5, vueLe = 5, pdfs = listOf(pdf, "https://exemple.fr/b.pdf"))
