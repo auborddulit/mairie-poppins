@@ -1224,7 +1224,7 @@ def documents_complet(th, etat="type"):
         puces_types(s, 172, 0)
         s.add(t(26, 232, "3 documents pour « fulla »", 12.5, c.muted))
         y = documents_annees(s, 266, [
-            ("2026", [("La Fulla n° 32 · décembre 2026", "Fillols · déc.")]),
+            ("2026", [("La Fulla n° 32 · décembre 2026", "Fillols")]),
             ("Sans date", [("La Fulla n° 31", "Fillols"), ("La Fulla n° 30", "Fillols")])])
     else:
         champ_recherche(s, 112, "piscine")
