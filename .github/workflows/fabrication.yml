@@ -1,0 +1,40 @@
+# Fabrication de Mairie Poppins : la fabrication commune du kit graphisme
+# (kit-graphisme-app/BRANCHER-LE-KIT.md, § 8, et guide de style, § 13).
+# - Demande de fusion : essais (test lint), puis un APK d'essai, sans la clé de signature.
+# - Fusion dans main : APK signé, publié en version v0.1.N et sous l'étiquette « latest ».
+name: Fabrication
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: fabrication-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    permissions:
+      contents: write # seul le travail « Publication » écrit, sans voir la clé
+    uses: auborddulit/kit-graphisme-app/.github/workflows/fabriquer-apk.yml@main
+    with:
+      nom: Mairie Poppins
+      fichier: MairiePoppins.apk
+      essais: test lint
+      java: "21"
+      # Variables que app/build.gradle.kts lit pour signer :
+      signature: |
+        KEYSTORE_FILE=fichier
+        KEYSTORE_PASSWORD=mot-de-passe
+        KEY_ALIAS=alias
+        KEY_PASSWORD=mot-de-passe-cle
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
