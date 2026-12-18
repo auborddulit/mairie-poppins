@@ -20,6 +20,14 @@ class FusionTest {
     }
 
     @Test
+    fun `une annonce lue a la premiere lecture reste de depart`() {
+        val avant = Fusion.fusionner(emptyList(), "fillols", listOf(entree("a")), t0, premiereLecture = true)
+        assertTrue(avant.single().deDepart)
+        val apres = Fusion.fusionner(avant, "fillols", listOf(entree("b", t0 + jour), entree("a")), t0 + jour, false)
+        assertEquals(listOf(false, true), apres.map { it.deDepart })
+    }
+
+    @Test
     fun lesSuivantesSontNouveau() {
         val avant = Fusion.fusionner(emptyList(), "fillols", listOf(entree("a")), t0, true)
         val apres = Fusion.fusionner(avant, "fillols", listOf(entree("b", t0 + jour), entree("a")), t0 + jour, false)

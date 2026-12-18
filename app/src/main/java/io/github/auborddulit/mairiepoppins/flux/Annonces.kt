@@ -31,6 +31,8 @@ data class Annonce(
     val categories: List<String> = emptyList(),
     /** Ce que le flux dit lui-même de l'annonce (rubrique, type, dates de l'événement…) : il passe avant les catégories. */
     val reperes: Reperes = Reperes(),
+    /** Déjà publiée quand on s'est mis à suivre la source : elle ne va dans le Fil que si elle a moins de 30 jours. */
+    val deDepart: Boolean = false,
 )
 
 /** Pourquoi la dernière lecture d'une source a échoué. */
