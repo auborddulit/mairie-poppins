@@ -52,7 +52,7 @@ Je ne suis pas développeur. Je travaille depuis le navigateur et je teste sur u
 - `CHANGELOG.md` : `## X.Y — AAAA-MM-JJ`, puis `### Français` et `### English`, une ligne par changement commençant par « - », autant de lignes dans les deux langues (un essai le vérifie). Il est copié dans l'APK pour « Quoi de neuf ».
 - Compte rendu de fin d'étape : ce qui change pour moi, ce qui a été vérifié et comment, ce que je dois tester sur mon téléphone.
 
-Étapes : 1. squelette ; 2. flux RSS et accueil ; 3. écran Annonce ; 4. Sources suivies et écran d'une source ; 5. vérifications de fond et notifications ; 6. crues de la Têt (Hub'Eau).
+Étapes : 1. squelette ; 2. flux RSS et accueil ; 3. écran Annonce ; 4. Sources suivies et écran d'une source ; 5. vérifications de fond et notifications ; 6. crues de la Têt (Hub'Eau) ; 7. feux de forêt (danger du jour et accès aux massifs : chercher les sources officielles avant de coder).
 
 ## Décisions et pièges (à compléter)
 
@@ -68,3 +68,8 @@ Je ne suis pas développeur. Je travaille depuis le navigateur et je teste sur u
 - **GitHub depuis la session** : les chemins `actions/…` de l'API sont refusés par le proxy (pas de journaux ni de secrets) ; lire le résultat par `repos/…/commits/<sha>/check-runs` et `repos/…/check-runs/<id>/annotations`. La fabrication ne se lance que sur une demande de fusion (ou sur `main`).
 - **Fabriquer dans la session** : possible en téléchargeant les outils Android (`dl.google.com` est autorisé) dans le dossier temporaire, puis `./gradlew test lint assembleRelease` avec `ANDROID_HOME` ; plus rapide pour trouver les erreurs, mais GitHub reste le juge.
 - **Essais** : avec l'Android Gradle Plugin 9, `test` ne lance que les essais de la variante debug.
+- **Version** : on reste en `0.1` (choix de l'étape 2) ; le journal ajoute ses lignes dans la section `0.1`.
+- **Flux** : `flux/LecteurFlux.kt` lit RSS et Atom avec le lecteur XML d'Android (`Xml.newPullParser()`) ; les essais utilisent kxml2 (BSD, essais seulement) et un petit serveur web local (`ServeurDEssai`). Annonces rangées dans `annonces.json` (kotlinx.serialization), vignettes réduites dans le cache.
+- **Adresses modifiables** : `Reglages.adresseFlux(source)` donne l'adresse choisie ou celle d'origine (`Sources.kt`). L'écran pour la changer viendra à l'étape 4 ; une nouvelle adresse fait repartir la source de zéro, sans « Nouveau ».
+- **Sites des sources depuis la session** : conflentcanigo.fr, catllar.fr et auborddulit.github.io sont refusés par le proxy ; les flux d'exemple de `app/src/test/resources/flux/` sont inventés d'après la forme connue (Wix, WordPress, fabrique).
+- **Vigilance** : `flux-conflent` publie déjà `vigilance-66.xml` (clé gardée dans ses secrets) ; à proposer quand on traitera la question n° 1.
