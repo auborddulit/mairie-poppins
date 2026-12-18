@@ -25,6 +25,8 @@
 - Sur l'accueil, une carte propose d'autoriser les notifications (Android 13 et plus).
 - Réglages : « Vérifier » tout de suite, l'heure de la dernière vérification, et un bandeau si le téléphone bloque les notifications.
 - Nouvel écran « Sources » : les alertes, l'intercommunalité puis les mairies, chacune avec sa cloche.
+- Nouvelle source « Crues de la Têt » : la vigilance crues de Vigicrues et la hauteur d'eau à Marquixanes.
+- Sur l'accueil, un bandeau dès la vigilance crues jaune ; chaque changement de couleur est une annonce.
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -49,3 +51,5 @@
 - On the home screen, a card offers to allow notifications (Android 13 and later).
 - Settings: “Check” right away, the time of the last check, and a banner if the phone blocks notifications.
 - New “Sources” screen: alerts, the community of communes, then town halls, each with its bell.
+- New “Têt floods” source: the Vigicrues flood warning and the water level at Marquixanes.
+- On the home screen, a banner from the yellow flood warning on; each colour change is a notice.
