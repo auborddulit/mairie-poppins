@@ -105,8 +105,6 @@
     <string name="bibliotheque_jsoup" translatable="false">jsoup</string>
     <!-- Step 4: followed sources -->
     <string name="section_sources">Followed sources</string>
-    <string name="sources_aide">The bell: one notification per new notice, or none.</string>
-    <string name="sources_aide_toucher">Tap a source for its details and settings.</string>
     <string name="me_prevenir">Notify me</string>
     <string name="me_prevenir_source">Notify me · %1$s</string>
     <string name="infos_pratiques">Practical info</string>
@@ -347,4 +345,38 @@
     <string name="documents_aucun_pour">No documents for “%1$s”</string>
     <string name="documents_aucun_du_type">No documents in “%1$s”</string>
     <string name="documents_recherche_aide">The search looks in the titles of documents from the sources you follow.</string>
+    <!-- Catalogue : écran Sources, « Ta commune ? », Fil sans mairie (maquettes 57 à 63) -->
+    <string name="groupe_territoire">Local area</string>
+    <string name="groupe_tes_communes">Your communes</string>
+    <string name="groupe_autres_communes">Other communes · %1$d</string>
+    <string name="sources_chercher">Search for a commune or a source</string>
+    <plurals name="sources_resultats">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="sources_aucune">No sources for “%1$s”</string>
+    <string name="ta_commune_titre">Your commune?</string>
+    <string name="ta_commune_texte">The app will follow its town hall, the CC Conflent Canigó and the alerts. You can pick several.</string>
+    <string name="ta_commune_chercher">Search for a commune</string>
+    <plurals name="communes_nombre">
+        <item quantity="one">%d commune</item>
+        <item quantity="other">%d communes</item>
+    </plurals>
+    <string name="ta_commune_aucune">No communes for “%1$s”</string>
+    <string name="ta_commune_hors_ligne">No network</string>
+    <string name="ta_commune_hors_ligne_texte">Only the communes already known.</string>
+    <string name="ta_commune_aucune_choisie">Pick at least one commune</string>
+    <string name="ta_commune_choisie">Picked: %1$s</string>
+    <string name="ta_commune_choisies">Picked: %1$s</string>
+    <string name="ta_commune_suivre">Follow this commune</string>
+    <!-- Toujours deux communes ou plus : « Suivre cette commune » sert pour une seule. -->
+    <plurals name="ta_commune_suivre_plusieurs">
+        <item quantity="one">Follow these %d communes</item>
+        <item quantity="other">Follow these %d communes</item>
+    </plurals>
+    <string name="ta_commune_passer">Skip for now</string>
+    <string name="ta_commune_aide">You can change this choice in Settings.</string>
+    <string name="fil_sans_mairie_titre">No town hall followed yet</string>
+    <string name="fil_sans_mairie_texte">Pick your commune to see its town hall’s notices here.</string>
+    <string name="fil_sans_mairie_bouton">Pick a commune</string>
 </resources>

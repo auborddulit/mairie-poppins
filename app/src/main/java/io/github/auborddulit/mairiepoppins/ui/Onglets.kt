@@ -38,13 +38,14 @@ fun EcranPrincipal(
     onReglages: () -> Unit,
     onAnnonce: (String) -> Unit,
     onPasses: () -> Unit,
+    onSources: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(Kit.couleurs.fond)) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (onglet) {
                 Onglet.FIL -> EcranAccueil(
                     reglages, onReglages = onReglages, onAnnonce = onAnnonce,
-                    onAgenda = { onOnglet(Onglet.AGENDA) }, onDocuments = { onOnglet(Onglet.DOCUMENTS) },
+                    onAgenda = { onOnglet(Onglet.AGENDA) }, onDocuments = { onOnglet(Onglet.DOCUMENTS) }, onSources = onSources,
                 )
                 Onglet.AGENDA -> EcranAgenda(reglages, onAnnonce = onAnnonce, onPasses = onPasses)
                 Onglet.DOCUMENTS -> EcranDocumentsSuivis(reglages)
