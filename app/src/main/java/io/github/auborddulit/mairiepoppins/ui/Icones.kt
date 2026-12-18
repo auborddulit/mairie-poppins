@@ -67,8 +67,12 @@ object Icones {
     /** Vigilance météo : un nuage et un éclair. */
     val Nuage: ImageVector by lazy { icone("Nuage", "M7 15h10.5a3.5 3.5 0 0 0 .3-7 5.5 5.5 0 0 0-10.6 1A3 3 0 0 0 7 15z", "M12.5 12.5l-2 4h3l-2 4") }
 
-    /** L'icône d'une source : celle de son alerte (flamme pour les feux, nuage pour la météo), sinon de son genre. */
+    /**
+     * L'icône d'une source : celle de son alerte (flamme pour les feux, nuage pour la météo, eau pour les crues), sinon
+     * de son genre. Le triangle [Alerte] reste pour les problèmes (site muet, pas un flux…).
+     */
     fun pour(source: Source): ImageVector = when (source.alerte) {
+        TypeAlerte.CRUES -> Vague
         TypeAlerte.FEUX -> Flamme
         TypeAlerte.METEO -> Nuage
         else -> pour(source.genre)

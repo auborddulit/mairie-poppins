@@ -202,12 +202,10 @@
     <string name="quand_aujourdhui">today at %1$s</string>
     <string name="quand_hier">yesterday at %1$s</string>
     <string name="quand_le">on %1$s at %2$s</string>
-    <string name="voir">View</string>
-    <string name="vigilance_crues">Flood warning</string>
     <string name="crues_etat_vert">No warning (green)</string>
-    <string name="crues_etat_jaune">Yellow warning</string>
-    <string name="crues_etat_orange">Orange warning</string>
-    <string name="crues_etat_rouge">Red warning</string>
+    <string name="crues_etat_jaune">Yellow flood warning</string>
+    <string name="crues_etat_orange">Orange flood warning</string>
+    <string name="crues_etat_rouge">Red flood warning</string>
     <string name="crues_aucun_changement">No colour change received yet</string>
     <string name="crues_depuis">since %1$s</string>
     <string name="crues_retour_au_vert">back to green %1$s</string>
@@ -272,4 +270,9 @@
     <string name="voir_sur_meteo_france">View on Météo-France</string>
     <string name="donnees_meteo_titre">Weather warning: Météo-France</string>
     <string name="donnees_meteo_texte">Warnings for the Pyrénées-Orientales, under the Licence Ouverte 2.0</string>
+
+    <string name="alertes_en_cours">Current alerts</string>
+    <string name="filtre_alertes">Alerts</string>
+    <string name="crues_retour_vert_titre">Back to green</string>
+    <string name="changement_detail">%1$s · %2$s</string>
 </resources>
