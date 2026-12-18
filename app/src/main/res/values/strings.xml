@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes de Mairie Poppins en anglais (langue par défaut). Le français est dans values-fr. -->
+<resources>
+    <!-- Noms propres, identiques dans toutes les langues. -->
+    <string name="app_name" translatable="false">Mairie Poppins</string>
+    <string name="nom_debut" translatable="false">"Mairie "</string>
+    <string name="nom_fin" translatable="false">Poppins</string>
+    <string name="langue_francais" translatable="false">Français</string>
+    <string name="langue_anglais" translatable="false">English</string>
+    <string name="pied_de_version" translatable="false">Mairie Poppins %1$s · AGPL-3.0</string>
+    <string name="licence_valeur" translatable="false">AGPL-3.0</string>
+    <string name="code_source_valeur" translatable="false">GitHub</string>
+    <string name="auteur_valeur" translatable="false">auborddulit</string>
+    <string name="version_et_date" translatable="false">%1$s · %2$s</string>
+    <string name="licence_mit" translatable="false">MIT</string>
+    <string name="licence_apache" translatable="false">Apache 2.0</string>
+    <string name="bibliotheque_activity" translatable="false">AndroidX Activity</string>
+    <string name="bibliotheque_appcompat" translatable="false">AndroidX AppCompat</string>
+    <string name="bibliotheque_core" translatable="false">AndroidX Core</string>
+
+    <string name="app_name_essai">Mairie Poppins (test)</string>
+    <string name="signature">A spoonful of sugar helps the news go down.</string>
+
+    <!-- Accueil -->
+    <string name="accueil_vide_titre">No notices yet</string>
+    <string name="accueil_vide_texte">Notices from Fillols, Catllar and Conflent Canigó will show up here.</string>
+    <string name="non_officielle_court">Unofficial app: the source is authoritative.</string>
+    <string name="menu_verifier">Check now</string>
+    <string name="menu_tout_lu">Mark all as read</string>
+
+    <!-- Réglages -->
+    <string name="langue_aide">“System” follows the phone’s language.</string>
+
+    <!-- À propos -->
+    <string name="non_officielle_titre">Unofficial app</string>
+    <string name="non_officielle_texte">Not linked to any town hall or community of communes. It reads what they publish: the source is authoritative.</string>
+    <string name="credits_icone">Line icon in the Arcticons style · CC BY-SA 4.0</string>
+    <string name="credits_police">Outfit font · SIL Open Font License</string>
+    <string name="bibliotheque_kit">auborddulit’s graphics kit</string>
+    <string name="bibliotheque_compose">Jetpack Compose and Material 3</string>
+    <string name="bibliotheque_kotlin">Kotlin and kotlinx.coroutines</string>
+    <string name="liste_ouverte">List open</string>
+    <string name="liste_fermee">List closed</string>
+    <string name="lien_impossible">No app can open this link. Install a web browser to open it.</string>
+
+    <!-- Quoi de neuf -->
+    <string name="journal_illisible">The change log could not be read. It is also on the source code page.</string>
+</resources>

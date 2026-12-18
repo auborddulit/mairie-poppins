@@ -1,0 +1,70 @@
+# Mairie Poppins — consignes pour Claude Code
+
+Appli Android libre et **non officielle** qui rassemble les annonces de la mairie de Fillols, de la CC Conflent Canigó (et de Catllar…) et prévient par notification. Sans services Google, sans compte, sans traceur.
+
+## À lire avant tout
+
+- `docs/cahier-des-charges.md` : il fait foi pour le comportement.
+- `docs/maquettes/` : les écrans validés, clair et sombre (01 à 04 : écrans cibles ; 05 à 10 : étape 1).
+- Le guide du kit : `kit-graphisme-app/GUIDE-DE-STYLE.md` et `kit-graphisme-app/BRANCHER-LE-KIT.md` (§ 8 : fabrication commune).
+- Ordre de priorité : cahier des charges > guide du kit > habitudes. **Si deux documents se contredisent, le dire et demander avant de trancher.**
+
+## Avec qui tu travailles
+
+Je ne suis pas développeur. Je travaille depuis le navigateur et je teste sur un Pixel sous CalyxOS, sans services Google.
+
+- Réponds en français simple, sans jargon ; explique en une phrase tout terme technique indispensable.
+- Pour un choix : questions à choix cliquables, ta recommandation en premier, marquée « (recommandé) ».
+- **Maquette avant tout écran** qui n'est pas déjà dans `docs/maquettes/` (412 × 915, clair et sombre, vrais textes en français, données inventées), montrée dans la conversation. Outil : `python3 outils/maquettes.py` (voir son en-tête).
+- Un petit pas à la fois ; à la fin de chaque étape, un résumé de 3 lignes au plus, puis la suite proposée.
+- Si quelque chose échoue, dis-le franchement et propose une solution sans rien tenter avant mon accord.
+- Ne me demande jamais de lancer une commande. Si une action de ma part est indispensable (secret GitHub, réglage), donne les étapes une par une avec le nom exact des boutons.
+
+## Règles
+
+- Kotlin, Jetpack Compose, Material 3, Android 8.0 minimum (API 26). Identifiant : `io.github.auborddulit.mairiepoppins`.
+- **Kit graphisme** : sous-module Git `kit-graphisme-app/` (dépôt `auborddulit/kit-graphisme-app`), modules `:kit-base` et `:kit-compose`. **Ne jamais le modifier d'ici** : noter ce qui manque dans la demande de fusion.
+  - Couleurs uniquement par `KitTheme` / `Kit.couleurs`, aucun code couleur dans les écrans.
+  - Accueil : `EnTeteAccueil` (icône, « Mairie » + « Poppins », ⋮, ⚙). Écrans secondaires : `EnTeteSecondaire`.
+  - Réglages dans l'ordre du guide (§ 7) : réglages de l'appli, `SectionApparence`, Langue, L'appli → À propos, puis `PiedDeVersion`.
+  - À propos au modèle du guide (§ 8), avec la mention « non officielle ».
+  - Accent par défaut : **Prune** (écart voulu avec le guide, noté dans le cahier, § 5).
+- Licence AGPL-3.0-or-later. Vérifier la licence de toute bibliothèque (libre seulement) et l'ajouter à `Bibliotheques.kt` (affichée dans « À propos »).
+- Français et anglais : `values/` en anglais, `values-fr/` en français. **Tutoiement**, aucun texte en dur dans le code. Tourner les phrases pour éviter un accord au genre de la personne. Typographie française : « », espace insécable (`\u00A0`) avant « : » et dans les guillemets, point médian ·.
+- Réseau : chaque requête porte un User-Agent `MairiePoppins/<version>` ; l'adresse de chaque source est définie à un seul endroit (`Adresses.kt`). Sans réseau, l'appli montre ce qu'elle a, avec l'heure de la dernière vérification et « Réessayer ».
+- Sources de la première version, toutes en RSS : CC Conflent Canigó (`https://www.conflentcanigo.fr/blog-feed.xml`), Catllar (`https://catllar.fr/feed/`), Fillols (`https://auborddulit.github.io/flux-conflent/fillols.xml` et `fillols-documents.xml`, fabriqués par `auborddulit/flux-conflent` : le texte entier se lit sur la page d'origine au moment où on ouvre l'annonce). Crues de la Têt : Hub'Eau Hydrométrie, station Prades [Pont amont Seuges] (vérifier le format dans la documentation officielle). Vigilance Météo-France : question ouverte n° 1 du cahier, **ne pas la coder sans m'avoir posé la question**.
+- **PanneauPocket : ne le lis pas, sous aucune forme** (ses mentions légales l'interdisent sans accord écrit).
+- Notifications : WorkManager, 4 fois par jour (vers 8 h, 12 h, 18 h, 21 h), seulement avec du réseau ; réglables source par source (cloche dans Réglages = « Me prévenir » sur l'écran de la source) ; un canal Android par source ; rien n'est notifié au premier lancement pour les annonces déjà publiées.
+- Infos pratiques d'une source : API ouverte de l'annuaire du service public (`api-lannuaire.service-public.fr`, jeu `api-lannuaire-administration`), au plus une fois par semaine.
+- PDF : jamais téléchargés d'avance ; un toucher les télécharge et les ouvre dans le lecteur de PDF du téléphone (FileProvider).
+- **Aucun secret dans le dépôt** (il est public), ni dans un journal de fabrication.
+
+## Vérifier avant de dire que c'est fini
+
+- Pousser la branche et lire le résultat de la fabrication GitHub avec `gh api` (REST), jusqu'au vert. Jamais « fini » avec une fabrication rouge ; ne jamais affaiblir un test.
+- Les sites ne sont peut-être pas joignables depuis la session : enregistrer des réponses d'exemple (RSS, Hub'Eau, annuaire) dans les ressources de test, avec des données inventées ou réduites.
+- Pas de téléphone : dire clairement ce qui n'a pas été vu à l'écran et ce que je dois vérifier moi-même.
+
+## Façon de travailler
+
+- Une branche et une demande de fusion par étape, en français : quoi, pourquoi, ce qui a été vérifié, ce qui ne l'a pas été. Attendre que je fusionne avant l'étape suivante.
+- Commits en français, à l'impératif, une idée par commit.
+- `CHANGELOG.md` : `## X.Y — AAAA-MM-JJ`, puis `### Français` et `### English`, une ligne par changement commençant par « - », autant de lignes dans les deux langues (un essai le vérifie). Il est copié dans l'APK pour « Quoi de neuf ».
+- Compte rendu de fin d'étape : ce qui change pour moi, ce qui a été vérifié et comment, ce que je dois tester sur mon téléphone.
+
+Étapes : 1. squelette ; 2. flux RSS et accueil ; 3. écran Annonce ; 4. Sources suivies et écran d'une source ; 5. vérifications de fond et notifications ; 6. crues de la Têt (Hub'Eau).
+
+## Décisions et pièges (à compléter)
+
+- **Versions des outils** : les mêmes que l'essai `essais/agp9` du kit (Android Gradle Plugin 9.5.3, plugin Compose 2.5.0, Gradle 9.9.4, Android 37.2 avec `kit.compileSdk=37.2`). Fabriqué avec Java 21 ; le code vise Java 17, comme le kit.
+- **Version** : `0.1.N`, `versionCode` = N = `GITHUB_RUN_NUMBER`. Fichier publié : `MairiePoppins.apk`. Essais lancés par la fabrication : `test lint`.
+- **APK d'essai** (sans clé) : signé avec la clé de débogage, identifiant `….mairiepoppins.essai`, nom « Mairie Poppins (essai) », version `0.1.N-essai`. Il s'installe à côté de la vraie appli sans la remplacer.
+- **Signature** : variables `KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, données par la fabrication commune depuis les Secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Clé au format PKCS12, alias `mairiepoppins` (le mot de passe de la clé est celui du fichier). Empreinte SHA-256 du certificat, vérifiée par la fabrication (`empreinte-certificat`) : `60:11:89:9B:…:65:AB:60`.
+- **Langue** : `AppCompatActivity` + `AppCompatDelegate.setApplicationLocales` (le service `AppLocalesMetadataHolderService` garde le choix sur Android 12 et moins). Le kit n'a pas de section Langue toute faite : elle est faite dans l'appli avec `Selecteur`.
+- **Navigation** : une pile d'écrans simple (`ui/Appli.kt`), sans bibliothèque. Ne pas utiliser `removeLast()` (absent avant Android 15) : `removeAt(lastIndex)`.
+- **Icône** : `branding/arcticons/mairie_poppins.svg` est la source ; `outils/svg_vers_vector.py` refait `ic_trait.xml` et `ic_launcher_premier_plan.xml`. Le fond de l'icône (`icone_fond`, Prune clair) est fixé dans `values/icone.xml`, sans version sombre, pour que le trait blanc reste lisible.
+- **Kit sans numéro de version** : `BRANCHER-LE-KIT.md` cite `v0.1.0`, qui n'existe pas encore ; le sous-module pointe sur un commit de `main` du kit.
+- **Outil de maquettes du kit** : il écrit un `__pycache__` suivi par Git dans le kit ; `outils/maquettes.py` l'en empêche. Vérifier `git -C kit-graphisme-app status` après usage.
+- **GitHub depuis la session** : les chemins `actions/…` de l'API sont refusés par le proxy (pas de journaux ni de secrets) ; lire le résultat par `repos/…/commits/<sha>/check-runs` et `repos/…/check-runs/<id>/annotations`. La fabrication ne se lance que sur une demande de fusion (ou sur `main`).
+- **Fabriquer dans la session** : possible en téléchargeant les outils Android (`dl.google.com` est autorisé) dans le dossier temporaire, puis `./gradlew test lint assembleRelease` avec `ANDROID_HOME` ; plus rapide pour trouver les erreurs, mais GitHub reste le juge.
+- **Essais** : avec l'Android Gradle Plugin 9, `test` ne lance que les essais de la variante debug.
