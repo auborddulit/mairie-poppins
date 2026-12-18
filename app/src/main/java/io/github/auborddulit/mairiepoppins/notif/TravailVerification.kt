@@ -27,6 +27,7 @@ class TravailVerification(contexte: Context, parametres: WorkerParameters) : Cor
         val force = inputData.getBoolean(FORCE, false)
         if (!force && !Creneaux.aVerifier(avant.derniereVerification, maintenant)) return Result.success()
         val reglages = services.reglages
+        runCatching { services.catalogue.mettreAJour() }
         val sources = reglages.sourcesAVerifier()
         if (sources.isEmpty()) return Result.success()
         val apres = try {

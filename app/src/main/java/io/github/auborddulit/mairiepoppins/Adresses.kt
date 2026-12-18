@@ -1,7 +1,13 @@
 package io.github.auborddulit.mairiepoppins
 
-/** Toutes les adresses Internet de l'appli, à un seul endroit (celles des flux sont dans flux/Sources.kt). */
+/**
+ * Toutes les adresses Internet de l'appli, à un seul endroit. Celles des flux viennent du catalogue ; celles des six
+ * sources de la première version, gardées en secours, sont dans flux/Sources.kt.
+ */
 object Adresses {
+    /** Le catalogue des flux de flux-conflent (docs/demandes-flux-conflent.md, § 7), relu au plus une fois par semaine. */
+    const val CATALOGUE = "https://auborddulit.github.io/flux-conflent/catalogue.json"
+
     const val CODE_SOURCE = "https://github.com/auborddulit/mairie-poppins"
     const val LICENCE = "$CODE_SOURCE/blob/main/LICENSE"
     const val JOURNAL = "$CODE_SOURCE/blob/main/CHANGELOG.md"

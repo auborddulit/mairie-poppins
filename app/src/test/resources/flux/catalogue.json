@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "sources": [
+    {"id": "vigilance-66", "nom": "Vigilance météo · Pyrénées-Orientales", "nom_court": "Météo", "genre": "alerte", "alerte": "meteo",
+     "flux": [{"adresse": "https://exemple.fr/flux/vigilance-66.xml", "rubriques": ["alertes"], "fabrique": true}]},
+    {"id": "cc-conflent-canigo", "nom": "Communauté de communes Conflent Canigó", "nom_court": "CC Conflent Canigó", "genre": "intercommunalite",
+     "annuaire": "512d8839-1409-4986-93ea-0235d973b571", "site": "https://www.conflentcanigo.fr/",
+     "flux": [{"adresse": "https://exemple.fr/flux/cc-actes.xml", "rubriques": ["documents"], "fabrique": true},
+              {"adresse": "https://exemple.fr/flux/cc-blog.xml", "rubriques": ["annonces"], "fabrique": false}]},
+    {"id": "fillols", "nom": "Mairie de Fillols", "nom_court": "Fillols", "genre": "mairie", "insee": "66078",
+     "annuaire": "d39cfe09-fbf4-471d-aab3-a36fd32fa4d7", "site": "https://www.fillols.fr/",
+     "flux": [{"adresse": "https://exemple.fr/flux/fillols.xml", "rubriques": ["annonces", "agenda"], "fabrique": true},
+              {"adresse": "https://exemple.fr/flux/fillols-documents.xml", "rubriques": ["documents"], "fabrique": true}]},
+    {"id": "village-du-haut", "nom": "Mairie du Village-du-Haut", "nom_court": "Village-du-Haut", "genre": "mairie", "insee": "66999",
+     "annuaire": "00000000-0000-0000-0000-000000000001", "site": "https://village-du-haut.exemple.fr/",
+     "flux": [{"adresse": "https://exemple.fr/flux/village-du-haut.xml", "rubriques": ["documents"], "fabrique": true}]},
+    {"id": "eglise-sur-tet", "nom": "Mairie d'Église-sur-Têt", "nom_court": "Église-sur-Têt", "genre": "mairie", "insee": "66998",
+     "flux": [{"adresse": "https://exemple.fr/flux/eglise.xml", "rubriques": ["annonces", "documents"], "fabrique": true},
+              {"adresse": "https://exemple.fr/flux/eglise-lettre.xml", "rubriques": ["annonces"], "fabrique": false}]},
+    {"id": "parc-exemple", "nom": "Parc naturel régional d'exemple", "nom_court": "Parc", "genre": "territoire",
+     "flux": [{"adresse": "https://exemple.fr/flux/parc-agenda.xml", "rubriques": ["agenda"], "fabrique": true}]},
+    {"id": "genre-inconnu", "nom": "Une source d'un genre à venir", "genre": "association",
+     "flux": [{"adresse": "https://exemple.fr/flux/inconnu.xml", "rubriques": ["annonces"]}]},
+    {"id": "alerte-inconnue", "nom": "Une alerte à venir", "genre": "alerte", "alerte": "seisme",
+     "flux": [{"adresse": "https://exemple.fr/flux/seisme.xml", "rubriques": ["alertes"]}]},
+    {"id": "sans-https", "nom": "Mairie sans https", "genre": "mairie",
+     "flux": [{"adresse": "http://exemple.fr/flux/sans-https.xml", "rubriques": ["annonces"]}]},
+    {"id": "Majuscules", "nom": "Mairie mal nommée", "genre": "mairie",
+     "flux": [{"adresse": "https://exemple.fr/flux/majuscules.xml", "rubriques": ["annonces"]}]}
+  ],
+  "a_venir": "un champ que l'appli ne connaît pas encore"
+}

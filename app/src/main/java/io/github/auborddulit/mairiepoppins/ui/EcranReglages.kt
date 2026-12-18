@@ -91,7 +91,7 @@ fun EcranReglages(reglages: Reglages, onRetour: () -> Unit, onAPropos: () -> Uni
                 LigneAvecIcone(
                     Icones.pour(Genre.MAIRIE), stringResource(R.string.section_sources),
                     stringResource(
-                        R.string.sources_compte, reglages.sourcesSuivies().size, Sources.TOUTES.size, Sources.TOUTES.count(reglages::cloche),
+                        R.string.sources_compte, reglages.sourcesSuivies().size, Sources.toutes.size, Sources.toutes.count(reglages::cloche),
                     ),
                     onClick = onSources,
                 ) {

@@ -14,7 +14,7 @@ class MeteoTest {
 
     /** Le flux d'exemple, lu puis rangé comme le fait la vérification. */
     private fun annonces(): List<Annonce> {
-        val lues = LecteurFlux.lire(KXmlParser(), javaClass.getResourceAsStream("/flux/vigilance-66.xml")!!, Sources.VIGILANCE_66.adresseFlux)
+        val lues = LecteurFlux.lire(KXmlParser(), javaClass.getResourceAsStream("/flux/vigilance-66.xml")!!, Sources.VIGILANCE_66.adresseFlux!!)
         return Fusion.fusionner(emptyList(), id, lues, t0, premiereLecture = false)
     }
 
@@ -44,7 +44,7 @@ class MeteoTest {
     @Test
     fun uneVigilanceSortieDuFluxEstLevee() {
         // Le vent orange du 18 n'est plus dans le flux : il ne compte plus, même s'il reste en mémoire.
-        val lues = LecteurFlux.lire(KXmlParser(), javaClass.getResourceAsStream("/flux/vigilance-66.xml")!!, Sources.VIGILANCE_66.adresseFlux)
+        val lues = LecteurFlux.lire(KXmlParser(), javaClass.getResourceAsStream("/flux/vigilance-66.xml")!!, Sources.VIGILANCE_66.adresseFlux!!)
             .filterNot { it.guid.endsWith("-1-orange") }
         val apres = Fusion.fusionner(annonces(), id, lues, t0 + 3_600_000, premiereLecture = false)
         assertEquals(3, apres.size)

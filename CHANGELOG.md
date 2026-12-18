@@ -43,6 +43,11 @@
 - Onglet Documents : les documents de toutes les sources suivies.
 - Onglet Documents : une recherche dans les titres, des puces Conseil, Actes et Bulletins, et les documents rangés par année.
 - Les flux fabriqués disent eux-mêmes la rubrique, le type, les dates d'un événement et la date d'un document : l'appli ne les devine plus.
+- La liste des sources vient du catalogue de flux-conflent : 22 communes, le Parc, l'office de tourisme, la préfecture et le Département.
+- Au premier lancement, « Ta commune ? » : choisir sa commune, ou plusieurs.
+- Écran Sources : une recherche, et les groupes Territoire, Tes communes et Autres communes.
+- Sans mairie suivie, le Fil propose de choisir une commune.
+- Une source qu'on se met à suivre ne met dans le Fil que ses annonces des 30 derniers jours.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -86,3 +91,8 @@
 - Documents tab: documents from all the sources you follow.
 - Documents tab: search in titles, Council, Decisions and Newsletters chips, and documents grouped by year.
 - Generated feeds now state the section, type, event dates and document date themselves: the app no longer guesses them.
+- The list of sources comes from the flux-conflent catalogue: 22 communes, the Regional Park, the tourist office, the prefecture and the Department.
+- On first launch, “Your commune?”: pick your commune, or several.
+- Sources screen: a search, and the Local area, Your communes and Other communes groups.
+- With no town hall followed, the Feed offers to pick a commune.
+- A newly followed source only puts its notices from the last 30 days in the Feed.

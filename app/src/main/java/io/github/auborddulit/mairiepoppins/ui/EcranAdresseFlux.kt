@@ -61,13 +61,14 @@ import io.github.auborddulit.mairiepoppins.flux.Sources
 @Composable
 fun EcranAdresseFlux(id: String, reglages: Reglages, onRetour: () -> Unit) {
     val source = Sources.parId(id) ?: return
+    val origine = source.adresseFlux ?: return
     val appli = LocalContext.current.applicationContext as Application
     val modele: AdresseFluxModele = viewModel(key = "adresse:$id") { AdresseFluxModele(appli, id) }
     val etat by modele.etat.collectAsState()
     val c = Kit.couleurs
     val bandeau = remember { SnackbarHostState() }
     val focus = LocalFocusManager.current
-    var saisie by rememberSaveable { mutableStateOf(reglages.adresseFlux(source)) }
+    var saisie by rememberSaveable { mutableStateOf(reglages.adresseFlux(source) ?: origine) }
     val res = LocalResources.current
     val texteRetablie = stringResource(R.string.adresse_retablie)
 
@@ -79,7 +80,7 @@ fun EcranAdresseFlux(id: String, reglages: Reglages, onRetour: () -> Unit) {
                     bandeau.showSnackbar(res.getQuantityString(R.plurals.adresse_enregistree, e.annonces, e.annonces))
                 }
                 EvenementAdresse.Retablie -> {
-                    saisie = source.adresseFlux
+                    saisie = origine
                     bandeau.showSnackbar(texteRetablie)
                 }
             }
@@ -96,7 +97,7 @@ fun EcranAdresseFlux(id: String, reglages: Reglages, onRetour: () -> Unit) {
             EnTeteSecondaire(stringResource(R.string.adresse_flux), onRetour)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 Text(
-                    stringResource(source.nom), style = MaterialTheme.typography.labelLarge, color = c.texteSecondaire,
+                    source.nom.texte(), style = MaterialTheme.typography.labelLarge, color = c.texteSecondaire,
                     modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 8.dp),
                 )
                 OutlinedTextField(
@@ -123,7 +124,7 @@ fun EcranAdresseFlux(id: String, reglages: Reglages, onRetour: () -> Unit) {
                 }
                 Spacer(Modifier.height(12.dp))
                 BoutonSecondaire(stringResource(R.string.retablir_origine), { focus.clearFocus(); modele.retablir() })
-                Aide(stringResource(R.string.adresse_origine, source.adresseFlux), Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp))
+                Aide(stringResource(R.string.adresse_origine, origine), Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp))
                 Spacer(Modifier.height(24.dp))
             }
         }

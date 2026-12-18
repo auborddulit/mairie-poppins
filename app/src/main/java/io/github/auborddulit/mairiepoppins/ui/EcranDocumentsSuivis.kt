@@ -113,7 +113,7 @@ fun EcranDocumentsSuivis(reglages: Reglages, modele: AccueilModele = viewModel()
                 stringResource(R.string.onglet_documents), style = MaterialTheme.typography.headlineSmall, color = c.texte,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
             )
-            ChampRecherche(recherche) { recherche = it }
+            ChampRecherche(recherche, stringResource(R.string.documents_chercher)) { recherche = it }
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(top = 12.dp),
@@ -135,7 +135,7 @@ fun EcranDocumentsSuivis(reglages: Reglages, modele: AccueilModele = viewModel()
                             Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                                 liste.forEachIndexed { i, d ->
                                     if (i > 0) Separateur()
-                                    val nom = stringResource(d.source.nomCourt)
+                                    val nom = d.source.nomCourt.texte()
                                     val jour = d.dateDuTitre?.takeIf { it.jour != null && it.mois != null }?.let { t ->
                                         stringResource(R.string.document_jour, t.jour!!, Month.of(t.mois!!).getDisplayName(TextStyle.SHORT, l))
                                     }
@@ -170,29 +170,6 @@ private fun compte(n: Int, type: Rubrique?, recherche: String): String {
     return if (type == null) avecRecherche else stringResource(R.string.documents_du_type, stringResource(nomDeType(type)), avecRecherche)
 }
 
-@Composable
-private fun ChampRecherche(texte: String, onTexte: (String) -> Unit) {
-    val c = Kit.couleurs
-    val focus = LocalFocusManager.current
-    TextField(
-        value = texte, onValueChange = onTexte, singleLine = true,
-        placeholder = { Text(stringResource(R.string.documents_chercher), color = c.texteSecondaire) },
-        leadingIcon = { Icon(Loupe, contentDescription = null, tint = c.texteSecondaire) },
-        trailingIcon = if (texte.isEmpty()) null else {
-            { IconButton(onClick = { onTexte("") }) { Icon(Effacer, contentDescription = stringResource(R.string.documents_effacer), tint = c.texteSecondaire) } }
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { focus.clearFocus() }),
-        shape = RoundedCornerShape(24.dp),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = c.carte, unfocusedContainerColor = c.carte,
-            focusedIndicatorColor = c.carte, unfocusedIndicatorColor = c.carte,
-            focusedTextColor = c.texte, unfocusedTextColor = c.texte, cursorColor = c.accent,
-        ),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-    )
-}
-
 /** Recherche sans résultat (maquette 56). */
 @Composable
 private fun AucunResultat(recherche: String, type: Rubrique?) {
@@ -208,5 +185,3 @@ private fun AucunResultat(recherche: String, type: Rubrique?) {
     }
 }
 
-private val Loupe: ImageVector by lazy { Icones.trait("Loupe", "M4.5 10.5a6 6 0 1 0 12 0a6 6 0 1 0-12 0z", "M15 15l5 5") }
-private val Effacer: ImageVector by lazy { Icones.trait("Effacer", "M7 7l10 10M17 7L7 17") }

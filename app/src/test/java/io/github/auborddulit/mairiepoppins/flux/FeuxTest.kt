@@ -13,7 +13,7 @@ class FeuxTest {
 
     /** Le flux d'exemple, lu puis rangé comme le fait la vérification. */
     private fun annonces(): List<Annonce> {
-        val lues = LecteurFlux.lire(KXmlParser(), javaClass.getResourceAsStream("/flux/feux-66.xml")!!, Sources.FEUX_66.adresseFlux)
+        val lues = LecteurFlux.lire(KXmlParser(), javaClass.getResourceAsStream("/flux/feux-66.xml")!!, Sources.FEUX_66.adresseFlux!!)
         return Fusion.fusionner(emptyList(), id, lues, 1_784_300_000_000, premiereLecture = false)
     }
 

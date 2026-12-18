@@ -47,7 +47,7 @@ class AnnonceModele(application: Application, private val id: String) : AndroidV
             val a = services.depot.lire().annonces.firstOrNull { it.id == id } ?: return@launch
             if (!a.lue) services.depot.changer { m -> m.copy(annonces = m.annonces.map { if (it.id == id) it.copy(lue = true) else it }) }
             Notifications.retirer(getApplication(), listOf(id))
-            if (Sources.parId(a.source)?.fluxFabrique == true) {
+            if (Sources.parId(a.source)?.pageOrigine == true) {
                 if (a.textePage != null) _etat.update { it.copy(page = LecturePageEtat.LUE) } else lirePage()
             }
         }

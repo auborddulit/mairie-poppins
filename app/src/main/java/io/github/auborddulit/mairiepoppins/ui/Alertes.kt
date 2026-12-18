@@ -90,7 +90,9 @@ internal fun Precision(texte: String) = Aide(texte, Modifier.padding(start = 10.
 
 /** Les liens vers les sites officiels (titre, adresse), dans une carte, puis la source des données. */
 @Composable
-internal fun LiensEtSource(liens: List<Pair<String, String>>, source: String, ouvrir: OuvreurDeLiens) {
+internal fun LiensEtSource(tousLesLiens: List<Pair<String, String?>>, source: String, ouvrir: OuvreurDeLiens) {
+    // Une source du catalogue peut n'avoir pas de site : son lien n'est pas montré.
+    val liens = tousLesLiens.mapNotNull { (titre, adresse) -> adresse?.let { titre to it } }
     Spacer(Modifier.padding(top = 4.dp))
     Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
         liens.forEachIndexed { i, (titre, adresse) ->

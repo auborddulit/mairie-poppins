@@ -32,6 +32,7 @@ object Fusion {
                 vueLe = a?.vueLe ?: maintenant,
                 extrait = e.extrait, image = e.image, pdfs = e.pdfs,
                 lue = a?.lue ?: premiereLecture,
+                deDepart = a?.deDepart ?: premiereLecture,
                 texte = e.texte, texteComplet = e.complet, categories = e.categories, reperes = e.reperes,
                 // Le texte lu sur la page d'origine reste, tant que l'annonce pointe vers la même page.
                 textePage = a?.textePage?.takeIf { a.lien == e.lien },

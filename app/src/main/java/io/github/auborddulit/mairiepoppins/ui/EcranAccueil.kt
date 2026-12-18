@@ -101,6 +101,7 @@ fun EcranAccueil(
     onAnnonce: (String) -> Unit,
     onAgenda: () -> Unit = {},
     onDocuments: () -> Unit = {},
+    onSources: () -> Unit = {},
     modele: AccueilModele = viewModel(),
 ) {
     val etat by modele.etat.collectAsState()
@@ -167,7 +168,7 @@ fun EcranAccueil(
                 else -> ListeAnnonces(
                     etat, annonces, suivies, filtreActif, { filtre = it }, modele, ::ouvrir,
                     carteNotifications = carteNotifications, onAutoriser = ::autoriser, onPlusTard = reglages::oublierCarteNotifications,
-                    onAgenda = onAgenda, onDocuments = onDocuments,
+                    onAgenda = onAgenda, onDocuments = onDocuments, onSources = onSources,
                 )
             }
         }
@@ -190,11 +191,12 @@ private fun ColumnScope.ListeAnnonces(
     onPlusTard: () -> Unit,
     onAgenda: () -> Unit,
     onDocuments: () -> Unit,
+    onSources: () -> Unit,
 ) {
     val memoire = etat.memoire
     val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
-    // Le Fil : les annonces ; l'agenda et les séances du conseil datées sont dans l'onglet Agenda.
-    val visibles = filtrer(annonces, filtre).filterNot(Agenda::estEvenement)
+    val visibles = auFil(filtrer(annonces, filtre), maintenant)
+    val sansMairie = filtre == null && suivies.none { it.genre == Genre.MAIRIE }
     val aussi = if (filtre == null) aussiCetteSemaine(memoire, suivies, maintenant) else null
     val enEchec = if (etat.horsLigne) emptyList() else suivies.filter { memoire.sources[it.id]?.echec != null }
 
@@ -210,6 +212,8 @@ private fun ColumnScope.ListeAnnonces(
             if ((filtre == null || filtre == FILTRE_ALERTES) && alertes.isNotEmpty()) {
                 item(key = "alertes") { CarteAlertes(alertes, onOuvrir) }
             }
+            // Aucune mairie suivie (maquette 59) : « Ta commune ? » passé, ou toutes retirées.
+            if (sansMairie) item(key = "sans-mairie") { CarteSansMairie(onSources) }
             if (carteNotifications) item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
             if (etat.horsLigne) {
                 item(key = "hors-ligne") {
@@ -222,7 +226,7 @@ private fun ColumnScope.ListeAnnonces(
             }
             items(enEchec, key = { "echec-" + it.id }) { s ->
                 val e = memoire.sources[s.id]
-                val nom = stringResource(s.nom)
+                val nom = s.nom.texte()
                 Bandeau(
                     Icones.Alerte,
                     stringResource(if (e?.echec == Echec.FLUX_ILLISIBLE) R.string.flux_illisible else R.string.site_muet, nom),
@@ -230,7 +234,7 @@ private fun ColumnScope.ListeAnnonces(
                     onReessayer = modele::verifier,
                 )
             }
-            if (visibles.isEmpty()) item(key = "vide") { ListeVide(filtre == null) }
+            if (visibles.isEmpty() && !sansMairie) item(key = "vide") { ListeVide(filtre == null) }
             items(visibles, key = { it.id }) { a ->
                 val source = Sources.parId(a.source)
                 if (source != null) {
@@ -251,7 +255,20 @@ private fun ColumnScope.ListeAnnonces(
 /** La puce « Alertes » : toutes les sources d'alerte suivies (météo, feux, crues) ensemble. */
 internal const val FILTRE_ALERTES = "alertes"
 
-/** « Tout » (filtre nul) : les mairies et l'intercommunalité ; « Alertes » : les annonces des alertes ; sinon une source. */
+/** Une annonce déjà publiée quand on s'est mis à suivre sa source ne va dans le Fil que si elle a moins de 30 jours. */
+internal const val FIL_DE_DEPART: Long = 30L * 24 * 3600 * 1000
+
+/**
+ * Ce qui va dans le Fil : les annonces. L'agenda et les séances du conseil datées sont dans l'onglet Agenda ; un
+ * document (la rubrique « documents » du flux, avec son PDF) dans l'onglet Documents ; ce qui était déjà publié
+ * quand on s'est mis à suivre la source, seulement s'il a moins de 30 jours (premier suivi en douceur).
+ */
+internal fun auFil(annonces: List<Annonce>, maintenant: Long): List<Annonce> = annonces.filter { a ->
+    !Agenda.estEvenement(a) && !(a.reperes.rubrique == "documents" && a.pdfs.isNotEmpty()) &&
+        !(a.deDepart && maintenant - a.date > FIL_DE_DEPART)
+}
+
+/** « Tout » (filtre nul) : les mairies, l'intercommunalité et le territoire ; « Alertes » : les annonces des alertes ; sinon une source. */
 internal fun filtrer(annonces: List<Annonce>, filtre: String?): List<Annonce> = annonces.filter { a ->
     val alerte = Sources.parId(a.source)?.genre == Genre.ALERTE
     when (filtre) {
@@ -275,7 +292,7 @@ private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) ->
             item { Puce(stringResource(R.string.filtre_alertes), Icones.Alerte, filtre == FILTRE_ALERTES) { onFiltre(FILTRE_ALERTES) } }
         }
         items(autres, key = { it.id }) { s ->
-            Puce(stringResource(s.nomCourt), Icones.pour(s), filtre == s.id) { onFiltre(s.id) }
+            Puce(s.nomCourt.texte(), Icones.pour(s), filtre == s.id) { onFiltre(s.id) }
         }
     }
 }
@@ -322,7 +339,7 @@ private fun CarteAnnonce(
             RondSource(source)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(source.nom), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
+                Text(source.nom.texte(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
                 Text(dateDeCarte(a.date, maintenant), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
             }
             if (!a.lue) Pastille(stringResource(R.string.nouveau))
@@ -410,6 +427,31 @@ private fun CarteNotifications(onAutoriser: () -> Unit, onPlusTard: () -> Unit) 
             Spacer(Modifier.width(4.dp))
             Button(onClick = onAutoriser, colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.surAccent)) {
                 Text(stringResource(R.string.autoriser), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+/** Aucune mairie suivie (maquette 59) : « Choisir une commune » ouvre l'écran Sources. */
+@Composable
+private fun CarteSansMairie(onChoisir: () -> Unit) {
+    val c = Kit.couleurs
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(c.accentDoux), contentAlignment = Alignment.Center) {
+                Icon(Icones.Mairie, contentDescription = null, tint = c.texteAccentDoux, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(
+                stringResource(R.string.fil_sans_mairie_titre), style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Medium, color = c.texte,
+            )
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(stringResource(R.string.fil_sans_mairie_texte), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+            Button(onClick = onChoisir, colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = c.surAccent)) {
+                Text(stringResource(R.string.fil_sans_mairie_bouton), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

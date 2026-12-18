@@ -26,22 +26,26 @@ sealed interface Essai {
 
 /**
  * Va voir les sources, range ce qu'elles publient et note l'état de chacune.
- * [adresse] donne l'adresse à lire (celle d'origine ou celle choisie dans l'appli).
- * [adresseDocuments] donne celle du flux de documents (Fillols), s'il y en a un.
+ * [adresse] donne l'adresse du premier flux d'annonces (celle d'origine ou celle choisie dans l'appli) ; null pour
+ * une source qui ne publie que des documents. Ses autres flux d'annonces ([Source.autresFlux]) sont lus avec.
+ * [adressesDocuments] donne ses flux de documents.
  * [nouveauLecteurXml] : `Xml.newPullParser()` sur le téléphone.
  */
 class Verificateur(
     private val depot: Depot,
     private val telechargeur: Telechargeur,
     private val nouveauLecteurXml: () -> XmlPullParser,
-    private val adresse: (Source) -> String,
-    private val adresseDocuments: (Source) -> String? = { it.adresseDocuments },
+    private val adresse: (Source) -> String?,
+    private val adressesDocuments: (Source) -> List<String> = { it.adressesDocuments },
     private val horloge: () -> Long = System::currentTimeMillis,
 ) {
     suspend fun verifier(sources: List<Source>): Memoire = coroutineScope {
         val avant = depot.lire()
         val lectures = sources.map { s ->
-            async(Dispatchers.IO) { Triple(s, lire(adresse(s), avant.sources[s.id]), lireDocuments(s)) }
+            async(Dispatchers.IO) {
+                val documents = lireDocuments(s)
+                Triple(s, lireAnnonces(s, avant.sources[s.id], documents), documents)
+            }
         }.awaitAll()
         val maintenant = horloge()
         depot.changer { m ->
@@ -70,7 +74,25 @@ class Verificateur(
         return Essai.Reussi(adr, lecture.entrees.size)
     }
 
-    private fun appliquer(m: Memoire, s: Source, adr: String, lecture: Lecture, maintenant: Long): Memoire {
+    /**
+     * Les flux d'annonces de la source. Un seul : lu comme avant (sans retélécharger ce qui n'a pas changé). Plusieurs :
+     * tous relus, et ce qui a été lu est rangé (il suffit qu'un réponde). Aucun (que des documents) : la source répond
+     * si son flux de documents répond.
+     */
+    private fun lireAnnonces(s: Source, etat: EtatSource?, documents: List<EntreeLue>?): Lecture {
+        val flux = listOfNotNull(adresse(s)) + s.autresFlux
+        return when (flux.size) {
+            0 -> if (documents == null) Lecture.Ratee(Echec.SITE_MUET) else Lecture.Lue(emptyList(), null, null)
+            1 -> lire(flux[0], etat)
+            else -> {
+                val lues = flux.map { lire(it, null) }
+                val reussies = lues.filterIsInstance<Lecture.Lue>()
+                if (reussies.isEmpty()) lues.first() else Lecture.Lue(reussies.flatMap { it.entrees }, null, null)
+            }
+        }
+    }
+
+    private fun appliquer(m: Memoire, s: Source, adr: String?, lecture: Lecture, maintenant: Long): Memoire {
         val ancien = m.sources[s.id] ?: EtatSource()
         var annonces = m.annonces
         val etat = when (lecture) {
@@ -116,15 +138,17 @@ class Verificateur(
         }
     }
 
-    /** Le flux de documents de la source ; null s'il n'y en a pas ou s'il est illisible (on garde l'ancien). */
+    /** Les flux de documents de la source ; null s'il n'y en a pas, ou si aucun ne se lit (on garde les anciens). */
     private fun lireDocuments(s: Source): List<EntreeLue>? {
-        val adr = adresseDocuments(s) ?: return null
-        val r = telechargeur.telecharger(adr) as? Reponse.Recue ?: return null
-        return try {
-            LecteurFlux.lire(nouveauLecteurXml(), r.octets.inputStream(), adr)
-        } catch (_: FluxIllisible) {
-            null
+        val lus = adressesDocuments(s).map { adr ->
+            val r = telechargeur.telecharger(adr) as? Reponse.Recue ?: return@map null
+            try {
+                LecteurFlux.lire(nouveauLecteurXml(), r.octets.inputStream(), adr)
+            } catch (_: FluxIllisible) {
+                null
+            }
         }
+        return if (lus.all { it == null }) null else lus.filterNotNull().flatten()
     }
 
     companion object {

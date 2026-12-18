@@ -78,8 +78,6 @@
     <string name="pieces_jointes">Pièces jointes</string>
     <!-- Étape 4 : sources suivies -->
     <string name="section_sources">Sources suivies</string>
-    <string name="sources_aide">La cloche\u00A0: une notification par nouvelle annonce, ou rien.</string>
-    <string name="sources_aide_toucher">Touche une source pour ses infos et ses réglages.</string>
     <string name="me_prevenir">Me prévenir</string>
     <string name="me_prevenir_source">Me prévenir · %1$s</string>
     <string name="infos_pratiques">Infos pratiques</string>
@@ -328,4 +326,41 @@
     <string name="documents_aucun_pour">Aucun document pour «\u00A0%1$s\u00A0»</string>
     <string name="documents_aucun_du_type">Aucun document dans «\u00A0%1$s\u00A0»</string>
     <string name="documents_recherche_aide">La recherche se fait dans les titres des documents des sources suivies.</string>
+    <!-- Catalogue : écran Sources, « Ta commune ? », Fil sans mairie (maquettes 57 à 63) -->
+    <string name="groupe_territoire">Territoire</string>
+    <string name="groupe_tes_communes">Tes communes</string>
+    <string name="groupe_autres_communes">Autres communes · %1$d</string>
+    <string name="sources_chercher">Chercher une commune ou une source</string>
+    <plurals name="sources_resultats">
+        <item quantity="one">%d résultat</item>
+        <item quantity="many">%d résultats</item>
+        <item quantity="other">%d résultats</item>
+    </plurals>
+    <string name="sources_aucune">Aucune source pour «\u00A0%1$s\u00A0»</string>
+    <string name="ta_commune_titre">Ta commune\u00A0?</string>
+    <string name="ta_commune_texte">L\'appli suivra sa mairie, la CC Conflent Canigó et les alertes. On peut en choisir plusieurs.</string>
+    <string name="ta_commune_chercher">Chercher une commune</string>
+    <plurals name="communes_nombre">
+        <item quantity="one">%d commune</item>
+        <item quantity="many">%d communes</item>
+        <item quantity="other">%d communes</item>
+    </plurals>
+    <string name="ta_commune_aucune">Aucune commune pour «\u00A0%1$s\u00A0»</string>
+    <string name="ta_commune_hors_ligne">Pas de réseau</string>
+    <string name="ta_commune_hors_ligne_texte">Seules les communes déjà connues.</string>
+    <string name="ta_commune_aucune_choisie">Choisis au moins une commune</string>
+    <string name="ta_commune_choisie">Choisie\u00A0: %1$s</string>
+    <string name="ta_commune_choisies">Choisies\u00A0: %1$s</string>
+    <string name="ta_commune_suivre">Suivre cette commune</string>
+    <!-- Toujours deux communes ou plus : « Suivre cette commune » sert pour une seule. -->
+    <plurals name="ta_commune_suivre_plusieurs">
+        <item quantity="one">Suivre ces %d communes</item>
+        <item quantity="many">Suivre ces %d communes</item>
+        <item quantity="other">Suivre ces %d communes</item>
+    </plurals>
+    <string name="ta_commune_passer">Passer pour l\'instant</string>
+    <string name="ta_commune_aide">Tu pourras changer ce choix dans Réglages.</string>
+    <string name="fil_sans_mairie_titre">Aucune mairie suivie pour l\'instant</string>
+    <string name="fil_sans_mairie_texte">Choisis ta commune pour voir ici les annonces de sa mairie.</string>
+    <string name="fil_sans_mairie_bouton">Choisir une commune</string>
 </resources>

@@ -37,11 +37,14 @@ object Notifications {
     private fun groupe(source: Source) = "groupe-" + source.id
     private fun resume(source: Source) = "resume-" + source.id
 
-    /** Crée (ou renomme, si la langue a changé) le canal de chaque source. */
-    fun creerCanaux(contexte: Context) {
+    /**
+     * Crée (ou renomme, si la langue a changé) le canal de ces sources : celles à cloche active à l'ouverture, et
+     * celles qui ont quelque chose à dire. Pas de canal pour les dizaines de sources du catalogue jamais suivies.
+     */
+    fun creerCanaux(contexte: Context, sources: Collection<Source>) {
         val nm = contexte.getSystemService(NotificationManager::class.java) ?: return
-        Sources.TOUTES.forEach { s ->
-            nm.createNotificationChannel(NotificationChannel(canal(s), contexte.getString(s.nom), NotificationManager.IMPORTANCE_DEFAULT))
+        sources.forEach { s ->
+            nm.createNotificationChannel(NotificationChannel(canal(s), s.nom.texte(contexte.resources), NotificationManager.IMPORTANCE_DEFAULT))
         }
     }
 
@@ -67,16 +70,16 @@ object Notifications {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(contexte, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
-        creerCanaux(contexte)
         val messages = annonces.mapNotNull { a ->
             val s = Sources.parId(a.source) ?: return@mapNotNull null
             Message(a.id, s, Rubriques.annonce(s, a), a.titre, a.vueLe, ouvrir(contexte, a.id))
         } + documents.map { (s, d) ->
             Message(etiquetteDocument(d), s, Rubriques.document(s, d), d.titre, d.date, ouvrirDocuments(contexte, s))
         }
+        creerCanaux(contexte, messages.map { it.source }.toSet())
         val nm = NotificationManagerCompat.from(contexte)
         messages.groupBy { it.source }.forEach { (source, liste) ->
-            val nom = contexte.getString(source.nom)
+            val nom = source.nom.texte(contexte.resources)
             // Compté avant d'envoyer : Android peut tarder à lister les notifications qu'on vient d'envoyer.
             val total = actives(contexte, source, sauf = liste.map { it.tag }.toSet()) + liste.size
             liste.forEach { m ->
@@ -124,7 +127,7 @@ object Notifications {
         if (ids.isEmpty()) return
         val nm = NotificationManagerCompat.from(contexte)
         ids.forEach { nm.cancel(it, NUMERO) }
-        Sources.TOUTES.forEach { s ->
+        Sources.toutes.forEach { s ->
             if (actives(contexte, s, sauf = ids.toSet()) == 0) nm.cancel(resume(s), NUMERO)
         }
     }

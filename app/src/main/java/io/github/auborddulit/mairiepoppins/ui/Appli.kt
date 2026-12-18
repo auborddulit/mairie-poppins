@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.toMutableStateList
 import io.github.auborddulit.kit.KitTheme
+import io.github.auborddulit.mairiepoppins.Adresses
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.sitesDesSources
@@ -65,6 +66,12 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
             pagesAOuvrir.value = null
         }
 
+        // Premier lancement : « Ta commune ? » avant tout le reste (jamais pour qui avait déjà l'appli).
+        if (!reglages.premierChoixFait) {
+            EcranTaCommune(onChoix = reglages::choisirCommunes)
+            return@KitTheme
+        }
+
         val haut = pile.last()
         when (haut.ecran) {
             Ecran.ACCUEIL -> EcranPrincipal(
@@ -72,6 +79,7 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
                 onReglages = { ouvrir(Ecran.REGLAGES) },
                 onAnnonce = { id -> ouvrir(Page(Ecran.ANNONCE, id)) },
                 onPasses = { ouvrir(Ecran.EVENEMENTS_PASSES) },
+                onSources = { ouvrir(Ecran.SOURCES) },
             )
             Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
             Ecran.ANNONCE -> EcranAnnonce(
@@ -90,7 +98,10 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
             Ecran.DOCUMENTS -> EcranDocuments(id = haut.cle.orEmpty(), onRetour = ::retour)
             Ecran.ADRESSE_FLUX -> EcranAdresseFlux(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
             Ecran.A_PROPOS -> EcranAPropos(
-                sitesDesSources = sitesDesSources(Sources.TOUTES.flatMap { listOfNotNull(reglages.adresseFlux(it), it.adresseDocuments) }),
+                sitesDesSources = sitesDesSources(
+                    reglages.sourcesAVerifier().flatMap { listOfNotNull(reglages.adresseFlux(it)) + it.autresFlux + it.adressesDocuments } +
+                        Adresses.CATALOGUE,
+                ),
                 onRetour = ::retour, onQuoiDeNeuf = { ouvrir(Ecran.QUOI_DE_NEUF) },
             )
             Ecran.QUOI_DE_NEUF -> EcranQuoiDeNeuf(onRetour = ::retour)

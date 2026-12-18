@@ -161,7 +161,7 @@ private fun Tete(a: Annonce, source: Source?, onSource: (String) -> Unit) {
         }
         Column {
             if (source != null) {
-                Text(stringResource(source.nom), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
+                Text(source.nom.texte(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
             }
             Text(dateLongue(a.date, System.currentTimeMillis()), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
         }
@@ -207,7 +207,7 @@ private fun Corps(a: Annonce, source: Source?, page: LecturePageEtat, onReessaye
                 Bandeau(Icones.Alerte, stringResource(R.string.texte_introuvable_titre), stringResource(R.string.texte_introuvable, site), null)
             LecturePageEtat.INUTILE, LecturePageEtat.LUE -> Unit
         }
-        if (source?.fluxFabrique != true && !a.texteComplet && finitCoupe(paragraphes)) {
+        if (source?.pageOrigine != true && !a.texteComplet && finitCoupe(paragraphes)) {
             Text(stringResource(R.string.suite_sur, site), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire)
         }
     }
