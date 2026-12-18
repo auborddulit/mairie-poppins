@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Flux des feux de flux-conflent, à la forme de ses essais (valeurs inventées, saison 2026). -->
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Feux de forêt · Pyrénées-Orientales</title>
+    <link>https://www.risque-prevention-incendie.fr/pyrenees-orientales</link>
+    <description>Danger de feux de forêt dans les Pyrénées-Orientales (Météo des forêts, à partir de « modéré ») et accès au massif du Conflent (interdictions orange et rouge), en saison (non officiel). Sources : Météo-France, préfecture des Pyrénées-Orientales, Licence Ouverte.</description>
+    <language>fr</language>
+    <atom:link href="https://auborddulit.github.io/flux-conflent/feux-66.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Fri, 17 Jul 2026 15:47:12 +0000</lastBuildDate>
+    <item>
+      <title>Massif du Conflent : véhicules interdits sur les pistes demain (samedi 18 juillet)</title>
+      <link>https://www.risque-prevention-incendie.fr/pyrenees-orientales</link>
+      <guid isPermaLink="false">feux-66-massif-2-20260718</guid>
+      <pubDate>Fri, 17 Jul 2026 15:47:10 +0000</pubDate>
+      <category>Feux de forêt</category>
+      <description>Massif du Conflent, prévu le 18/07/2026. Risque élevé : véhicules à moteur interdits sur les pistes non revêtues du massif (sauf propriétaires et ayants droit) ; matériels pouvant faire des étincelles de 6 h à 13 h seulement. Seule la zone forestière est concernée. Source : préfecture des Pyrénées-Orientales, carte d'accès aux massifs forestiers.</description>
+    </item>
+    <item>
+      <title>Danger de feux : élevé demain (samedi 18 juillet)</title>
+      <link>https://meteofrance.com/meteo-des-forets</link>
+      <guid isPermaLink="false">feux-66-danger-3-20260718</guid>
+      <pubDate>Fri, 17 Jul 2026 15:47:10 +0000</pubDate>
+      <category>Feux de forêt</category>
+      <description>Pyrénées-Orientales : danger de feux de forêt élevé (orange), prévu du 18/07/2026 au 19/07/2026. Source : Météo-France, Météo des forêts du 17/07/2026 à 17 h 02.</description>
+    </item>
+    <item>
+      <title>Danger de feux : modéré aujourd'hui (vendredi 17 juillet)</title>
+      <link>https://meteofrance.com/meteo-des-forets</link>
+      <guid isPermaLink="false">feux-66-danger-2-20260716</guid>
+      <pubDate>Wed, 15 Jul 2026 15:47:05 +0000</pubDate>
+      <category>Feux de forêt</category>
+      <description>Pyrénées-Orientales : danger de feux de forêt modéré (jaune), prévu du 16/07/2026 au 17/07/2026. Source : Météo-France, Météo des forêts du 15/07/2026 à 17 h.</description>
+    </item>
+  </channel>
+</rss>
