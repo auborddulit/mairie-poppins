@@ -1,0 +1,90 @@
+package io.github.auborddulit.mairiepoppins.flux
+
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
+
+/** Un événement de l'agenda : une annonce de la rubrique « agenda » (ou une séance du conseil datée), et ses jours. */
+data class Evenement(val annonce: Annonce, val debut: LocalDate, val fin: LocalDate)
+
+/** Les groupes de l'agenda (maquette 50). */
+enum class Periode { CETTE_SEMAINE, SEMAINE_PROCHAINE, PLUS_TARD }
+
+/**
+ * L'agenda (choix du 18 décembre 2026) : rangé par date de l'événement, et non de publication.
+ * Les flux fabriqués de flux-conflent écrivent cette date en tête du texte : « Le 26/12/2026. » ou
+ * « Du 15/12/2026 au 15/01/2027. ». Sans elle, c'est le jour de publication.
+ */
+object Agenda {
+    private val LE = Regex("""^\s*Le (\d{1,2})/(\d{1,2})/(\d{4})\b""")
+    private val DU_AU = Regex("""^\s*Du (\d{1,2})/(\d{1,2})/(\d{4}) au (\d{1,2})/(\d{1,2})/(\d{4})\b""")
+
+    /** Les événements passés restent dans l'appli trois mois (maquette 51). */
+    const val MOIS_PASSES = 3L
+
+    /** Va dans l'agenda (et non dans le Fil) : la rubrique agenda, ou une séance du conseil dont la date est donnée. */
+    fun estEvenement(a: Annonce): Boolean {
+        val s = Sources.parId(a.source) ?: return false
+        return when (Rubriques.annonce(s, a)) {
+            Rubrique.AGENDA -> true
+            Rubrique.CONSEIL -> jours(a.extrait) != null
+            else -> false
+        }
+    }
+
+    /** Les jours écrits en tête du texte ; null s'il n'y en a pas (ou s'ils sont impossibles). */
+    fun jours(texte: String): Pair<LocalDate, LocalDate>? {
+        DU_AU.find(texte)?.let { m ->
+            val (j1, m1, a1, j2, m2, a2) = m.destructured
+            val debut = date(a1, m1, j1) ?: return null
+            val fin = date(a2, m2, j2) ?: return null
+            return if (fin < debut) null else debut to fin
+        }
+        LE.find(texte)?.let { m ->
+            val (j, mo, an) = m.destructured
+            val d = date(an, mo, j) ?: return null
+            return d to d
+        }
+        return null
+    }
+
+    private fun date(an: String, mois: String, jour: String): LocalDate? =
+        runCatching { LocalDate.of(an.toInt(), mois.toInt(), jour.toInt()) }.getOrNull()
+
+    fun evenement(a: Annonce, zone: ZoneId = ZoneId.systemDefault()): Evenement {
+        val (debut, fin) = jours(a.extrait) ?: Instant.ofEpochMilli(a.date).atZone(zone).toLocalDate().let { it to it }
+        return Evenement(a, debut, fin)
+    }
+
+    /** À venir (ou en cours) : du plus proche au plus lointain ; un événement commencé compte pour aujourd'hui. */
+    fun aVenir(annonces: List<Annonce>, aujourdhui: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<Evenement> =
+        annonces.filter(::estEvenement).map { evenement(it, zone) }.filter { it.fin >= aujourdhui }
+            .sortedWith(compareBy<Evenement> { maxOf(it.debut, aujourdhui) }.thenBy { it.annonce.titre })
+
+    /** Passés depuis moins de trois mois : du plus récent au plus ancien. */
+    fun passes(annonces: List<Annonce>, aujourdhui: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<Evenement> {
+        val limite = aujourdhui.minusMonths(MOIS_PASSES)
+        return annonces.filter(::estEvenement).map { evenement(it, zone) }.filter { it.fin < aujourdhui && it.fin >= limite }
+            .sortedWith(compareByDescending<Evenement> { it.debut }.thenBy { it.annonce.titre })
+    }
+
+    /** Cette semaine (jusqu'à dimanche), la semaine prochaine, ou plus tard. */
+    fun periode(e: Evenement, aujourdhui: LocalDate): Periode {
+        val jour = maxOf(e.debut, aujourdhui)
+        val dimanche = aujourdhui.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
+        return when {
+            jour <= dimanche -> Periode.CETTE_SEMAINE
+            jour <= dimanche.plusWeeks(1) -> Periode.SEMAINE_PROCHAINE
+            else -> Periode.PLUS_TARD
+        }
+    }
+
+    fun parPeriode(evenements: List<Evenement>, aujourdhui: LocalDate): Map<Periode, List<Evenement>> =
+        evenements.groupBy { periode(it, aujourdhui) }.toSortedMap()
+
+    fun parMois(evenements: List<Evenement>): Map<YearMonth, List<Evenement>> =
+        evenements.groupBy { YearMonth.from(it.debut) }
+}
