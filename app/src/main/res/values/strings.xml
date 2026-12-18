@@ -247,4 +247,29 @@
     <string name="feux_meteo_des_forets">Forest weather</string>
     <string name="donnees_feux_titre">Forest fires: Météo-France and the prefecture</string>
     <string name="donnees_feux_texte">Forest weather and massif access in the Pyrénées-Orientales, under the Licence Ouverte</string>
+
+    <string name="source_meteo">Weather warning</string>
+    <string name="source_meteo_court">Weather</string>
+    <string name="meteo_vigilance">%1$s %2$s warning</string>
+    <string name="meteo_jaune">Yellow</string>
+    <string name="meteo_orange">Orange</string>
+    <string name="meteo_rouge">Red</string>
+    <string name="meteo_vent">wind</string>
+    <string name="meteo_pluie">rain-flood</string>
+    <string name="meteo_orages">thunderstorm</string>
+    <string name="meteo_crues">flood</string>
+    <string name="meteo_neige">snow-ice</string>
+    <string name="meteo_canicule">heatwave</string>
+    <string name="meteo_froid">extreme cold</string>
+    <string name="meteo_avalanches">avalanche</string>
+    <string name="meteo_vagues">waves-submersion</string>
+    <string name="meteo_aujourdhui">Today</string>
+    <string name="meteo_demain">Tomorrow</string>
+    <string name="meteo_jour_plages">%1$s · %2$s</string>
+    <string name="meteo_rien">No warning</string>
+    <string name="meteo_rien_detail">Neither today nor tomorrow (green)</string>
+    <string name="meteo_sources">Source: Météo-France, Licence Ouverte 2.0, via flux-conflent, rebuilt 4 times a day.</string>
+    <string name="voir_sur_meteo_france">View on Météo-France</string>
+    <string name="donnees_meteo_titre">Weather warning: Météo-France</string>
+    <string name="donnees_meteo_texte">Warnings for the Pyrénées-Orientales, under the Licence Ouverte 2.0</string>
 </resources>

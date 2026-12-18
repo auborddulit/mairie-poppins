@@ -123,8 +123,11 @@ fun EcranSource(
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 if (alerte) {
                     // Crues (maquettes 36 et 37) et feux (39 et 40) : ni fiche dans l'annuaire ni documents.
-                    if (source.alerte == TypeAlerte.FEUX) SectionFeux(source, etat.annonces, maintenant, ouvrir, onAnnonce)
-                    else SectionCrues(source, etat.annonces, maintenant, ouvrir, onAnnonce)
+                    when (source.alerte) {
+                        TypeAlerte.FEUX -> SectionFeux(source, etat.annonces, maintenant, ouvrir, onAnnonce)
+                        TypeAlerte.METEO -> SectionMeteo(source, etat.annonces, maintenant, ouvrir, onAnnonce)
+                        else -> SectionCrues(source, etat.annonces, maintenant, ouvrir, onAnnonce)
+                    }
                 } else {
                     TitreSection(stringResource(R.string.infos_pratiques))
                     Infos(source, etat, maintenant, ouvrir, onReessayer = { modele.lireInfos() })
