@@ -212,6 +212,7 @@ MONTAGNE = '<path d="M2.5 19.5l6.5-10 3.5 5 2.5-3.5 6.5 8.5z"/><path d="M7 12.6l
 IMAGE = '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 2.5-2 4.5 3.5"/>'
 HORS_LIGNE = '<path d="M7 18h10.5a3.5 3.5 0 0 0 .6-6.95A5.5 5.5 0 0 0 7.6 9.2 4.4 4.4 0 0 0 7 18z"/><path d="M4 4l16 16"/>'
 ALERTE = '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.1"/>'
+FLAMME = '<path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.9 1.6 1.2 2.9 1.1 4.2 1.7-1.3 2.9-3.6 2.7-7.2 3.2 2.3 5.6 6 5.6 10.6 0 4-2.7 6.9-6.5 6.9z"/><path d="M12 21c-1.7 0-2.8-1.2-2.8-2.8 0-1.8 1.6-2.7 2.3-4.3 1.6 1.2 3.3 2.5 3.3 4.4 0 1.6-1.1 2.7-2.8 2.7z"/>'
 
 
 def dessin(s, chemins, x, y, color, size=24, sw=1.8):
@@ -220,10 +221,10 @@ def dessin(s, chemins, x, y, color, size=24, sw=1.8):
           f'stroke-linecap="round" stroke-linejoin="round">{chemins}</g>')
 
 
-def puces(s, y, choisie=0, crues=False):
+def puces(s, y, choisie=0, crues=False, feux=False):
     c = s.c
     x = 16
-    liste = [("Tout", None)] + ([("Crues", ALERTE)] if crues else []) + [("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]
+    liste = [("Tout", None)] + ([("Feux", FLAMME)] if feux else []) + ([("Crues", ALERTE)] if crues else []) + [("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]
     for i, (nom, ic) in enumerate(liste):
         w = len(nom) * 8 + (40 if ic or i == choisie else 28) + 6
         if i == choisie:
@@ -876,6 +877,82 @@ def source_crues(th, vigilance=True):
     return s
 
 
+# ----- Étape 7 : feux de forêt
+
+def accueil_feux(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118, feux=True)
+    y = bandeau(s, 168, FLAMME, ["Massif du Conflent en orange", "Véhicules interdits sur les pistes · demain"], "Voir", fort=True)
+    y = carte(s, y, "Feux de forêt", "Aujourd'hui, 17:47", ["Massif du Conflent : véhicules", "interdits sur les pistes demain"],
+              ["Massif du Conflent, prévu le 18/07/2026.", "Risque élevé : véhicules à moteur interdits…"],
+              nouveau=True, mairie=False, icone=FLAMME)
+    y = carte(s, y, "Feux de forêt", "Hier, 17:47", ["Danger de feux : modéré demain", "(vendredi 17 juillet)"],
+              ["Pyrénées-Orientales : danger de feux de", "forêt modéré (jaune), prévu le 17/07/2026."],
+              mairie=False, icone=FLAMME)
+    s.rect(0, 806, W, 109, 0, c.bg)
+    s.add(t(206, 828, "Vérifié aujourd'hui à 18:00", 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 848, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    s.navpill()
+    return s
+
+
+def source_feux(th, saison=True):
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Feux de forêt", saison)
+    s.section(128, "En ce moment")
+    y = 140
+    if saison:
+        s.rect(16, y, 380, 152, 16, c.card)
+        s.add(f'<circle cx="50" cy="{y + 36}" r="18" fill="{c.soft}"/>')
+        dessin(s, FLAMME, 38, y + 24, c.softText)
+        s.add(t(80, y + 32, "Massif du Conflent en orange", 16, c.text, 500))
+        s.add(t(80, y + 51, "Véhicules interdits sur les pistes · demain", 13, c.muted))
+        s.sep(y + 76)
+        s.add(f'<circle cx="50" cy="{y + 112}" r="18" fill="{c.soft}"/>')
+        dessin(s, FLAMME, 38, y + 100, c.softText)
+        s.add(t(80, y + 108, "Danger de feux élevé", 16, c.text, 500))
+        s.add(t(80, y + 127, "du 18 juil. au 19 juil. · Météo-France", 13, c.muted))
+        y += 152
+        s.add(t(26, y + 22, "Risque élevé : véhicules à moteur interdits sur les", 12.5, c.muted))
+        s.add(t(26, y + 40, "pistes non revêtues du massif ; matériels pouvant", 12.5, c.muted))
+        s.add(t(26, y + 58, "faire des étincelles de 6 h à 13 h seulement.", 12.5, c.muted))
+        y += 74
+    else:
+        s.rect(16, y, 380, 76, 16, c.card)
+        s.add(f'<circle cx="50" cy="{y + 38}" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
+        dessin(s, FLAMME, 38, y + 26, c.text)
+        s.add(t(80, y + 34, "Rien à signaler", 16, c.text, 500))
+        s.add(t(80, y + 53, "Ni danger élevé, ni massif fermé", 13, c.muted))
+        y += 76
+        s.add(t(26, y + 22, "Hors saison, de mi-septembre à mai, les sources", 12.5, c.muted))
+        s.add(t(26, y + 40, "ne publient rien.", 12.5, c.muted))
+        y += 56
+    s.add(t(26, y + 4, "Sources : Météo-France et préfecture, Licence", 12.5, c.muted))
+    s.add(t(26, y + 22, "Ouverte, par flux-conflent, refait 4 fois par jour.", 12.5, c.muted))
+    y += 38
+    y = lignes_carte(s, y, [(None, "Carte d'accès aux massifs", "risque-prevention-incendie.fr", None, True),
+                            (None, "Météo des forêts", "meteofrance.com", None, True)], 64)
+    if saison:
+        y += 32
+        s.section(y, "Derniers changements")
+        y = lignes_carte(s, y + 12, [(FLAMME, "Massif du Conflent : véhicules…", "Aujourd'hui, 17:47", None, True),
+                                     (FLAMME, "Danger de feux : élevé demain", "Aujourd'hui, 17:47", None, True)], 60)
+    y += 32
+    s.section(y, "Cette source")
+    y += 12
+    s.rect(16, y, 380, 132, 16, c.card)
+    s.add(t(32, y + 38, "Suivre sur l'accueil", 16, c.text))
+    s.switch(328, y + 16, True)
+    s.sep(y + 64)
+    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
+    s.add(t(32, y + 114, "auborddulit.github.io/flux-conflent/feux-66.xml", 13, c.muted))
+    dessin(s, CHEVRON, 360, y + 86, c.faded)
+    s.rect(0, 880, W, 35, 0, c.bg)
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -907,7 +984,10 @@ def main():
               ("34-sources", sources),
               ("35-accueil-crues", accueil_crues),
               ("36-source-crues", source_crues),
-              ("37-source-crues-vert", lambda th: source_crues(th, False))]
+              ("37-source-crues-vert", lambda th: source_crues(th, False)),
+              ("38-accueil-feux", accueil_feux),
+              ("39-source-feux", source_feux),
+              ("40-source-feux-hors-saison", lambda th: source_feux(th, False))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
