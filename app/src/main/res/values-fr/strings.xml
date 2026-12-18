@@ -76,4 +76,66 @@
     <string name="envoi_pdf_texte">Le site qui les publie · seulement quand tu touches un document.</string>
     <string name="piece_jointe">Pièce jointe</string>
     <string name="pieces_jointes">Pièces jointes</string>
+    <!-- Étape 4 : sources suivies -->
+    <string name="section_sources">Sources suivies</string>
+    <string name="sources_aide">La cloche\u00A0: une notification par nouvelle annonce, ou rien.</string>
+    <string name="sources_aide_toucher">Touche une source pour ses infos et ses réglages.</string>
+    <string name="me_prevenir">Me prévenir</string>
+    <string name="me_prevenir_source">Me prévenir · %1$s</string>
+    <string name="infos_pratiques">Infos pratiques</string>
+    <string name="appeler">Appeler</string>
+    <string name="ecrire">Écrire</string>
+    <string name="carte">Carte</string>
+    <string name="infos_source">Source\u00A0: Service-Public.gouv.fr / DILA · vérifié le %1$s</string>
+    <string name="infos_lecture">Lecture de l\'annuaire…</string>
+    <string name="infos_annuaire_texte">Les infos pratiques viennent de l\'annuaire du service public.</string>
+    <string name="annuaire_muet">L\'annuaire ne répond pas</string>
+    <string name="infos_introuvables">Pas de fiche pour cette source dans l\'annuaire du service public.</string>
+    <string name="documents_publies">Documents publiés</string>
+    <string name="documents_aucun">Aucun PDF dans les annonces de cette source pour l\'instant.</string>
+    <string name="pdf_date">PDF · %1$s</string>
+    <string name="cette_source">Cette source</string>
+    <string name="suivre_accueil">Suivre sur l\'accueil</string>
+    <string name="adresse_flux">Adresse du flux</string>
+    <string name="source_ignoree">Ni suivie ni cloche\u00A0: l\'appli ne va plus voir cette source.</string>
+    <string name="ouvrir_source">Ouvrir la source</string>
+    <string name="adresse_flux_aide">Un flux RSS ou Atom. L\'appli le lit pour le tester avant d\'enregistrer l\'adresse.</string>
+    <string name="enregistrer_tester">Enregistrer et tester</string>
+    <string name="test_en_cours">Test en cours…</string>
+    <string name="retablir_origine">Rétablir l\'adresse d\'origine</string>
+    <string name="adresse_origine">Adresse d\'origine\u00A0: %1$s</string>
+    <string name="pas_un_flux_titre">Ce n\'est pas un flux</string>
+    <string name="pas_un_flux_texte">La page répond, mais ce n\'est ni du RSS ni de l\'Atom. Rien n\'a été enregistré.</string>
+    <string name="adresse_incorrecte_titre">Adresse incorrecte</string>
+    <string name="adresse_incorrecte_texte">Écris une adresse web, par exemple https://exemple.fr/flux.xml. Rien n\'a été enregistré.</string>
+    <string name="adresse_muette_titre">Le site ne répond pas</string>
+    <string name="adresse_muette_texte">Rien n\'a été trouvé à cette adresse. Rien n\'a été enregistré.</string>
+    <string name="adresse_hors_ligne_texte">Il faut du réseau pour tester l\'adresse. Rien n\'a été enregistré.</string>
+    <string name="adresse_retablie">Adresse d\'origine rétablie.</string>
+    <string name="aucune_source_titre">Aucune source suivie</string>
+    <string name="aucune_source_texte">Choisis les sources à suivre sur l\'accueil dans Réglages.</string>
+    <string name="envoi_annuaire_titre">L\'annuaire du service public</string>
+    <string name="envoi_annuaire_texte">%1$s · pour les infos pratiques d\'une source, quand tu ouvres son écran (au plus une fois par semaine).</string>
+    <string name="donnees_annuaire_titre">Infos pratiques\u00A0: Service-Public.gouv.fr / DILA</string>
+    <string name="donnees_annuaire_texte">Annuaire de l\'administration, sous Licence Ouverte 2.0</string>
+    <string name="horaires_et">et</string>
+    <string name="horaires_du_au">du %1$s au %2$s</string>
+    <string name="horaires_heure_pile">%1$d\u00A0h</string>
+    <string name="horaires_heure_minutes">%1$d\u00A0h\u00A0%2$02d</string>
+    <string name="horaires_intervalle">%1$s – %2$s</string>
+    <plurals name="voir_documents">
+        <item quantity="one">Voir le %d document</item>
+        <item quantity="many">Voir les %d documents</item>
+        <item quantity="other">Voir les %d documents</item>
+    </plurals>
+    <plurals name="documents_compte">
+        <item quantity="one">%1$s · %2$d document</item>
+        <item quantity="many">%1$s · %2$d documents</item>
+        <item quantity="other">%1$s · %2$d documents</item>
+    </plurals>
+    <plurals name="adresse_enregistree">
+        <item quantity="one">Adresse enregistrée\u00A0: %d annonce lue.</item>
+        <item quantity="many">Adresse enregistrée\u00A0: %d annonces lues.</item>
+        <item quantity="other">Adresse enregistrée\u00A0: %d annonces lues.</item>
+    </plurals>
 </resources>

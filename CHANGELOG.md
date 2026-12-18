@@ -15,6 +15,11 @@
 - Le texte entier des annonces de Fillols est lu sur fillols.fr, puis gardé pour être relu sans réseau.
 - Les PDF se téléchargent au toucher et s'ouvrent dans le lecteur de PDF du téléphone.
 - Partager une annonce : son titre et son lien.
+- Réglages : les sources suivies, chacune avec sa cloche (les notifications arriveront ensuite).
+- Écran de chaque source : horaires, téléphone, e-mail et adresse, lus dans l'annuaire du service public.
+- Documents publiés par chaque source, dont tous les PDF de fillols.fr.
+- « Suivre sur l'accueil » : une source peut quitter l'accueil sans être oubliée.
+- L'adresse du flux de chaque source peut être changée, testée, puis rétablie.
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -29,3 +34,8 @@
 - The full text of Fillols notices is read on fillols.fr, then kept to be read again offline.
 - PDFs download when tapped and open in the phone’s PDF reader.
 - Share a notice: its title and link.
+- Settings: the followed sources, each with its bell (notifications will come next).
+- Screen for each source: opening hours, phone, email and address, read from the French public service directory.
+- Documents published by each source, including all the PDFs from fillols.fr.
+- “Show on the home screen”: a source can leave the home screen without being forgotten.
+- The feed address of each source can be changed, tested, then restored.

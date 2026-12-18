@@ -2,11 +2,15 @@ package io.github.auborddulit.mairiepoppins
 
 import android.content.Context
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.mairiepoppins.flux.Source
+import io.github.auborddulit.mairiepoppins.flux.Sources
+import io.github.auborddulit.mairiepoppins.flux.sourcesAVerifier
 
 /** Accent par défaut : Prune (écart voulu avec le guide du kit, qui dit « Système » ; voir le cahier des charges, § 5). */
 val ACCENT_PAR_DEFAUT = Accent.PRUNE
@@ -17,10 +21,7 @@ val ACCENT_PAR_DEFAUT = Accent.PRUNE
  */
 fun accentDepuisCle(cle: String?): Accent = if (cle == null) ACCENT_PAR_DEFAUT else Accent.depuisCle(cle)
 
-/**
- * Adresse du flux à lire : celle choisie dans l'appli s'il y en a une, sinon celle d'origine.
- * (L'écran pour la changer arrive à l'étape 4 ; la mémoire est prête dès maintenant.)
- */
+/** Adresse du flux à lire : celle choisie dans l'appli (écran « Adresse du flux ») s'il y en a une, sinon celle d'origine. */
 fun adresseALire(enregistree: String?, source: Source): String =
     enregistree?.trim()?.takeIf { it.isNotEmpty() } ?: source.adresseFlux
 
@@ -39,25 +40,63 @@ class Reglages(context: Context) {
 
     fun changerTheme(mode: ModeTheme) {
         theme = mode
-        prefs.edit().putString(CLE_THEME, mode.cle).apply()
+        prefs.edit { putString(CLE_THEME, mode.cle) }
     }
 
     fun changerAccent(choix: Accent) {
         accent = choix
-        prefs.edit().putString(CLE_ACCENT, choix.cle).apply()
+        prefs.edit { putString(CLE_ACCENT, choix.cle) }
     }
 
+    // Suivie sur l'accueil, et cloche (« Me prévenir ») : oui par défaut pour chaque source.
+    private val suivies = mutableStateMapOf<String, Boolean>().apply {
+        Sources.TOUTES.forEach { put(it.id, prefs.getBoolean(CLE_SUIVIE + it.id, true)) }
+    }
+    private val cloches = mutableStateMapOf<String, Boolean>().apply {
+        Sources.TOUTES.forEach { put(it.id, prefs.getBoolean(CLE_CLOCHE + it.id, true)) }
+    }
+    private val adresses = mutableStateMapOf<String, String>().apply {
+        Sources.TOUTES.forEach { s -> prefs.getString(CLE_ADRESSE + s.id, null)?.let { put(s.id, it) } }
+    }
+
+    /** Ses annonces et sa puce sont sur l'accueil. */
+    fun suivie(source: Source): Boolean = suivies[source.id] ?: true
+
+    fun changerSuivie(source: Source, oui: Boolean) {
+        suivies[source.id] = oui
+        prefs.edit { putBoolean(CLE_SUIVIE + source.id, oui) }
+    }
+
+    /** « Me prévenir » : une notification par nouvelle annonce (les notifications arrivent à l'étape 5). */
+    fun cloche(source: Source): Boolean = cloches[source.id] ?: true
+
+    fun changerCloche(source: Source, oui: Boolean) {
+        cloches[source.id] = oui
+        prefs.edit { putBoolean(CLE_CLOCHE + source.id, oui) }
+    }
+
+    /** Les sources suivies sur l'accueil. */
+    fun sourcesSuivies(): List<Source> = Sources.TOUTES.filter(::suivie)
+
+    /** Les sources que l'appli va voir : suivies, ou à cloche active. */
+    fun sourcesAVerifier(): List<Source> = sourcesAVerifier(Sources.TOUTES, ::suivie, ::cloche)
+
     /** Adresse du flux à lire pour [source]. */
-    fun adresseFlux(source: Source): String = adresseALire(prefs.getString(CLE_ADRESSE + source.id, null), source)
+    fun adresseFlux(source: Source): String = adresseALire(adresses[source.id], source)
+
+    /** L'adresse du flux a été changée dans l'appli. */
+    fun adresseChangee(source: Source): Boolean = adresseFlux(source) != source.adresseFlux
 
     /** Remplace l'adresse du flux de [source]. */
     fun changerAdresseFlux(source: Source, adresse: String) {
-        prefs.edit().putString(CLE_ADRESSE + source.id, adresse.trim()).apply()
+        adresses[source.id] = adresse.trim()
+        prefs.edit { putString(CLE_ADRESSE + source.id, adresse.trim()) }
     }
 
     /** Revient à l'adresse d'origine du flux de [source]. */
     fun retablirAdresseFlux(source: Source) {
-        prefs.edit().remove(CLE_ADRESSE + source.id).apply()
+        adresses.remove(source.id)
+        prefs.edit { remove(CLE_ADRESSE + source.id) }
     }
 
     private companion object {
@@ -65,5 +104,7 @@ class Reglages(context: Context) {
         const val CLE_THEME = "theme"
         const val CLE_ACCENT = "accent"
         const val CLE_ADRESSE = "adresse_flux_"
+        const val CLE_SUIVIE = "suivie_"
+        const val CLE_CLOCHE = "cloche_"
     }
 }

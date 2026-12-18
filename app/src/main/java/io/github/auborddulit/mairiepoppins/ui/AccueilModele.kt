@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.mairiepoppins.Services
 import io.github.auborddulit.mairiepoppins.flux.Fusion
 import io.github.auborddulit.mairiepoppins.flux.Memoire
-import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.connexionDisponible
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,9 +44,11 @@ class AccueilModele(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Va voir les sources (« Vérifier maintenant », « Réessayer », geste vers le bas, ouverture). */
+    /** Va voir les sources suivies ou à cloche (« Vérifier maintenant », « Réessayer », geste vers le bas, ouverture). */
     fun verifier() {
         if (_etat.value.enCours) return
+        val sources = services.reglages.sourcesAVerifier()
+        if (sources.isEmpty()) return
         if (!connexionDisponible(getApplication())) {
             _etat.update { it.copy(horsLigne = true) }
             return
@@ -56,7 +57,7 @@ class AccueilModele(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 withContext(Dispatchers.IO) {
-                    services.verificateur.verifier(Sources.TOUTES).also { vignettes.preparer(it.annonces) }
+                    services.verificateur.verifier(sources).also { vignettes.preparer(it.annonces) }
                 }
             } catch (_: Exception) {
                 // La mémoire reste celle d'avant ; chaque source garde son état.
@@ -65,9 +66,9 @@ class AccueilModele(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Marque tout comme lu et renvoie ce qui a changé, pour pouvoir l'annuler. */
-    fun toutMarquerLu(): Set<String> {
-        val ids = _etat.value.memoire.annonces.filter { !it.lue }.map { it.id }.toSet()
+    /** Marque comme lu tout ce que montre l'accueil (les sources [suivies]) et renvoie ce qui a changé, pour pouvoir l'annuler. */
+    fun toutMarquerLu(suivies: Set<String>): Set<String> {
+        val ids = _etat.value.memoire.annonces.filter { !it.lue && it.source in suivies }.map { it.id }.toSet()
         marquer(ids, true)
         return ids
     }

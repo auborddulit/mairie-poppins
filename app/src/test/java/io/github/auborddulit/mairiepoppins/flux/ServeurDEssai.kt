@@ -6,7 +6,7 @@ import java.net.InetSocketAddress
 
 /** Un petit serveur web local pour les essais : chaque chemin répond ce qu'on lui dit. */
 class ServeurDEssai : AutoCloseable {
-    class Requete(val chemin: String, val userAgent: String?, val siAucunChangement: String?, val siModifieDepuis: String?)
+    class Requete(val chemin: String, val userAgent: String?, val siAucunChangement: String?, val siModifieDepuis: String?, val parametres: String? = null)
 
     class Reponse(val code: Int, val corps: ByteArray = ByteArray(0), val entetes: Map<String, String> = emptyMap())
 
@@ -21,6 +21,7 @@ class ServeurDEssai : AutoCloseable {
                 ex.requestHeaders.getFirst("User-Agent"),
                 ex.requestHeaders.getFirst("If-None-Match"),
                 ex.requestHeaders.getFirst("If-Modified-Since"),
+                ex.requestURI.query,
             )
             synchronized(requetes) { requetes += r }
             val rep = reponses[r.chemin]?.invoke(r) ?: Reponse(404)

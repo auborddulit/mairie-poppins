@@ -31,3 +31,22 @@ class SourcesTest {
         )
     }
 }
+
+class SourcesAVerifierTest {
+    @Test
+    fun suivieOuCloche() {
+        val suivies = setOf("fillols")
+        val cloches = setOf("catllar")
+        assertEquals(
+            listOf(Sources.FILLOLS, Sources.CATLLAR),
+            sourcesAVerifier(Sources.TOUTES, { it.id in suivies }, { it.id in cloches }),
+        )
+        assertEquals(emptyList<Source>(), sourcesAVerifier(Sources.TOUTES, { false }, { false }))
+    }
+
+    @Test
+    fun chaqueSourceASaFicheDansLAnnuaire() {
+        assertTrue(Sources.TOUTES.all { !it.annuaire.isNullOrEmpty() })
+        assertEquals("https://auborddulit.github.io/flux-conflent/fillols-documents.xml", Sources.FILLOLS.adresseDocuments)
+    }
+}

@@ -67,6 +67,7 @@ import io.github.auborddulit.kit.EnTeteAccueil
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.mairiepoppins.R
+import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Annonce
 import io.github.auborddulit.mairiepoppins.flux.Echec
 import io.github.auborddulit.mairiepoppins.flux.Genre
@@ -84,7 +85,7 @@ import io.github.auborddulit.kit.base.R as KitR
  * récente à la plus ancienne. Sans réseau, l'appli montre ce qu'elle a, avec « Réessayer ».
  */
 @Composable
-fun EcranAccueil(onReglages: () -> Unit, onAnnonce: (String) -> Unit, modele: AccueilModele = viewModel()) {
+fun EcranAccueil(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String) -> Unit, modele: AccueilModele = viewModel()) {
     val etat by modele.etat.collectAsState()
     val c = Kit.couleurs
     val bandeau = remember { SnackbarHostState() }
@@ -92,12 +93,16 @@ fun EcranAccueil(onReglages: () -> Unit, onAnnonce: (String) -> Unit, modele: Ac
     var filtre by rememberSaveable { mutableStateOf<String?>(null) }
     val texteToutLu = stringResource(R.string.tout_marque_lu)
     val texteAnnuler = stringResource(KitR.string.kit_annuler)
-    val annonces = etat.memoire.annonces
+    // Seules les sources suivies ont leur puce et leurs annonces sur l'accueil.
+    val suivies = reglages.sourcesSuivies()
+    val idsSuivies = suivies.map { it.id }.toSet()
+    val annonces = etat.memoire.annonces.filter { it.source in idsSuivies }
+    val filtreActif = filtre?.takeIf { it in idsSuivies }
 
     fun ouvrir(a: Annonce) = onAnnonce(a.id)
 
     fun toutLu() {
-        val ids = modele.toutMarquerLu()
+        val ids = modele.toutMarquerLu(idsSuivies)
         portee.launch {
             val r = bandeau.showSnackbar(texteToutLu, actionLabel = texteAnnuler, duration = SnackbarDuration.Short)
             if (r == SnackbarResult.ActionPerformed) modele.annulerToutLu(ids)
@@ -113,7 +118,7 @@ fun EcranAccueil(onReglages: () -> Unit, onAnnonce: (String) -> Unit, modele: Ac
                 onReglages = onReglages,
                 actions = {
                     MenuAccueil(
-                        peutVerifier = !etat.enCours,
+                        peutVerifier = !etat.enCours && reglages.sourcesAVerifier().isNotEmpty(),
                         peutToutLire = annonces.any { !it.lue },
                         onVerifier = modele::verifier,
                         onToutLu = ::toutLu,
@@ -122,9 +127,10 @@ fun EcranAccueil(onReglages: () -> Unit, onAnnonce: (String) -> Unit, modele: Ac
             )
             when {
                 !etat.chargee -> Unit
+                suivies.isEmpty() -> AucuneSource(onReglages)
                 annonces.isEmpty() && etat.enCours -> PremiereVerification()
                 annonces.isEmpty() && etat.horsLigne -> PremiereHorsLigne(onReessayer = modele::verifier)
-                else -> ListeAnnonces(etat, filtre, { filtre = it }, modele, ::ouvrir)
+                else -> ListeAnnonces(etat, annonces, suivies, filtreActif, { filtre = it }, modele, ::ouvrir)
             }
         }
         SnackbarHost(bandeau, Modifier.align(Alignment.BottomCenter).padding(16.dp))
@@ -135,6 +141,8 @@ fun EcranAccueil(onReglages: () -> Unit, onAnnonce: (String) -> Unit, modele: Ac
 @Composable
 private fun ColumnScope.ListeAnnonces(
     etat: EtatAccueil,
+    annonces: List<Annonce>,
+    suivies: List<Source>,
     filtre: String?,
     onFiltre: (String?) -> Unit,
     modele: AccueilModele,
@@ -142,10 +150,10 @@ private fun ColumnScope.ListeAnnonces(
 ) {
     val memoire = etat.memoire
     val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
-    val visibles = memoire.annonces.filter { filtre == null || it.source == filtre }
-    val enEchec = if (etat.horsLigne) emptyList() else Sources.TOUTES.filter { memoire.sources[it.id]?.echec != null }
+    val visibles = annonces.filter { filtre == null || it.source == filtre }
+    val enEchec = if (etat.horsLigne) emptyList() else suivies.filter { memoire.sources[it.id]?.echec != null }
 
-    Puces(filtre, onFiltre)
+    Puces(suivies, filtre, onFiltre)
     PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -190,14 +198,14 @@ private fun ColumnScope.ListeAnnonces(
 
 /** « Tout », puis une puce par source suivie, avec son icône. La rangée défile de côté. */
 @Composable
-private fun Puces(filtre: String?, onFiltre: (String?) -> Unit) {
+private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(bottom = 12.dp),
     ) {
         item { Puce(stringResource(R.string.filtre_tout), null, filtre == null) { onFiltre(null) } }
-        items(Sources.TOUTES, key = { it.id }) { s ->
+        items(suivies, key = { it.id }) { s ->
             Puce(stringResource(s.nomCourt), Icones.pour(s.genre), filtre == s.id) { onFiltre(s.id) }
         }
     }
@@ -373,6 +381,18 @@ private fun Pied(derniere: Long?, maintenant: Long) {
             stringResource(R.string.non_officielle_court), style = MaterialTheme.typography.bodySmall,
             color = c.texteSecondaire, textAlign = TextAlign.Center,
         )
+    }
+}
+
+/** Aucune source suivie (maquette 29) : un mot, et le chemin vers Réglages. */
+@Composable
+private fun ColumnScope.AucuneSource(onReglages: () -> Unit) {
+    EtatCentral {
+        Icon(Icones.Mairie, contentDescription = null, tint = Kit.couleurs.texteAttenue, modifier = Modifier.size(56.dp))
+        Spacer(Modifier.height(16.dp))
+        TexteCentral(stringResource(R.string.aucune_source_titre), stringResource(R.string.aucune_source_texte))
+        Spacer(Modifier.height(20.dp))
+        BoutonSecondaire(stringResource(KitR.string.kit_reglages), onReglages, Modifier.width(150.dp))
     }
 }
 

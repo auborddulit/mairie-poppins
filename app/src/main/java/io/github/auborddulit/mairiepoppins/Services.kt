@@ -2,6 +2,7 @@ package io.github.auborddulit.mairiepoppins
 
 import android.content.Context
 import android.util.Xml
+import io.github.auborddulit.mairiepoppins.flux.Annuaire
 import io.github.auborddulit.mairiepoppins.flux.Depot
 import io.github.auborddulit.mairiepoppins.flux.PageOrigine
 import io.github.auborddulit.mairiepoppins.flux.Pdfs
@@ -23,6 +24,7 @@ class Services private constructor(context: Context) {
     val pdfs = Pdfs(File(context.cacheDir, "pdf"), telechargeur)
     val pageOrigine = PageOrigine(telechargeur)
     val verificateur = Verificateur(depot, telechargeur, { Xml.newPullParser() }, reglages::adresseFlux)
+    val annuaire = Annuaire(File(context.filesDir, "infos.json"), telechargeur)
 
     companion object {
         @Volatile

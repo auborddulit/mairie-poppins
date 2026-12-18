@@ -102,4 +102,63 @@
     <string name="piece_jointe">Attachment</string>
     <string name="pieces_jointes">Attachments</string>
     <string name="bibliotheque_jsoup" translatable="false">jsoup</string>
+    <!-- Step 4: followed sources -->
+    <string name="section_sources">Followed sources</string>
+    <string name="sources_aide">The bell: one notification per new notice, or none.</string>
+    <string name="sources_aide_toucher">Tap a source for its details and settings.</string>
+    <string name="me_prevenir">Notify me</string>
+    <string name="me_prevenir_source">Notify me · %1$s</string>
+    <string name="infos_pratiques">Practical info</string>
+    <string name="appeler">Call</string>
+    <string name="ecrire">Email</string>
+    <string name="carte">Map</string>
+    <string name="infos_source">Source: Service-Public.gouv.fr / DILA · checked on %1$s</string>
+    <string name="infos_lecture">Reading the public service directory…</string>
+    <string name="infos_annuaire_texte">Practical info comes from the public service directory.</string>
+    <string name="annuaire_muet">The directory is not responding</string>
+    <string name="infos_introuvables">This source has no entry in the public service directory.</string>
+    <string name="documents_publies">Published documents</string>
+    <string name="documents_aucun">No PDF in this source\'s notices yet.</string>
+    <string name="pdf_date">PDF · %1$s</string>
+    <string name="cette_source">This source</string>
+    <string name="suivre_accueil">Show on the home screen</string>
+    <string name="adresse_flux">Feed address</string>
+    <string name="source_ignoree">Neither shown nor with the bell on: the app no longer checks this source.</string>
+    <string name="ouvrir_source">Open the source</string>
+    <string name="adresse_flux_aide">An RSS or Atom feed. The app reads it to test it before saving the address.</string>
+    <string name="enregistrer_tester">Save and test</string>
+    <string name="test_en_cours">Testing…</string>
+    <string name="retablir_origine">Restore the original address</string>
+    <string name="adresse_origine">Original address: %1$s</string>
+    <string name="pas_un_flux_titre">This is not a feed</string>
+    <string name="pas_un_flux_texte">The page answers, but it is neither RSS nor Atom. Nothing was saved.</string>
+    <string name="adresse_incorrecte_titre">Incorrect address</string>
+    <string name="adresse_incorrecte_texte">Type a web address, for example https://example.com/feed.xml. Nothing was saved.</string>
+    <string name="adresse_muette_titre">The site is not responding</string>
+    <string name="adresse_muette_texte">Nothing was found at this address. Nothing was saved.</string>
+    <string name="adresse_hors_ligne_texte">A connection is needed to test the address. Nothing was saved.</string>
+    <string name="adresse_retablie">Original address restored.</string>
+    <string name="aucune_source_titre">No followed source</string>
+    <string name="aucune_source_texte">Choose the sources to show on the home screen in Settings.</string>
+    <string name="envoi_annuaire_titre">The public service directory</string>
+    <string name="envoi_annuaire_texte">%1$s · for a source\'s practical info, when you open its screen (at most once a week).</string>
+    <string name="donnees_annuaire_titre">Practical info: Service-Public.gouv.fr / DILA</string>
+    <string name="donnees_annuaire_texte">French administration directory, under the Licence Ouverte 2.0</string>
+    <string name="horaires_et">and</string>
+    <string name="horaires_du_au">%1$s to %2$s</string>
+    <string name="horaires_heure_pile">%1$d:00</string>
+    <string name="horaires_heure_minutes">%1$d:%2$02d</string>
+    <string name="horaires_intervalle">%1$s–%2$s</string>
+    <plurals name="voir_documents">
+        <item quantity="one">See the %d document</item>
+        <item quantity="other">See all %d documents</item>
+    </plurals>
+    <plurals name="documents_compte">
+        <item quantity="one">%1$s · %2$d document</item>
+        <item quantity="other">%1$s · %2$d documents</item>
+    </plurals>
+    <plurals name="adresse_enregistree">
+        <item quantity="one">Address saved: %d notice read.</item>
+        <item quantity="other">Address saved: %d notices read.</item>
+    </plurals>
 </resources>

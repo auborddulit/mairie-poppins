@@ -9,15 +9,12 @@ import io.github.auborddulit.mairiepoppins.flux.LecturePage
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.connexionDisponible
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** Où en est la lecture du texte entier sur la page d'origine (flux fabriqués). */
 enum class LecturePageEtat { INUTILE, EN_COURS, HORS_LIGNE, SITE_MUET, ILLISIBLE, LUE }
@@ -27,25 +24,17 @@ data class EtatAnnonce(
     /** La mémoire a été lue : si [annonce] est null, elle n'est plus sur le téléphone. */
     val chargee: Boolean = false,
     val page: LecturePageEtat = LecturePageEtat.INUTILE,
-    /** Adresse du PDF en cours de téléchargement. */
-    val pdfEnCours: String? = null,
 )
 
-/** Ce que l'écran doit faire une fois : ouvrir un PDF téléchargé, ou dire que c'est raté. */
-sealed interface EvenementAnnonce {
-    data class OuvrirPdf(val fichier: File, val adresse: String) : EvenementAnnonce
-    data object PdfRate : EvenementAnnonce
-}
-
-/** Le « cerveau » de l'écran Annonce : marque l'annonce lue, lit la page d'origine, télécharge les PDF. */
+/** Le « cerveau » de l'écran Annonce : marque l'annonce lue, lit la page d'origine, télécharge les PDF ([pdf]). */
 class AnnonceModele(application: Application, private val id: String) : AndroidViewModel(application) {
     private val services = Services.de(application)
     val vignettes = services.vignettes
 
     private val _etat = MutableStateFlow(EtatAnnonce())
     val etat: StateFlow<EtatAnnonce> = _etat
-    private val _evenements = Channel<EvenementAnnonce>(Channel.BUFFERED)
-    val evenements = _evenements.receiveAsFlow()
+    /** Les pièces jointes : téléchargées au toucher, puis ouvertes. */
+    val pdf = OuvreurPdf(viewModelScope, services.pdfs)
 
     init {
         viewModelScope.launch {
@@ -81,17 +70,6 @@ class AnnonceModele(application: Application, private val id: String) : AndroidV
                 LecturePage.SiteMuet -> _etat.update { it.copy(page = LecturePageEtat.SITE_MUET) }
                 LecturePage.Illisible -> _etat.update { it.copy(page = LecturePageEtat.ILLISIBLE) }
             }
-        }
-    }
-
-    /** Un toucher sur une pièce jointe : téléchargée à ce moment-là, puis ouverte. */
-    fun ouvrirPdf(adresse: String) {
-        if (_etat.value.pdfEnCours != null) return
-        _etat.update { it.copy(pdfEnCours = adresse) }
-        viewModelScope.launch {
-            val f = withContext(Dispatchers.IO) { runCatching { services.pdfs.telecharger(adresse) }.getOrNull() }
-            _etat.update { it.copy(pdfEnCours = null) }
-            _evenements.send(if (f != null) EvenementAnnonce.OuvrirPdf(f, adresse) else EvenementAnnonce.PdfRate)
         }
     }
 }
