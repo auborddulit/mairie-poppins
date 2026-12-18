@@ -316,3 +316,11 @@ Chaque étape aurait sa branche, sa demande de fusion et ses maquettes validées
 2. **Le rappel de l'agenda « la veille »** demande une vérification de plus le soir. Est-ce qu'on le garde pour plus tard ?
 3. **Le premier lancement** : faut-il garder Fillols comme choix par défaut (on peut passer l'écran), ou obliger à choisir ?
 4. **Le catalogue** : est-ce que la règle « une adresse à un seul endroit » s'applique au catalogue lui-même, ou à chaque flux qu'il liste ?
+
+---
+
+## 9. Décision (18 décembre 2026)
+
+Gardées : P1 et P5 (rubriques et notifications), P2, P3 et P9 (onglets Fil et Agenda), P4 (onglet Documents), P6 et P7 (« Ta commune ? » et écran Sources), avec le catalogue de `flux-conflent`. P8 (tri départemental) reste en attente.
+
+Ordre : celui du § 7. Chaque étape commencera par mettre à jour le cahier des charges et par des maquettes à valider.
