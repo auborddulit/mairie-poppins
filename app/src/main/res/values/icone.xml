@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond de l'icône du lanceur : Prune du kit en thème clair (kit_prune), fixé ici pour que
+         le trait blanc reste lisible quand le téléphone est en thème sombre. Ne sert à aucun écran. -->
+    <color name="icone_fond">#6750A4</color>
+</resources>
