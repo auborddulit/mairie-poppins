@@ -21,12 +21,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,9 +41,12 @@ import io.github.auborddulit.kit.Separateur
 import io.github.auborddulit.kit.TitreSection
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
+import io.github.auborddulit.mairiepoppins.Services
 import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.Collator
 
 /** Un groupe de l'écran Sources : son titre et ses sources, avec le nom à montrer. */
@@ -56,6 +61,9 @@ private class Groupe(val titre: String, val lignes: List<Pair<Source, String>>)
 fun EcranSources(reglages: Reglages, onRetour: () -> Unit, onSource: (String) -> Unit) {
     val c = Kit.couleurs
     var recherche by rememberSaveable { mutableStateOf("") }
+    // En ouvrant l'écran : le catalogue, s'il n'a jamais été lu ou date de plus d'une semaine (la liste se met à jour seule).
+    val catalogue = Services.de(LocalContext.current).catalogue
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { catalogue.mettreAJour() } } }
     val ordre = Collator.getInstance(langue())
     val noms = Sources.toutes.map { it to (if (it.genre == Genre.MAIRIE) it.nomCourt else it.nom).texte() }
     fun duGenre(genre: Genre, liste: List<Pair<Source, String>> = noms) =

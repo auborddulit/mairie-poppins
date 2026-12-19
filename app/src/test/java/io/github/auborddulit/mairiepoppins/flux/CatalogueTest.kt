@@ -130,6 +130,18 @@ class CatalogueTest {
     }
 
     @Test
+    fun `deux demandes en meme temps ne lisent le catalogue qu'une fois`() = ServeurDEssai().use { s ->
+        s.reponses["/catalogue.json"] = { Thread.sleep(300); ServeurDEssai.Reponse(200, ressource("catalogue.json")) }
+        val catalogue = CatalogueLocal(File(dossier.root, "catalogue.json"), Telechargeur(userAgent("0.1.1"), delaiMs = 5_000), s.adresse("/catalogue.json"))
+        // L'ouverture de l'appli et l'écran Sources, ensemble.
+        val fils = List(2) { Thread { catalogue.mettreAJour() } }
+        fils.forEach { it.start() }
+        fils.forEach { it.join() }
+        assertEquals(1, s.requetes.size)
+        assertEquals(EtatCatalogue.LU, catalogue.etat)
+    }
+
+    @Test
     fun `un catalogue illisible en ligne ne remplace pas celui du telephone`() = ServeurDEssai().use { s ->
         s.reponses["/catalogue.json"] = { ServeurDEssai.Reponse(200, "<html>Page introuvable</html>".toByteArray()) }
         val fichier = File(dossier.root, "catalogue.json")

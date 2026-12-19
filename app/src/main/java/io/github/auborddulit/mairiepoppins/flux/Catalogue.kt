@@ -118,7 +118,11 @@ class CatalogueLocal(
         Catalogue.lire(texte)?.let(Sources::utiliser)
     }
 
-    /** Le relit en ligne s'il date de plus d'une semaine, ou s'il n'a jamais été lu ; [force] : tout de suite. */
+    /**
+     * Le relit en ligne s'il date de plus d'une semaine, ou s'il n'a jamais été lu ; [force] : tout de suite.
+     * Une seule lecture à la fois : l'ouverture de l'appli, l'écran Sources et les vérifications peuvent la demander ensemble.
+     */
+    @Synchronized
     fun mettreAJour(force: Boolean = false): Boolean {
         val age = if (fichier.exists()) horloge() - fichier.lastModified() else Long.MAX_VALUE
         if (!force && age in 0 until Catalogue.DELAI) return true
