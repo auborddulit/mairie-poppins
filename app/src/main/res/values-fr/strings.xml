@@ -6,29 +6,29 @@
 
     <!-- Accueil -->
     <string name="accueil_vide_titre">Pas encore d\'annonce</string>
-    <string name="accueil_vide_texte">Les annonces de Fillols, de Catllar et du Conflent Canigó s\'afficheront ici.</string>
+    <string name="accueil_vide_texte">Les annonces de tes communes s\'afficheront ici.</string>
     <string name="non_officielle_court">Appli non officielle\u00A0: la source fait foi.</string>
-    <string name="menu_verifier">Vérifier maintenant</string>
+    <string name="menu_verifier">Actualiser</string>
     <string name="menu_tout_lu">Tout marquer comme lu</string>
     <string name="filtre_tout">Tout</string>
     <string name="nouveau">Nouveau</string>
-    <string name="ouvrir_annonce">Ouvrir sur le site d\'origine</string>
+    <string name="ouvrir_annonce">Ouvrir l\'annonce</string>
     <string name="tout_marque_lu">Tout est marqué comme lu</string>
     <string name="date_aujourdhui">Aujourd\'hui, %1$s</string>
     <string name="date_hier">Hier</string>
-    <string name="verifie_aujourdhui">Vérifié aujourd\'hui à %1$s</string>
-    <string name="verifie_hier">Vérifié hier à %1$s</string>
-    <string name="verifie_le">Vérifié le %1$s à %2$s</string>
+    <string name="verifie_aujourdhui">Mis à jour aujourd\'hui à %1$s</string>
+    <string name="verifie_hier">Mis à jour hier à %1$s</string>
+    <string name="verifie_le">Mis à jour le %1$s à %2$s</string>
     <string name="pas_de_connexion">Pas de connexion</string>
     <string name="reessayer">Réessayer</string>
-    <string name="annonces_verif_aujourdhui">Annonces de la vérification d\'aujourd\'hui à %1$s.</string>
-    <string name="annonces_verif_hier">Annonces de la vérification d\'hier à %1$s.</string>
-    <string name="annonces_verif_le">Annonces de la vérification du %1$s à %2$s.</string>
+    <string name="annonces_verif_aujourdhui">Dernière mise à jour\u00A0: aujourd\'hui à %1$s.</string>
+    <string name="annonces_verif_hier">Dernière mise à jour\u00A0: hier à %1$s.</string>
+    <string name="annonces_verif_le">Dernière mise à jour\u00A0: le %1$s à %2$s.</string>
     <string name="site_muet">%1$s\u00A0: le site ne répond pas</string>
-    <string name="flux_illisible">%1$s\u00A0: le flux d\'annonces est illisible</string>
+    <string name="flux_illisible">%1$s\u00A0: les annonces n\'ont pas pu être lues</string>
     <string name="source_jamais_lue">Aucune annonce lue pour l\'instant.</string>
-    <string name="premiere_verif_titre">Première vérification…</string>
-    <string name="premiere_verif_texte">L\'appli lit les annonces de Fillols, de Catllar et du Conflent Canigó.</string>
+    <string name="premiere_verif_titre">Première mise à jour…</string>
+    <string name="premiere_verif_texte">L\'appli lit les annonces de tes communes.</string>
     <string name="premiere_hors_ligne_texte">Les annonces s\'afficheront dès que le téléphone sera connecté à Internet.</string>
 
     <!-- Réglages -->
@@ -77,7 +77,7 @@
     <string name="piece_jointe">Pièce jointe</string>
     <string name="pieces_jointes">Pièces jointes</string>
     <!-- Étape 4 : sources suivies -->
-    <string name="section_sources">Sources suivies</string>
+    <string name="section_sources">Ce que tu suis</string>
     <string name="me_prevenir">Me prévenir</string>
     <string name="me_prevenir_source">Me prévenir · %1$s</string>
     <string name="infos_pratiques">Infos pratiques</string>
@@ -88,15 +88,15 @@
     <string name="infos_lecture">Lecture de l\'annuaire…</string>
     <string name="infos_annuaire_texte">Les infos pratiques viennent de l\'annuaire du service public.</string>
     <string name="annuaire_muet">L\'annuaire ne répond pas</string>
-    <string name="infos_introuvables">Pas de fiche pour cette source dans l\'annuaire du service public.</string>
+    <string name="infos_introuvables">Pas de fiche dans l\'annuaire du service public.</string>
     <string name="documents_publies">Documents publiés</string>
-    <string name="documents_aucun">Aucun PDF dans les annonces de cette source pour l\'instant.</string>
+    <string name="documents_aucun">Aucun PDF dans ses annonces pour l\'instant.</string>
     <string name="pdf_date">PDF · %1$s</string>
-    <string name="cette_source">Cette source</string>
-    <string name="suivre_accueil">Suivre sur l\'accueil</string>
+    <string name="cette_source">Suivi</string>
+    <string name="suivre_accueil">Suivre</string>
     <string name="adresse_flux">Adresse du flux</string>
-    <string name="source_ignoree">Ni suivie ni cloche\u00A0: l\'appli ne va plus voir cette source.</string>
-    <string name="ouvrir_source">Ouvrir la source</string>
+    <string name="source_ignoree">Ni suivi ni notifications\u00A0: l\'appli ne lit plus rien ici.</string>
+    <string name="ouvrir_source">Ouvrir sa fiche</string>
     <string name="adresse_flux_aide">Un flux RSS ou Atom. L\'appli le lit pour le tester avant d\'enregistrer l\'adresse.</string>
     <string name="enregistrer_tester">Enregistrer et tester</string>
     <string name="test_en_cours">Test en cours…</string>
@@ -110,8 +110,8 @@
     <string name="adresse_muette_texte">Rien n\'a été trouvé à cette adresse. Rien n\'a été enregistré.</string>
     <string name="adresse_hors_ligne_texte">Il faut du réseau pour tester l\'adresse. Rien n\'a été enregistré.</string>
     <string name="adresse_retablie">Adresse d\'origine rétablie.</string>
-    <string name="aucune_source_titre">Aucune source suivie</string>
-    <string name="aucune_source_texte">Choisis les sources à suivre sur l\'accueil dans Réglages.</string>
+    <string name="aucune_source_titre">Tu ne suis rien pour l\'instant</string>
+    <string name="aucune_source_texte">Choisis une commune ou une alerte à suivre.</string>
     <string name="envoi_annuaire_titre">L\'annuaire du service public</string>
     <string name="envoi_annuaire_texte">%1$s · pour les infos pratiques d\'une source, quand tu ouvres son écran (au plus une fois par semaine).</string>
     <string name="donnees_annuaire_titre">Infos pratiques\u00A0: Service-Public.gouv.fr / DILA</string>
@@ -137,28 +137,28 @@
         <item quantity="other">Adresse enregistrée\u00A0: %d annonces lues.</item>
     </plurals>
     <!-- Étape 5 : notifications et écran Sources -->
-    <string name="titre_sources">Sources</string>
-    <string name="sources_compte">%1$d sur %2$d · %3$d avec la cloche</string>
-    <string name="sources_reglages_aide">Le choix des sources, et la cloche de chacune.</string>
+    <string name="titre_sources">Communes et alertes</string>
+    <string name="sources_compte">Suivies\u00A0: %1$d · avec notifications\u00A0: %2$d</string>
+    <string name="sources_reglages_aide">Choisis ce que tu suis et ce qui te prévient.</string>
     <string name="titre_notifications">Notifications</string>
     <string name="notifications_bloquees">Notifications bloquées</string>
-    <string name="notifications_bloquees_texte">Le téléphone les bloque pour l\'appli\u00A0: les cloches n\'ont pas d\'effet.</string>
+    <string name="notifications_bloquees_texte">Le téléphone les bloque pour l\'appli\u00A0: rien ne peut te prévenir.</string>
     <string name="autoriser">Autoriser</string>
-    <string name="plus_tard">Plus tard</string>
-    <string name="verifie_quatre_fois">Vérifié 4\u00A0fois par jour</string>
+    <string name="plus_tard">Non merci</string>
+    <string name="verifie_quatre_fois">Mis à jour 4\u00A0fois par jour</string>
     <string name="verifie_heures">vers 8\u00A0h, 12\u00A0h, 18\u00A0h et 21\u00A0h</string>
-    <string name="verifier">Vérifier</string>
-    <string name="verification_aujourdhui">Seulement avec du réseau. Dernière vérification\u00A0: aujourd\'hui à %1$s.</string>
-    <string name="verification_hier">Seulement avec du réseau. Dernière vérification\u00A0: hier à %1$s.</string>
-    <string name="verification_le">Seulement avec du réseau. Dernière vérification\u00A0: le %1$s à %2$s.</string>
-    <string name="verification_jamais">Seulement avec du réseau. Aucune vérification pour l\'instant.</string>
+    <string name="verifier">Actualiser</string>
+    <string name="verification_aujourdhui">Seulement avec du réseau. Dernière mise à jour\u00A0: aujourd\'hui à %1$s.</string>
+    <string name="verification_hier">Seulement avec du réseau. Dernière mise à jour\u00A0: hier à %1$s.</string>
+    <string name="verification_le">Seulement avec du réseau. Dernière mise à jour\u00A0: le %1$s à %2$s.</string>
+    <string name="verification_jamais">Seulement avec du réseau. Aucune mise à jour pour l\'instant.</string>
     <string name="groupe_alertes">Alertes</string>
     <string name="groupe_intercommunalite">Intercommunalité</string>
     <string name="groupe_mairies">Mairies</string>
-    <string name="sur_accueil">Sur l\'accueil</string>
-    <string name="pas_sur_accueil">Pas sur l\'accueil</string>
+    <string name="sur_accueil">Dans ton Fil</string>
+    <string name="pas_sur_accueil">Pas dans ton Fil</string>
     <string name="carte_notifications_titre">Une notification par nouvelle annonce\u00A0?</string>
-    <string name="carte_notifications_texte">L\'appli vérifie les sources 4\u00A0fois par jour. La cloche de chaque source se règle dans Réglages.</string>
+    <string name="carte_notifications_texte">L\'appli regarde 4\u00A0fois par jour s\'il y a du nouveau. Les notifications se règlent dans Réglages, commune par commune.</string>
     <string name="notif_marquer_lu">Marquer comme lu</string>
     <plurals name="notif_resume">
         <item quantity="one">%d nouvelle annonce</item>
@@ -186,11 +186,11 @@
     <string name="crues_hauteur_a">Hauteur à %1$s</string>
     <string name="crues_metres">%1$s\u00A0m</string>
     <string name="crues_metres_quand">%1$s\u00A0m · %2$s</string>
-    <string name="crues_sources">Sources\u00A0: © Vigicrues et Hub\'Eau, Licence Ouverte, par flux-conflent, refait 4\u00A0fois par jour.</string>
+    <string name="crues_sources">Sources\u00A0: © Vigicrues et Hub\'Eau, Licence Ouverte. Mis à jour 4\u00A0fois par jour.</string>
     <string name="voir_sur_vigicrues">Voir sur Vigicrues</string>
     <string name="derniers_changements">Derniers changements</string>
     <string name="donnees_crues_titre">Crues\u00A0: © Vigicrues et Hub\'Eau</string>
-    <string name="donnees_crues_texte">Vigilance crues et hauteurs d\'eau, sous Licence Ouverte</string>
+    <string name="donnees_crues_texte">Vigilance crues et hauteurs d\'eau, sous Licence Ouverte, relayées par flux-conflent</string>
 
     <!-- Étape 7 : feux de forêt -->
     <string name="source_feux">Feux de forêt</string>
@@ -215,11 +215,11 @@
     <string name="feux_regle_orange">Risque élevé\u00A0: véhicules à moteur interdits sur les pistes non revêtues du massif\u00A0; matériels pouvant faire des étincelles de 6\u00A0h à 13\u00A0h seulement.</string>
     <string name="feux_regle_rouge">Risque exceptionnel\u00A0: pistes et sentiers du massif interdits à tous, à pied, à cheval, à vélo ou en véhicule (sauf résidents)\u00A0; matériels pouvant faire des étincelles interdits.</string>
     <string name="feux_hors_saison">Hors saison, de mi-septembre à mai, les sources ne publient rien.</string>
-    <string name="feux_sources">Sources\u00A0: Météo-France et préfecture, Licence Ouverte, par flux-conflent, refait 4\u00A0fois par jour.</string>
+    <string name="feux_sources">Sources\u00A0: Météo-France et préfecture, Licence Ouverte. Mis à jour 4\u00A0fois par jour.</string>
     <string name="feux_carte_massifs">Carte d\'accès aux massifs</string>
     <string name="feux_meteo_des_forets">Météo des forêts</string>
     <string name="donnees_feux_titre">Feux de forêt\u00A0: Météo-France et préfecture</string>
-    <string name="donnees_feux_texte">Météo des forêts et accès aux massifs des Pyrénées-Orientales, sous Licence Ouverte</string>
+    <string name="donnees_feux_texte">Météo des forêts et accès aux massifs des Pyrénées-Orientales, sous Licence Ouverte, relayés par flux-conflent</string>
 
     <!-- Vigilance météo (question n° 1) -->
     <string name="source_meteo">Vigilance météo</string>
@@ -242,10 +242,10 @@
     <string name="meteo_jour_plages">%1$s · %2$s</string>
     <string name="meteo_rien">Pas de vigilance</string>
     <string name="meteo_rien_detail">Ni aujourd\'hui ni demain (vert)</string>
-    <string name="meteo_sources">Source\u00A0: Météo-France, Licence Ouverte 2.0, par flux-conflent, refait 4\u00A0fois par jour.</string>
+    <string name="meteo_sources">Source\u00A0: Météo-France, Licence Ouverte 2.0. Mis à jour 4\u00A0fois par jour.</string>
     <string name="voir_sur_meteo_france">Voir sur Météo-France</string>
     <string name="donnees_meteo_titre">Vigilance météo\u00A0: Météo-France</string>
-    <string name="donnees_meteo_texte">Vigilance des Pyrénées-Orientales, sous Licence Ouverte 2.0</string>
+    <string name="donnees_meteo_texte">Vigilance des Pyrénées-Orientales, sous Licence Ouverte 2.0, relayée par flux-conflent</string>
 
     <!-- Harmonisation de l'interface -->
     <string name="alertes_en_cours">Alertes en cours</string>
@@ -256,7 +256,7 @@
     <!-- Rubriques : « Me prévenir pour » sur l'écran d'une source, et titres des notifications -->
     <string name="me_prevenir_pour">Me prévenir pour</string>
     <string name="me_prevenir_pour_aide">Rien n\'est notifié pour ce qui était déjà publié. La cloche en haut coupe tout d\'un coup.</string>
-    <string name="me_prevenir_pour_coupee">Cloche coupée\u00A0: aucune notification de cette source. Touche la cloche pour choisir à nouveau.</string>
+    <string name="me_prevenir_pour_coupee">Notifications coupées\u00A0: touche la cloche en haut pour les remettre.</string>
     <string name="rubrique_annonces">Les annonces</string>
     <string name="rubrique_annonces_detail">coupures, travaux, fermetures, avis</string>
     <string name="rubrique_agenda">L\'agenda</string>
@@ -277,7 +277,7 @@
     <string name="onglet_fil">Fil</string>
     <string name="onglet_agenda">Agenda</string>
     <string name="onglet_documents">Documents</string>
-    <string name="agenda_intro">Les événements des sources suivies, par date.</string>
+    <string name="agenda_intro">Les événements de tes communes, par date.</string>
     <string name="agenda_cette_semaine">Cette semaine</string>
     <string name="agenda_semaine_prochaine">La semaine prochaine</string>
     <string name="agenda_plus_tard">Plus tard</string>
@@ -287,7 +287,7 @@
     <string name="agenda_passes_intro">Les 3 derniers mois, du plus récent au plus ancien.</string>
     <string name="agenda_passes_aucun">Aucun événement ces 3 derniers mois.</string>
     <string name="agenda_vide_titre">Rien de prévu pour l\'instant</string>
-    <string name="agenda_vide_texte">Les fêtes, sorties et séances du conseil des sources suivies viendront ici.</string>
+    <string name="agenda_vide_texte">Les fêtes, sorties et séances du conseil de tes communes viendront ici.</string>
     <string name="evenement_detail">%1$s · %2$s</string>
     <string name="evenement_detail_conseil">%1$s · %2$s · conseil municipal</string>
     <string name="evenement_jusqua">jusqu\'au %1$s</string>
@@ -325,20 +325,20 @@
     <string name="documents_du_type">%1$s · %2$s</string>
     <string name="documents_aucun_pour">Aucun document pour «\u00A0%1$s\u00A0»</string>
     <string name="documents_aucun_du_type">Aucun document dans «\u00A0%1$s\u00A0»</string>
-    <string name="documents_recherche_aide">La recherche se fait dans les titres des documents des sources suivies.</string>
+    <string name="documents_recherche_aide">La recherche regarde les titres, pas le contenu des PDF.</string>
     <!-- Catalogue : écran Sources, « Ta commune ? », Fil sans mairie (maquettes 57 à 63) -->
     <string name="groupe_territoire">Territoire</string>
     <string name="groupe_tes_communes">Tes communes</string>
     <string name="groupe_autres_communes">Autres communes · %1$d</string>
-    <string name="sources_chercher">Chercher une commune ou une source</string>
+    <string name="sources_chercher">Chercher une commune ou une alerte</string>
     <plurals name="sources_resultats">
         <item quantity="one">%d résultat</item>
         <item quantity="many">%d résultats</item>
         <item quantity="other">%d résultats</item>
     </plurals>
-    <string name="sources_aucune">Aucune source pour «\u00A0%1$s\u00A0»</string>
+    <string name="sources_aucune">Aucun résultat pour «\u00A0%1$s\u00A0»</string>
     <string name="ta_commune_titre">Ta commune\u00A0?</string>
-    <string name="ta_commune_texte">L\'appli suivra sa mairie, la CC Conflent Canigó et les alertes. On peut en choisir plusieurs.</string>
+    <string name="ta_commune_texte">L\'appli suivra sa mairie, la CC Conflent Canigó et les alertes. Tu peux en choisir plusieurs.</string>
     <string name="ta_commune_chercher">Chercher une commune</string>
     <plurals name="communes_nombre">
         <item quantity="one">%d commune</item>
@@ -347,7 +347,7 @@
     </plurals>
     <string name="ta_commune_aucune">Aucune commune pour «\u00A0%1$s\u00A0»</string>
     <string name="ta_commune_hors_ligne">Pas de réseau</string>
-    <string name="ta_commune_hors_ligne_texte">Seules les communes déjà connues.</string>
+    <string name="ta_commune_hors_ligne_texte">La liste des communes est incomplète.</string>
     <string name="ta_commune_aucune_choisie">Choisis au moins une commune</string>
     <string name="ta_commune_choisie">Choisie\u00A0: %1$s</string>
     <string name="ta_commune_choisies">Choisies\u00A0: %1$s</string>

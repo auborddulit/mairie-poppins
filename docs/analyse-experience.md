@@ -299,7 +299,7 @@ Du plus rentable au plus lourd. Chaque lot est une étape (une branche, une dema
 | Lot | Contenu | Maquette ? | Dépend de |
 |---|---|---|---|
 | **1. Ne plus perdre sa place** | A4 | non (aucun écran ne change) | rien |
-| **2. Les mots** | A1, tableau E, étiquette TalkBack (D), heures « 11 h 20 » | non pour les mots seuls ; oui si une ligne change de forme | ton accord sur le vocabulaire |
+| **2. Les mots** (fait le 19 décembre 2026, sauf « Arrêtés » et « Adresse du flux », gardés) | A1, tableau E, étiquette TalkBack (D), heures « 11 h 20 » | non pour les mots seuls ; oui si une ligne change de forme | ton accord sur le vocabulaire |
 | **3. Alertes dignes de confiance** | A5 (« Inconnu », « à jour à », mention officielle), A3 (jaune discret), B5 | oui | ton accord sur le seuil jaune ; le kit pour d'éventuelles couleurs |
 | **4. Suivre en deux gestes** | A2, B2, ordre de l'écran d'une commune (C), lien vers le site | oui | ton accord : revient sur le cahier |
 | **5. Du nouveau visible** | A6, A7 (⚙ et point sur les onglets), « Nouveau » sur les documents | oui | rien |

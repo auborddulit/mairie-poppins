@@ -39,4 +39,20 @@ class TextesTest {
         val fautifs = francais.filter { vouvoiement.containsMatchIn(it.value.first) }.keys
         assertTrue("Vouvoiement dans : $fautifs", fautifs.isEmpty())
     }
+
+    /** Les mots de l'appli (cahier des charges, § 4 bis) : ceux de l'habitant, pas ceux de la fabrication. */
+    @Test
+    fun lesMotsDeFabricationNeReviennentPas() {
+        val interdits = Regex("""l\\?'accueil|vérifi|cloches""", RegexOption.IGNORE_CASE)
+        // « vérifié le 14 déc. » reste pour les infos de l'annuaire : c'est la date où la fiche a été relue.
+        val fautifs = francais.filter { it.key != "infos_source" && interdits.containsMatchIn(it.value.first) }.keys
+        assertTrue("Mots à éviter dans : $fautifs", fautifs.isEmpty())
+    }
+
+    /** En français, l'heure s'écrit « 11 h 20 » : aucun texte ne l'écrit « 11:20 ». */
+    @Test
+    fun lesHeuresFrancaisesNOntPasDeDeuxPoints() {
+        val fautifs = francais.filter { Regex("""\d:\d\d""").containsMatchIn(it.value.first) }.keys
+        assertTrue("Heures écrites à l'anglaise dans : $fautifs", fautifs.isEmpty())
+    }
 }

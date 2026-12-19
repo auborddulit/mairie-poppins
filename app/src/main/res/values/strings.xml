@@ -32,29 +32,29 @@
 
     <!-- Accueil -->
     <string name="accueil_vide_titre">No notices yet</string>
-    <string name="accueil_vide_texte">Notices from Fillols, Catllar and Conflent Canigó will show up here.</string>
+    <string name="accueil_vide_texte">Notices from your communes will show up here.</string>
     <string name="non_officielle_court">Unofficial app: the source is authoritative.</string>
-    <string name="menu_verifier">Check now</string>
+    <string name="menu_verifier">Refresh</string>
     <string name="menu_tout_lu">Mark all as read</string>
     <string name="filtre_tout">All</string>
     <string name="nouveau">New</string>
-    <string name="ouvrir_annonce">Open on the original website</string>
+    <string name="ouvrir_annonce">Open the notice</string>
     <string name="tout_marque_lu">All marked as read</string>
     <string name="date_aujourdhui">Today, %1$s</string>
     <string name="date_hier">Yesterday</string>
-    <string name="verifie_aujourdhui">Checked today at %1$s</string>
-    <string name="verifie_hier">Checked yesterday at %1$s</string>
-    <string name="verifie_le">Checked on %1$s at %2$s</string>
+    <string name="verifie_aujourdhui">Updated today at %1$s</string>
+    <string name="verifie_hier">Updated yesterday at %1$s</string>
+    <string name="verifie_le">Updated on %1$s at %2$s</string>
     <string name="pas_de_connexion">No connection</string>
     <string name="reessayer">Retry</string>
-    <string name="annonces_verif_aujourdhui">Notices from today’s check at %1$s.</string>
-    <string name="annonces_verif_hier">Notices from yesterday’s check at %1$s.</string>
-    <string name="annonces_verif_le">Notices from the check on %1$s at %2$s.</string>
+    <string name="annonces_verif_aujourdhui">Last update: today at %1$s.</string>
+    <string name="annonces_verif_hier">Last update: yesterday at %1$s.</string>
+    <string name="annonces_verif_le">Last update: %1$s at %2$s.</string>
     <string name="site_muet">%1$s: the website is not responding</string>
-    <string name="flux_illisible">%1$s: the notice feed can’t be read</string>
+    <string name="flux_illisible">%1$s: the notices could not be read</string>
     <string name="source_jamais_lue">No notice read from it yet.</string>
-    <string name="premiere_verif_titre">First check…</string>
-    <string name="premiere_verif_texte">The app is reading the notices from Fillols, Catllar and Conflent Canigó.</string>
+    <string name="premiere_verif_titre">First update…</string>
+    <string name="premiere_verif_texte">The app is reading the notices from your communes.</string>
     <string name="premiere_hors_ligne_texte">Notices will show up as soon as the phone is connected to the Internet.</string>
 
     <!-- Réglages -->
@@ -104,7 +104,7 @@
     <string name="pieces_jointes">Attachments</string>
     <string name="bibliotheque_jsoup" translatable="false">jsoup</string>
     <!-- Step 4: followed sources -->
-    <string name="section_sources">Followed sources</string>
+    <string name="section_sources">What you follow</string>
     <string name="me_prevenir">Notify me</string>
     <string name="me_prevenir_source">Notify me · %1$s</string>
     <string name="infos_pratiques">Practical info</string>
@@ -115,15 +115,15 @@
     <string name="infos_lecture">Reading the public service directory…</string>
     <string name="infos_annuaire_texte">Practical info comes from the public service directory.</string>
     <string name="annuaire_muet">The directory is not responding</string>
-    <string name="infos_introuvables">This source has no entry in the public service directory.</string>
+    <string name="infos_introuvables">No entry in the public service directory.</string>
     <string name="documents_publies">Published documents</string>
-    <string name="documents_aucun">No PDF in this source\'s notices yet.</string>
+    <string name="documents_aucun">No PDF in its notices yet.</string>
     <string name="pdf_date">PDF · %1$s</string>
-    <string name="cette_source">This source</string>
-    <string name="suivre_accueil">Show on the home screen</string>
+    <string name="cette_source">Following</string>
+    <string name="suivre_accueil">Follow</string>
     <string name="adresse_flux">Feed address</string>
-    <string name="source_ignoree">Neither shown nor with the bell on: the app no longer checks this source.</string>
-    <string name="ouvrir_source">Open the source</string>
+    <string name="source_ignoree">Neither followed nor notifying: the app no longer reads anything here.</string>
+    <string name="ouvrir_source">Open its page</string>
     <string name="adresse_flux_aide">An RSS or Atom feed. The app reads it to test it before saving the address.</string>
     <string name="enregistrer_tester">Save and test</string>
     <string name="test_en_cours">Testing…</string>
@@ -137,8 +137,8 @@
     <string name="adresse_muette_texte">Nothing was found at this address. Nothing was saved.</string>
     <string name="adresse_hors_ligne_texte">A connection is needed to test the address. Nothing was saved.</string>
     <string name="adresse_retablie">Original address restored.</string>
-    <string name="aucune_source_titre">No followed source</string>
-    <string name="aucune_source_texte">Choose the sources to show on the home screen in Settings.</string>
+    <string name="aucune_source_titre">You follow nothing yet</string>
+    <string name="aucune_source_texte">Pick a commune or an alert to follow.</string>
     <string name="envoi_annuaire_titre">The public service directory</string>
     <string name="envoi_annuaire_texte">%1$s · for a source\'s practical info, when you open its screen (at most once a week).</string>
     <string name="donnees_annuaire_titre">Practical info: Service-Public.gouv.fr / DILA</string>
@@ -161,29 +161,29 @@
         <item quantity="other">Address saved: %d notices read.</item>
     </plurals>
     <!-- Step 5: notifications and Sources screen -->
-    <string name="titre_sources">Sources</string>
+    <string name="titre_sources">Communes and alerts</string>
     <!-- Aucun mot ne change avec le nombre : pas besoin de pluriel. -->
-    <string name="sources_compte" tools:ignore="PluralsCandidate">%1$d of %2$d · %3$d with the bell</string>
-    <string name="sources_reglages_aide">Choose the sources, and the bell for each one.</string>
+    <string name="sources_compte" tools:ignore="PluralsCandidate">Followed: %1$d · with notifications: %2$d</string>
+    <string name="sources_reglages_aide">Choose what you follow and what notifies you.</string>
     <string name="titre_notifications">Notifications</string>
     <string name="notifications_bloquees">Notifications blocked</string>
-    <string name="notifications_bloquees_texte">The phone blocks them for the app: the bells have no effect.</string>
+    <string name="notifications_bloquees_texte">The phone blocks them for the app: nothing can notify you.</string>
     <string name="autoriser">Allow</string>
-    <string name="plus_tard">Later</string>
-    <string name="verifie_quatre_fois">Checked 4 times a day</string>
+    <string name="plus_tard">No thanks</string>
+    <string name="verifie_quatre_fois">Updated 4 times a day</string>
     <string name="verifie_heures">around 8 am, noon, 6 pm and 9 pm</string>
-    <string name="verifier">Check</string>
-    <string name="verification_aujourdhui">Only with a network connection. Last check: today at %1$s.</string>
-    <string name="verification_hier">Only with a network connection. Last check: yesterday at %1$s.</string>
-    <string name="verification_le">Only with a network connection. Last check: %1$s at %2$s.</string>
-    <string name="verification_jamais">Only with a network connection. No check yet.</string>
+    <string name="verifier">Refresh</string>
+    <string name="verification_aujourdhui">Only with a network connection. Last update: today at %1$s.</string>
+    <string name="verification_hier">Only with a network connection. Last update: yesterday at %1$s.</string>
+    <string name="verification_le">Only with a network connection. Last update: %1$s at %2$s.</string>
+    <string name="verification_jamais">Only with a network connection. No update yet.</string>
     <string name="groupe_alertes">Alerts</string>
     <string name="groupe_intercommunalite">Community of communes</string>
     <string name="groupe_mairies">Town halls</string>
-    <string name="sur_accueil">On the home screen</string>
-    <string name="pas_sur_accueil">Not on the home screen</string>
+    <string name="sur_accueil">In your Feed</string>
+    <string name="pas_sur_accueil">Not in your Feed</string>
     <string name="carte_notifications_titre">One notification per new notice?</string>
-    <string name="carte_notifications_texte">The app checks the sources 4 times a day. Each source’s bell is set in Settings.</string>
+    <string name="carte_notifications_texte">The app looks for news 4 times a day. Notifications are set in Settings, commune by commune.</string>
     <string name="notif_marquer_lu">Mark as read</string>
     <plurals name="notif_resume">
         <item quantity="one">%d new notice</item>
@@ -210,11 +210,11 @@
     <string name="crues_hauteur_a">Water level at %1$s</string>
     <string name="crues_metres">%1$s m</string>
     <string name="crues_metres_quand">%1$s m · %2$s</string>
-    <string name="crues_sources">Sources: © Vigicrues and Hub’Eau, Licence Ouverte, via flux-conflent, rebuilt 4 times a day.</string>
+    <string name="crues_sources">Sources: © Vigicrues and Hub’Eau, Licence Ouverte. Updated 4 times a day.</string>
     <string name="voir_sur_vigicrues">View on Vigicrues</string>
     <string name="derniers_changements">Latest changes</string>
     <string name="donnees_crues_titre">Floods: © Vigicrues and Hub’Eau</string>
-    <string name="donnees_crues_texte">Flood warnings and water levels, under the Licence Ouverte</string>
+    <string name="donnees_crues_texte">Flood warnings and water levels, under the Licence Ouverte, relayed by flux-conflent</string>
 
     <string name="source_feux">Forest fires</string>
     <string name="source_feux_court">Fires</string>
@@ -238,11 +238,11 @@
     <string name="feux_regle_orange">High risk: motor vehicles banned on the massif’s unpaved tracks; equipment that can make sparks only from 6 am to 1 pm.</string>
     <string name="feux_regle_rouge">Exceptional risk: the massif’s tracks and paths are closed to everyone, on foot, on horseback, by bike or by vehicle (except residents); equipment that can make sparks is banned.</string>
     <string name="feux_hors_saison">Out of season, from mid-September to May, the sources publish nothing.</string>
-    <string name="feux_sources">Sources: Météo-France and the prefecture, Licence Ouverte, via flux-conflent, rebuilt 4 times a day.</string>
+    <string name="feux_sources">Sources: Météo-France and the prefecture, Licence Ouverte. Updated 4 times a day.</string>
     <string name="feux_carte_massifs">Massif access map</string>
     <string name="feux_meteo_des_forets">Forest weather</string>
     <string name="donnees_feux_titre">Forest fires: Météo-France and the prefecture</string>
-    <string name="donnees_feux_texte">Forest weather and massif access in the Pyrénées-Orientales, under the Licence Ouverte</string>
+    <string name="donnees_feux_texte">Forest weather and massif access in the Pyrénées-Orientales, under the Licence Ouverte, relayed by flux-conflent</string>
 
     <string name="source_meteo">Weather warning</string>
     <string name="source_meteo_court">Weather</string>
@@ -264,10 +264,10 @@
     <string name="meteo_jour_plages">%1$s · %2$s</string>
     <string name="meteo_rien">No warning</string>
     <string name="meteo_rien_detail">Neither today nor tomorrow (green)</string>
-    <string name="meteo_sources">Source: Météo-France, Licence Ouverte 2.0, via flux-conflent, rebuilt 4 times a day.</string>
+    <string name="meteo_sources">Source: Météo-France, Licence Ouverte 2.0. Updated 4 times a day.</string>
     <string name="voir_sur_meteo_france">View on Météo-France</string>
     <string name="donnees_meteo_titre">Weather warning: Météo-France</string>
-    <string name="donnees_meteo_texte">Warnings for the Pyrénées-Orientales, under the Licence Ouverte 2.0</string>
+    <string name="donnees_meteo_texte">Warnings for the Pyrénées-Orientales, under the Licence Ouverte 2.0, relayed by flux-conflent</string>
 
     <string name="alertes_en_cours">Current alerts</string>
     <string name="filtre_alertes">Alerts</string>
@@ -277,7 +277,7 @@
     <!-- Rubriques : « Me prévenir pour » sur l'écran d'une source, et titres des notifications -->
     <string name="me_prevenir_pour">Notify me about</string>
     <string name="me_prevenir_pour_aide">Nothing already published is notified. The bell at the top turns everything off at once.</string>
-    <string name="me_prevenir_pour_coupee">Bell off: no notifications from this source. Tap the bell to choose again.</string>
+    <string name="me_prevenir_pour_coupee">Notifications off: tap the bell at the top to turn them back on.</string>
     <string name="rubrique_annonces">Announcements</string>
     <string name="rubrique_annonces_detail">outages, roadworks, closures, notices</string>
     <string name="rubrique_agenda">Events</string>
@@ -299,7 +299,7 @@
     <string name="onglet_fil">Feed</string>
     <string name="onglet_agenda">Events</string>
     <string name="onglet_documents">Documents</string>
-    <string name="agenda_intro">Events from the sources you follow, by date.</string>
+    <string name="agenda_intro">Events from your communes, by date.</string>
     <string name="agenda_cette_semaine">This week</string>
     <string name="agenda_semaine_prochaine">Next week</string>
     <string name="agenda_plus_tard">Later</string>
@@ -309,7 +309,7 @@
     <string name="agenda_passes_intro">The last 3 months, most recent first.</string>
     <string name="agenda_passes_aucun">No events in the last 3 months.</string>
     <string name="agenda_vide_titre">Nothing planned for now</string>
-    <string name="agenda_vide_texte">Festivals, outings and council meetings from the sources you follow will show up here.</string>
+    <string name="agenda_vide_texte">Festivals, outings and council meetings from your communes will show up here.</string>
     <string name="evenement_detail">%1$s · %2$s</string>
     <string name="evenement_detail_conseil">%1$s · %2$s · town council</string>
     <string name="evenement_jusqua">until %1$s</string>
@@ -344,17 +344,17 @@
     <string name="documents_du_type">%1$s · %2$s</string>
     <string name="documents_aucun_pour">No documents for “%1$s”</string>
     <string name="documents_aucun_du_type">No documents in “%1$s”</string>
-    <string name="documents_recherche_aide">The search looks in the titles of documents from the sources you follow.</string>
+    <string name="documents_recherche_aide">The search looks at titles, not inside the PDFs.</string>
     <!-- Catalogue : écran Sources, « Ta commune ? », Fil sans mairie (maquettes 57 à 63) -->
     <string name="groupe_territoire">Local area</string>
     <string name="groupe_tes_communes">Your communes</string>
     <string name="groupe_autres_communes">Other communes · %1$d</string>
-    <string name="sources_chercher">Search for a commune or a source</string>
+    <string name="sources_chercher">Search for a commune or an alert</string>
     <plurals name="sources_resultats">
         <item quantity="one">%d result</item>
         <item quantity="other">%d results</item>
     </plurals>
-    <string name="sources_aucune">No sources for “%1$s”</string>
+    <string name="sources_aucune">No results for “%1$s”</string>
     <string name="ta_commune_titre">Your commune?</string>
     <string name="ta_commune_texte">The app will follow its town hall, the CC Conflent Canigó and the alerts. You can pick several.</string>
     <string name="ta_commune_chercher">Search for a commune</string>
@@ -364,7 +364,7 @@
     </plurals>
     <string name="ta_commune_aucune">No communes for “%1$s”</string>
     <string name="ta_commune_hors_ligne">No network</string>
-    <string name="ta_commune_hors_ligne_texte">Only the communes already known.</string>
+    <string name="ta_commune_hors_ligne_texte">The list of communes is incomplete.</string>
     <string name="ta_commune_aucune_choisie">Pick at least one commune</string>
     <string name="ta_commune_choisie">Picked: %1$s</string>
     <string name="ta_commune_choisies">Picked: %1$s</string>
