@@ -103,6 +103,7 @@ fun EcranAccueil(
     onAgenda: () -> Unit = {},
     onDocuments: () -> Unit = {},
     onSources: () -> Unit = {},
+    onSource: (String) -> Unit = {},
     modele: AccueilModele = viewModel(),
 ) {
     val etat by modele.etat.collectAsState()
@@ -169,7 +170,7 @@ fun EcranAccueil(
                 else -> ListeAnnonces(
                     etat, annonces, suivies, filtreActif, { filtre = it }, modele, ::ouvrir,
                     carteNotifications = carteNotifications, onAutoriser = ::autoriser, onPlusTard = reglages::oublierCarteNotifications,
-                    onAgenda = onAgenda, onDocuments = onDocuments, onSources = onSources,
+                    onAgenda = onAgenda, onDocuments = onDocuments, onSources = onSources, onSource = onSource,
                 )
             }
         }
@@ -193,6 +194,7 @@ private fun ColumnScope.ListeAnnonces(
     onAgenda: () -> Unit,
     onDocuments: () -> Unit,
     onSources: () -> Unit,
+    onSource: (String) -> Unit,
 ) {
     val memoire = etat.memoire
     val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
@@ -211,7 +213,9 @@ private fun ColumnScope.ListeAnnonces(
         ) {
             // Alertes en cours (maquettes 35, 38, 41, 44, 45) : une seule carte en tête, avec « Tout » et « Alertes ».
             if ((filtre == null || filtre == FILTRE_ALERTES) && alertes.isNotEmpty()) {
-                item(key = "alertes") { CarteAlertes(alertes, onOuvrir) }
+                // L'heure montrée est celle de l'alerte la moins fraîche de la carte.
+                val misAJourLe = alertes.mapNotNull { memoire.sources[it.source]?.derniereReussite }.minOrNull()
+                item(key = "alertes") { CarteAlertes(alertes, misAJourLe, maintenant, onSource) }
             }
             // Aucune mairie suivie (maquette 59) : « Ta commune ? » passé, ou toutes retirées.
             if (sansMairie) item(key = "sans-mairie") { CarteSansMairie(onSources) }

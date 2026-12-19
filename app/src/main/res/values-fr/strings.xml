@@ -37,6 +37,7 @@
     <!-- À propos -->
     <string name="non_officielle_titre">Appli non officielle</string>
     <string name="non_officielle_texte">Liée à aucune mairie ni communauté de communes. Elle lit ce qu\'elles publient\u00A0: la source fait foi.</string>
+    <string name="non_officielle_alertes">Alertes mises à jour 4\u00A0fois par jour\u00A0: en cas d\'urgence, suis FR-Alert et les consignes de la préfecture.</string>
     <string name="credits_icone">Icône au trait dans le style Arcticons · CC BY-SA 4.0</string>
     <string name="credits_police">Police Outfit · SIL Open Font License</string>
     <string name="bibliotheque_kit">Kit graphisme d\'auborddulit</string>
@@ -186,7 +187,7 @@
     <string name="crues_hauteur_a">Hauteur à %1$s</string>
     <string name="crues_metres">%1$s\u00A0m</string>
     <string name="crues_metres_quand">%1$s\u00A0m · %2$s</string>
-    <string name="crues_sources">Sources\u00A0: © Vigicrues et Hub\'Eau, Licence Ouverte. Mis à jour 4\u00A0fois par jour.</string>
+    <string name="crues_sources">Sources\u00A0: © Vigicrues et Hub\'Eau, Licence Ouverte.</string>
     <string name="voir_sur_vigicrues">Voir sur Vigicrues</string>
     <string name="derniers_changements">Derniers changements</string>
     <string name="donnees_crues_titre">Crues\u00A0: © Vigicrues et Hub\'Eau</string>
@@ -215,7 +216,7 @@
     <string name="feux_regle_orange">Risque élevé\u00A0: véhicules à moteur interdits sur les pistes non revêtues du massif\u00A0; matériels pouvant faire des étincelles de 6\u00A0h à 13\u00A0h seulement.</string>
     <string name="feux_regle_rouge">Risque exceptionnel\u00A0: pistes et sentiers du massif interdits à tous, à pied, à cheval, à vélo ou en véhicule (sauf résidents)\u00A0; matériels pouvant faire des étincelles interdits.</string>
     <string name="feux_hors_saison">Hors saison, de mi-septembre à mai, les sources ne publient rien.</string>
-    <string name="feux_sources">Sources\u00A0: Météo-France et préfecture, Licence Ouverte. Mis à jour 4\u00A0fois par jour.</string>
+    <string name="feux_sources">Sources\u00A0: Météo-France et préfecture, Licence Ouverte.</string>
     <string name="feux_carte_massifs">Carte d\'accès aux massifs</string>
     <string name="feux_meteo_des_forets">Météo des forêts</string>
     <string name="donnees_feux_titre">Feux de forêt\u00A0: Météo-France et préfecture</string>
@@ -242,7 +243,7 @@
     <string name="meteo_jour_plages">%1$s · %2$s</string>
     <string name="meteo_rien">Pas de vigilance</string>
     <string name="meteo_rien_detail">Ni aujourd\'hui ni demain (vert)</string>
-    <string name="meteo_sources">Source\u00A0: Météo-France, Licence Ouverte 2.0. Mis à jour 4\u00A0fois par jour.</string>
+    <string name="meteo_sources">Source\u00A0: Météo-France, Licence Ouverte 2.0.</string>
     <string name="voir_sur_meteo_france">Voir sur Météo-France</string>
     <string name="donnees_meteo_titre">Vigilance météo\u00A0: Météo-France</string>
     <string name="donnees_meteo_texte">Vigilance des Pyrénées-Orientales, sous Licence Ouverte 2.0, relayée par flux-conflent</string>
@@ -251,7 +252,17 @@
     <string name="alertes_en_cours">Alertes en cours</string>
     <string name="filtre_alertes">Alertes</string>
     <string name="crues_retour_vert_titre">Retour au vert</string>
-    <string name="changement_detail">%1$s · %2$s</string>
+    <string name="changement_detail">Pour le %1$s · reçu %2$s</string>
+    <string name="changement_recu">Reçu %1$s</string>
+    <string name="alerte_inconnu">Inconnu</string>
+    <string name="alerte_sans_maj_depuis">Pas de mise à jour depuis %1$s</string>
+    <string name="alerte_sans_maj_depuis_phrase">Pas de mise à jour depuis %1$s.</string>
+    <string name="alerte_jamais_maj">Pas encore de mise à jour</string>
+    <string name="alerte_a_jour">%1$s (4\u00A0fois par jour).</string>
+    <string name="alerte_urgence">En cas d\'urgence, suis FR-Alert et les consignes de la préfecture.</string>
+    <string name="alertes_maj_a">mis à jour à %1$s</string>
+    <string name="alertes_maj">mis à jour %1$s</string>
+    <string name="voir_alerte">Voir l\'alerte</string>
 
     <!-- Rubriques : « Me prévenir pour » sur l'écran d'une source, et titres des notifications -->
     <string name="me_prevenir_pour">Me prévenir pour</string>
