@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.platform.LocalContext
 import io.github.auborddulit.kit.KitTheme
@@ -28,6 +29,9 @@ enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, D
 /** Un écran de la pile, avec ce qu'il montre : l'annonce (écran Annonce) ou la source (écrans d'une source). */
 data class Page(val ecran: Ecran, val cle: String? = null) {
     fun enTexte(): String = ecran.name + "|" + cle.orEmpty()
+
+    /** Ce qui distingue cet écran, à cette place de la pile, pour garder son état (défilement, filtre, recherche). */
+    fun cleDEtat(rang: Int): String = "$rang|" + enTexte()
 
     companion object {
         fun depuisTexte(t: String): Page {
@@ -48,10 +52,18 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
             saver = listSaver(save = { liste -> liste.map { it.enTexte() } }, restore = { it.map(Page::depuisTexte).toMutableStateList() }),
         ) { mutableStateListOf(Page(Ecran.ACCUEIL)) }
 
+        // Chaque écran de la pile garde son état tant qu'il y reste : en revenant en arrière, on retrouve sa place,
+        // son filtre et sa recherche. Un écran qui quitte la pile est oublié.
+        val etats = rememberSaveableStateHolder()
+
         fun ouvrir(page: Page) = pile.add(page)
         fun ouvrir(ecran: Ecran) = ouvrir(Page(ecran))
+        fun oublierLeHaut() {
+            etats.removeState(pile.last().cleDEtat(pile.lastIndex))
+            pile.removeAt(pile.lastIndex)
+        }
         fun retour() {
-            if (pile.size > 1) pile.removeAt(pile.lastIndex)
+            if (pile.size > 1) oublierLeHaut()
         }
 
         // L'onglet de l'écran principal (Fil, Agenda, Documents) ; « retour » sur Agenda ou Documents ramène au Fil.
@@ -64,8 +76,9 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
         val aOuvrir by pagesAOuvrir.collectAsState()
         LaunchedEffect(aOuvrir) {
             val pages = aOuvrir ?: return@LaunchedEffect
-            pile.clear()
-            pile.add(Page(Ecran.ACCUEIL))
+            // L'accueil garde sa place ; les écrans ouverts au-dessus sont oubliés.
+            while (pile.size > 1) oublierLeHaut()
+            if (pile.isEmpty()) pile.add(Page(Ecran.ACCUEIL))
             pile.addAll(pages)
             pagesAOuvrir.value = null
         }
@@ -81,38 +94,40 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
         LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { catalogue.mettreAJour() } } }
 
         val haut = pile.last()
-        when (haut.ecran) {
-            Ecran.ACCUEIL -> EcranPrincipal(
-                reglages, onglet, onOnglet = { onglet = it },
-                onReglages = { ouvrir(Ecran.REGLAGES) },
-                onAnnonce = { id -> ouvrir(Page(Ecran.ANNONCE, id)) },
-                onPasses = { ouvrir(Ecran.EVENEMENTS_PASSES) },
-                onSources = { ouvrir(Ecran.SOURCES) },
-            )
-            Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
-            Ecran.ANNONCE -> EcranAnnonce(
-                id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
-            )
-            Ecran.REGLAGES -> EcranReglages(
-                reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSources = { ouvrir(Ecran.SOURCES) },
-            )
-            Ecran.SOURCES -> EcranSources(reglages, onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) })
-            Ecran.SOURCE -> EcranSource(
-                id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour,
-                onDocuments = { ouvrir(Page(Ecran.DOCUMENTS, haut.cle)) },
-                onAdresseFlux = { ouvrir(Page(Ecran.ADRESSE_FLUX, haut.cle)) },
-                onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) },
-            )
-            Ecran.DOCUMENTS -> EcranDocuments(id = haut.cle.orEmpty(), onRetour = ::retour)
-            Ecran.ADRESSE_FLUX -> EcranAdresseFlux(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
-            Ecran.A_PROPOS -> EcranAPropos(
-                sitesDesSources = sitesDesSources(
-                    reglages.sourcesAVerifier().flatMap { listOfNotNull(reglages.adresseFlux(it)) + it.autresFlux + it.adressesDocuments } +
-                        Adresses.CATALOGUE,
-                ),
-                onRetour = ::retour, onQuoiDeNeuf = { ouvrir(Ecran.QUOI_DE_NEUF) },
-            )
-            Ecran.QUOI_DE_NEUF -> EcranQuoiDeNeuf(onRetour = ::retour)
+        etats.SaveableStateProvider(haut.cleDEtat(pile.lastIndex)) {
+            when (haut.ecran) {
+                Ecran.ACCUEIL -> EcranPrincipal(
+                    reglages, onglet, onOnglet = { onglet = it },
+                    onReglages = { ouvrir(Ecran.REGLAGES) },
+                    onAnnonce = { id -> ouvrir(Page(Ecran.ANNONCE, id)) },
+                    onPasses = { ouvrir(Ecran.EVENEMENTS_PASSES) },
+                    onSources = { ouvrir(Ecran.SOURCES) },
+                )
+                Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
+                Ecran.ANNONCE -> EcranAnnonce(
+                    id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
+                )
+                Ecran.REGLAGES -> EcranReglages(
+                    reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSources = { ouvrir(Ecran.SOURCES) },
+                )
+                Ecran.SOURCES -> EcranSources(reglages, onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) })
+                Ecran.SOURCE -> EcranSource(
+                    id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour,
+                    onDocuments = { ouvrir(Page(Ecran.DOCUMENTS, haut.cle)) },
+                    onAdresseFlux = { ouvrir(Page(Ecran.ADRESSE_FLUX, haut.cle)) },
+                    onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) },
+                )
+                Ecran.DOCUMENTS -> EcranDocuments(id = haut.cle.orEmpty(), onRetour = ::retour)
+                Ecran.ADRESSE_FLUX -> EcranAdresseFlux(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
+                Ecran.A_PROPOS -> EcranAPropos(
+                    sitesDesSources = sitesDesSources(
+                        reglages.sourcesAVerifier().flatMap { listOfNotNull(reglages.adresseFlux(it)) + it.autresFlux + it.adressesDocuments } +
+                            Adresses.CATALOGUE,
+                    ),
+                    onRetour = ::retour, onQuoiDeNeuf = { ouvrir(Ecran.QUOI_DE_NEUF) },
+                )
+                Ecran.QUOI_DE_NEUF -> EcranQuoiDeNeuf(onRetour = ::retour)
+            }
         }
     }
 }
