@@ -11,6 +11,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -40,15 +41,19 @@ fun EcranPrincipal(
     onPasses: () -> Unit,
     onSources: () -> Unit = {},
 ) {
+    // Chaque onglet garde son état (défilement, filtre, recherche) quand on passe à un autre.
+    val etats = rememberSaveableStateHolder()
     Column(Modifier.fillMaxSize().background(Kit.couleurs.fond)) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (onglet) {
-                Onglet.FIL -> EcranAccueil(
-                    reglages, onReglages = onReglages, onAnnonce = onAnnonce,
-                    onAgenda = { onOnglet(Onglet.AGENDA) }, onDocuments = { onOnglet(Onglet.DOCUMENTS) }, onSources = onSources,
-                )
-                Onglet.AGENDA -> EcranAgenda(reglages, onAnnonce = onAnnonce, onPasses = onPasses)
-                Onglet.DOCUMENTS -> EcranDocumentsSuivis(reglages)
+            etats.SaveableStateProvider(onglet.name) {
+                when (onglet) {
+                    Onglet.FIL -> EcranAccueil(
+                        reglages, onReglages = onReglages, onAnnonce = onAnnonce,
+                        onAgenda = { onOnglet(Onglet.AGENDA) }, onDocuments = { onOnglet(Onglet.DOCUMENTS) }, onSources = onSources,
+                    )
+                    Onglet.AGENDA -> EcranAgenda(reglages, onAnnonce = onAnnonce, onPasses = onPasses)
+                    Onglet.DOCUMENTS -> EcranDocumentsSuivis(reglages)
+                }
             }
         }
         BarreOnglets(onglet, onOnglet)

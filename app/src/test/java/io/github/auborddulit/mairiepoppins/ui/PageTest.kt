@@ -12,6 +12,17 @@ class PageTest {
         }
     }
 
+    /** Deux écrans de la pile n'ont jamais la même clé : chacun garde son défilement, son filtre et sa recherche à lui. */
+    @Test
+    fun chaqueEcranDeLaPileASaCleDEtat() {
+        val pile = listOf(Page(Ecran.ACCUEIL), Page(Ecran.SOURCES), Page(Ecran.SOURCE, "fillols"), Page(Ecran.DOCUMENTS, "fillols"),
+            Page(Ecran.SOURCE, "fillols"))
+        val cles = pile.mapIndexed { rang, page -> page.cleDEtat(rang) }
+        assertEquals(pile.size, cles.toSet().size)
+        // La même page à la même place retrouve la même clé (et donc son état) après un retour.
+        assertEquals(cles[2], Page(Ecran.SOURCE, "fillols").cleDEtat(2))
+    }
+
     @Test
     fun siteLisible() {
         assertEquals("fillols.fr", site("https://www.fillols.fr/loto/calendrier/fr"))
