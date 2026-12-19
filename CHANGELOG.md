@@ -48,6 +48,7 @@
 - Écran Sources : une recherche, et les groupes Territoire, Tes communes et Autres communes.
 - Sans mairie suivie, le Fil propose de choisir une commune.
 - Une source qu'on se met à suivre ne met dans le Fil que ses annonces des 30 derniers jours.
+- La liste des sources se charge dès l'ouverture de l'appli et de l'écran Sources, sans attendre une vérification.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -96,3 +97,4 @@
 - Sources screen: a search, and the Local area, Your communes and Other communes groups.
 - With no town hall followed, the Feed offers to pick a commune.
 - A newly followed source only puts its notices from the last 30 days in the Feed.
+- The list of sources loads as soon as the app or the Sources screen opens, without waiting for a check.
