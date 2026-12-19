@@ -127,10 +127,11 @@ fun EcranSource(
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 if (alerte) {
                     // Crues (maquettes 36 et 37) et feux (39 et 40) : ni fiche dans l'annuaire ni documents.
-                    when (source.alerte) {
-                        TypeAlerte.FEUX -> SectionFeux(source, etat.annonces, maintenant, ouvrir, onAnnonce)
-                        TypeAlerte.METEO -> SectionMeteo(source, etat.annonces, maintenant, ouvrir, onAnnonce)
-                        else -> SectionCrues(source, etat.annonces, maintenant, ouvrir, onAnnonce)
+                    // Rien tant que la mémoire n'est pas lue : sinon « Inconnu » passerait à l'écran un instant.
+                    if (etat.documentsCharges) when (source.alerte) {
+                        TypeAlerte.FEUX -> SectionFeux(source, etat.annonces, etat.derniereReussite, maintenant, ouvrir, onAnnonce)
+                        TypeAlerte.METEO -> SectionMeteo(source, etat.annonces, etat.derniereReussite, maintenant, ouvrir, onAnnonce)
+                        else -> SectionCrues(source, etat.annonces, etat.derniereReussite, maintenant, ouvrir, onAnnonce)
                     }
                 } else {
                     if (source.rubriques.size > 1) MePrevenirPour(source, reglages)

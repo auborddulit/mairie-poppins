@@ -63,6 +63,7 @@
     <!-- À propos -->
     <string name="non_officielle_titre">Unofficial app</string>
     <string name="non_officielle_texte">Not linked to any town hall or community of communes. It reads what they publish: the source is authoritative.</string>
+    <string name="non_officielle_alertes">Alerts are updated 4 times a day: in an emergency, follow FR-Alert and the prefecture’s instructions.</string>
     <string name="credits_icone">Line icon in the Arcticons style · CC BY-SA 4.0</string>
     <string name="credits_police">Outfit font · SIL Open Font License</string>
     <string name="bibliotheque_kit">auborddulit’s graphics kit</string>
@@ -210,7 +211,7 @@
     <string name="crues_hauteur_a">Water level at %1$s</string>
     <string name="crues_metres">%1$s m</string>
     <string name="crues_metres_quand">%1$s m · %2$s</string>
-    <string name="crues_sources">Sources: © Vigicrues and Hub’Eau, Licence Ouverte. Updated 4 times a day.</string>
+    <string name="crues_sources">Sources: © Vigicrues and Hub’Eau, Licence Ouverte.</string>
     <string name="voir_sur_vigicrues">View on Vigicrues</string>
     <string name="derniers_changements">Latest changes</string>
     <string name="donnees_crues_titre">Floods: © Vigicrues and Hub’Eau</string>
@@ -238,7 +239,7 @@
     <string name="feux_regle_orange">High risk: motor vehicles banned on the massif’s unpaved tracks; equipment that can make sparks only from 6 am to 1 pm.</string>
     <string name="feux_regle_rouge">Exceptional risk: the massif’s tracks and paths are closed to everyone, on foot, on horseback, by bike or by vehicle (except residents); equipment that can make sparks is banned.</string>
     <string name="feux_hors_saison">Out of season, from mid-September to May, the sources publish nothing.</string>
-    <string name="feux_sources">Sources: Météo-France and the prefecture, Licence Ouverte. Updated 4 times a day.</string>
+    <string name="feux_sources">Sources: Météo-France and the prefecture, Licence Ouverte.</string>
     <string name="feux_carte_massifs">Massif access map</string>
     <string name="feux_meteo_des_forets">Forest weather</string>
     <string name="donnees_feux_titre">Forest fires: Météo-France and the prefecture</string>
@@ -264,7 +265,7 @@
     <string name="meteo_jour_plages">%1$s · %2$s</string>
     <string name="meteo_rien">No warning</string>
     <string name="meteo_rien_detail">Neither today nor tomorrow (green)</string>
-    <string name="meteo_sources">Source: Météo-France, Licence Ouverte 2.0. Updated 4 times a day.</string>
+    <string name="meteo_sources">Source: Météo-France, Licence Ouverte 2.0.</string>
     <string name="voir_sur_meteo_france">View on Météo-France</string>
     <string name="donnees_meteo_titre">Weather warning: Météo-France</string>
     <string name="donnees_meteo_texte">Warnings for the Pyrénées-Orientales, under the Licence Ouverte 2.0, relayed by flux-conflent</string>
@@ -272,7 +273,17 @@
     <string name="alertes_en_cours">Current alerts</string>
     <string name="filtre_alertes">Alerts</string>
     <string name="crues_retour_vert_titre">Back to green</string>
-    <string name="changement_detail">%1$s · %2$s</string>
+    <string name="changement_detail">For %1$s · received %2$s</string>
+    <string name="changement_recu">Received %1$s</string>
+    <string name="alerte_inconnu">Unknown</string>
+    <string name="alerte_sans_maj_depuis">Last updated %1$s</string>
+    <string name="alerte_sans_maj_depuis_phrase">Last updated %1$s.</string>
+    <string name="alerte_jamais_maj">Not updated yet</string>
+    <string name="alerte_a_jour">%1$s (4 times a day).</string>
+    <string name="alerte_urgence">In an emergency, follow FR-Alert and the prefecture’s instructions.</string>
+    <string name="alertes_maj_a">updated at %1$s</string>
+    <string name="alertes_maj">updated %1$s</string>
+    <string name="voir_alerte">See the alert</string>
 
     <!-- Rubriques : « Me prévenir pour » sur l'écran d'une source, et titres des notifications -->
     <string name="me_prevenir_pour">Notify me about</string>

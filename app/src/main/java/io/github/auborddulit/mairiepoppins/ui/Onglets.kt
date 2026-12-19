@@ -40,6 +40,7 @@ fun EcranPrincipal(
     onAnnonce: (String) -> Unit,
     onPasses: () -> Unit,
     onSources: () -> Unit = {},
+    onSource: (String) -> Unit = {},
 ) {
     // Chaque onglet garde son état (défilement, filtre, recherche) quand on passe à un autre.
     val etats = rememberSaveableStateHolder()
@@ -49,7 +50,7 @@ fun EcranPrincipal(
                 when (onglet) {
                     Onglet.FIL -> EcranAccueil(
                         reglages, onReglages = onReglages, onAnnonce = onAnnonce,
-                        onAgenda = { onOnglet(Onglet.AGENDA) }, onDocuments = { onOnglet(Onglet.DOCUMENTS) }, onSources = onSources,
+                        onAgenda = { onOnglet(Onglet.AGENDA) }, onDocuments = { onOnglet(Onglet.DOCUMENTS) }, onSources = onSources, onSource = onSource,
                     )
                     Onglet.AGENDA -> EcranAgenda(reglages, onAnnonce = onAnnonce, onPasses = onPasses)
                     Onglet.DOCUMENTS -> EcranDocumentsSuivis(reglages)

@@ -10,6 +10,7 @@ import io.github.auborddulit.mairiepoppins.flux.Annonce
 import io.github.auborddulit.mairiepoppins.flux.Feux
 import io.github.auborddulit.mairiepoppins.flux.SerieFeux
 import io.github.auborddulit.mairiepoppins.flux.Source
+import io.github.auborddulit.mairiepoppins.flux.niveauDAlerte
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -62,25 +63,32 @@ private fun periodeFeux(a: AlerteFeux, aujourdhui: LocalDate): String {
 /**
  * Ce que l'écran des feux de forêt montre à la place des infos pratiques et des documents (maquettes 39 et 40), au
  * gabarit commun des alertes : ce qui vaut aujourd'hui ou demain (massif du Conflent, danger de feux), la règle du
- * massif, les deux cartes officielles et les sources, les derniers changements.
+ * massif, la fraîcheur et la mention officielle, les deux cartes officielles et les sources, les derniers changements.
+ * « Inconnu » au lieu de « Rien à signaler » sans mise à jour depuis plus de 24 heures.
  */
 @Composable
-internal fun SectionFeux(source: Source, annonces: List<Annonce>, maintenant: Long, ouvrir: OuvreurDeLiens, onAnnonce: (String) -> Unit) {
+internal fun SectionFeux(
+    source: Source, annonces: List<Annonce>, derniereReussite: Long?, maintenant: Long, ouvrir: OuvreurDeLiens, onAnnonce: (String) -> Unit,
+) {
     val aujourdhui = jourA(maintenant)
     val enCours = Feux.enCours(annonces, source.id, aujourdhui)
+    val inconnu = enCours.isEmpty() && sansNouvelles(derniereReussite, maintenant)
     EnCeMoment {
-        if (enCours.isEmpty()) {
-            LigneEnCeMoment(Icones.Flamme, false, stringResource(R.string.feux_rien), stringResource(R.string.feux_rien_detail))
+        if (inconnu) {
+            LigneInconnu(Icones.Flamme, derniereReussite, maintenant)
+        } else if (enCours.isEmpty()) {
+            LigneEnCeMoment(Icones.Flamme, null, stringResource(R.string.feux_rien), stringResource(R.string.feux_rien_detail))
         } else {
             enCours.forEachIndexed { i, a ->
                 if (i > 0) Separateur()
-                LigneEnCeMoment(Icones.Flamme, a.forte, stringResource(titreFeux(a)), detailFeux(a, aujourdhui))
+                LigneEnCeMoment(Icones.Flamme, a.niveauDAlerte, stringResource(titreFeux(a)), detailFeux(a, aujourdhui))
             }
         }
     }
     val massif = enCours.firstOrNull { it.serie == SerieFeux.MASSIF }
     if (massif != null) Precision(stringResource(if (massif.niveau >= 3) R.string.feux_regle_rouge else R.string.feux_regle_orange))
     if (enCours.isEmpty() && horsSaison(aujourdhui)) Precision(stringResource(R.string.feux_hors_saison))
+    Fraicheur(derniereReussite, maintenant, inconnu)
     LiensEtSource(
         listOf(stringResource(R.string.feux_carte_massifs) to source.site, stringResource(R.string.feux_meteo_des_forets) to Adresses.METEO_FORETS),
         stringResource(R.string.feux_sources), ouvrir,

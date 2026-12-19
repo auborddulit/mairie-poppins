@@ -118,6 +118,7 @@ fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: ()
                 ) {
                     Text(stringResource(R.string.non_officielle_titre), style = MaterialTheme.typography.titleMedium, color = c.texteAccentDoux)
                     Text(stringResource(R.string.non_officielle_texte), style = MaterialTheme.typography.bodySmall, color = c.texteAccentDoux)
+                    Text(stringResource(R.string.non_officielle_alertes), style = MaterialTheme.typography.bodySmall, color = c.texteAccentDoux)
                 }
                 Spacer(Modifier.height(12.dp))
 

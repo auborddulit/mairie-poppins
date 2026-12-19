@@ -9,6 +9,7 @@ import io.github.auborddulit.mairiepoppins.flux.CouleurMeteo
 import io.github.auborddulit.mairiepoppins.flux.Meteo
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.VigilanceMeteo
+import io.github.auborddulit.mairiepoppins.flux.niveau
 import java.time.LocalDate
 
 private fun couleur(c: CouleurMeteo): Int = when (c) {
@@ -47,24 +48,31 @@ private fun detailMeteo(v: VigilanceMeteo, aujourdhui: LocalDate): String {
 }
 
 /**
- * Ce que l'écran de la vigilance météo montre à la place des infos pratiques et des documents (maquettes 42 et 43), au
- * gabarit commun des alertes : la vigilance d'aujourd'hui et de demain, phénomène par phénomène, « Voir sur
- * Météo-France » et la source, les derniers changements.
+ * Ce que l'écran de la vigilance météo montre à la place des infos pratiques et des documents (maquettes 42, 43 et
+ * 64), au gabarit commun des alertes : la vigilance d'aujourd'hui et de demain, phénomène par phénomène (« Inconnu »
+ * sans mise à jour depuis plus de 24 heures), la fraîcheur et la mention officielle, « Voir sur Météo-France » et la
+ * source, les derniers changements.
  */
 @Composable
-internal fun SectionMeteo(source: Source, annonces: List<Annonce>, maintenant: Long, ouvrir: OuvreurDeLiens, onAnnonce: (String) -> Unit) {
+internal fun SectionMeteo(
+    source: Source, annonces: List<Annonce>, derniereReussite: Long?, maintenant: Long, ouvrir: OuvreurDeLiens, onAnnonce: (String) -> Unit,
+) {
     val aujourdhui = jourA(maintenant)
     val enCours = Meteo.enCours(annonces, source.id, aujourdhui)
+    val inconnu = enCours.isEmpty() && sansNouvelles(derniereReussite, maintenant)
     EnCeMoment {
-        if (enCours.isEmpty()) {
-            LigneEnCeMoment(Icones.Nuage, false, stringResource(R.string.meteo_rien), stringResource(R.string.meteo_rien_detail))
+        if (inconnu) {
+            LigneInconnu(Icones.Nuage, derniereReussite, maintenant)
+        } else if (enCours.isEmpty()) {
+            LigneEnCeMoment(Icones.Nuage, null, stringResource(R.string.meteo_rien), stringResource(R.string.meteo_rien_detail))
         } else {
             enCours.forEachIndexed { i, v ->
                 if (i > 0) Separateur()
-                LigneEnCeMoment(Icones.Nuage, true, titreMeteo(v), detailMeteo(v, aujourdhui))
+                LigneEnCeMoment(Icones.Nuage, v.couleur.niveau, titreMeteo(v), detailMeteo(v, aujourdhui))
             }
         }
     }
+    Fraicheur(derniereReussite, maintenant, inconnu)
     LiensEtSource(listOf(stringResource(R.string.voir_sur_meteo_france) to source.site), stringResource(R.string.meteo_sources), ouvrir)
     val changements = annonces.filter { it.source == source.id }.sortedByDescending { it.date }
         .mapNotNull { a -> Meteo.lire(a)?.let { a to it } }.take(10)
