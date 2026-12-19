@@ -31,9 +31,17 @@ private fun locale(): Locale = Locale.getDefault()
 @Composable
 internal fun langue(): Locale = LocalConfiguration.current.locales[0] ?: locale()
 
+/** En français, « 11 h 20 » et « 18 h » (typographie française) ; ailleurs, l'heure à la façon de la langue. */
 @Composable
-fun heure(ms: Long): String =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(langue()).format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
+fun heure(ms: Long): String {
+    val l = langue()
+    val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
+    if (!heureALaFrancaise(l)) return DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(l).format(t)
+    return if (t.minute == 0) stringResource(R.string.horaires_heure_pile, t.hour) else stringResource(R.string.horaires_heure_minutes, t.hour, t.minute)
+}
+
+/** L'heure s'écrit « 11 h 20 » dans cette langue (le français, où qu'on le parle). */
+internal fun heureALaFrancaise(l: Locale): Boolean = l.language == "fr"
 
 /** « 15 déc. » (ou « 15 déc. 2025 » pour une autre année). */
 @Composable

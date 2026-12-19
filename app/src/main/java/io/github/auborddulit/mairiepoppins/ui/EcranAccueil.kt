@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -162,7 +163,7 @@ fun EcranAccueil(
             )
             when {
                 !etat.chargee -> Unit
-                suivies.isEmpty() -> AucuneSource(onReglages)
+                suivies.isEmpty() -> AucuneSource(onSources)
                 annonces.isEmpty() && etat.enCours -> PremiereVerification()
                 annonces.isEmpty() && etat.horsLigne -> PremiereHorsLigne(onReessayer = modele::verifier)
                 else -> ListeAnnonces(
@@ -516,15 +517,15 @@ private fun Pied(derniere: Long?, maintenant: Long) {
     }
 }
 
-/** Aucune source suivie (maquette 29) : un mot, et le chemin vers Réglages. */
+/** Rien de suivi (maquette 29) : un mot, et le bouton qui ouvre l'écran « Communes et alertes ». */
 @Composable
-private fun ColumnScope.AucuneSource(onReglages: () -> Unit) {
+private fun ColumnScope.AucuneSource(onChoisir: () -> Unit) {
     EtatCentral {
         Icon(Icones.Mairie, contentDescription = null, tint = Kit.couleurs.texteAttenue, modifier = Modifier.size(56.dp))
         Spacer(Modifier.height(16.dp))
         TexteCentral(stringResource(R.string.aucune_source_titre), stringResource(R.string.aucune_source_texte))
         Spacer(Modifier.height(20.dp))
-        BoutonSecondaire(stringResource(KitR.string.kit_reglages), onReglages, Modifier.width(150.dp))
+        BoutonSecondaire(stringResource(R.string.fil_sans_mairie_bouton), onChoisir, Modifier.widthIn(max = 260.dp))
     }
 }
 

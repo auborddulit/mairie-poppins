@@ -24,4 +24,11 @@ class DatesTest {
     fun hierAuPremierJanvier() {
         assertEquals(Jour.HIER, jour(ms(2026, 12, 31, 18), ms(2027, 1, 1, 9), paris))
     }
+
+    @Test
+    fun heureALaFrancaiseSeulementEnFrancais() {
+        assertEquals(true, heureALaFrancaise(java.util.Locale.FRANCE))
+        assertEquals(true, heureALaFrancaise(java.util.Locale.forLanguageTag("fr-BE")))
+        assertEquals(false, heureALaFrancaise(java.util.Locale.UK))
+    }
 }

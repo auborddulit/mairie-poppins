@@ -50,6 +50,8 @@
 - Une source qu'on se met à suivre ne met dans le Fil que ses annonces des 30 derniers jours.
 - La liste des sources se charge dès l'ouverture de l'appli et de l'écran Sources, sans attendre une vérification.
 - En revenant en arrière ou en changeant d'onglet, on retrouve sa place, son filtre et sa recherche.
+- Des mots plus simples : « Communes et alertes », « Suivre », « Actualiser », « Mis à jour » ; les heures s'écrivent « 11 h 20 ».
+- Sans rien de suivi, le Fil mène droit au choix d'une commune.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -100,3 +102,5 @@
 - A newly followed source only puts its notices from the last 30 days in the Feed.
 - The list of sources loads as soon as the app or the Sources screen opens, without waiting for a check.
 - Going back or switching tabs brings you back to the same place, filter and search.
+- Simpler words: “Communes and alerts”, “Follow”, “Refresh”, “Updated”; in French, times read “11 h 20”.
+- With nothing followed, the Feed leads straight to picking a commune.
