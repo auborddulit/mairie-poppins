@@ -11,12 +11,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.platform.LocalContext
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.mairiepoppins.Adresses
 import io.github.auborddulit.mairiepoppins.Reglages
+import io.github.auborddulit.mairiepoppins.Services
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.sitesDesSources
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
 
 /** Les écrans de l'appli. */
 enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES, EVENEMENTS_PASSES }
@@ -71,6 +75,10 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
             EcranTaCommune(onChoix = reglages::choisirCommunes)
             return@KitTheme
         }
+
+        // Le catalogue des sources, relu au plus une fois par semaine dès l'ouverture, sans attendre une vérification.
+        val catalogue = Services.de(LocalContext.current).catalogue
+        LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { catalogue.mettreAJour() } } }
 
         val haut = pile.last()
         when (haut.ecran) {
