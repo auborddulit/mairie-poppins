@@ -102,6 +102,7 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
                     onAnnonce = { id -> ouvrir(Page(Ecran.ANNONCE, id)) },
                     onPasses = { ouvrir(Ecran.EVENEMENTS_PASSES) },
                     onSources = { ouvrir(Ecran.SOURCES) },
+                    onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
                 )
                 Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
                 Ecran.ANNONCE -> EcranAnnonce(

@@ -26,6 +26,8 @@ data class EtatEcranSource(
     val annonces: List<Annonce> = emptyList(),
     val documents: List<Document> = emptyList(),
     val documentsCharges: Boolean = false,
+    /** La dernière lecture réussie de la source (pour une alerte : sa fraîcheur). */
+    val derniereReussite: Long? = null,
     val infos: EtatInfos? = null,
     val lecture: LectureInfos = LectureInfos.REPOS,
 )
@@ -42,7 +44,7 @@ class SourceModele(application: Application, private val id: String) : AndroidVi
 
     init {
         viewModelScope.launch {
-            services.depot.memoire.filterNotNull().collect { m -> _etat.update { it.copy(annonces = m.annonces.filter { a -> a.source == id }, documents = m.documentsDe(id), documentsCharges = true) } }
+            services.depot.memoire.filterNotNull().collect { m -> _etat.update { it.copy(annonces = m.annonces.filter { a -> a.source == id }, documents = m.documentsDe(id), documentsCharges = true, derniereReussite = m.sources[id]?.derniereReussite) } }
         }
         viewModelScope.launch {
             services.annuaire.etats.filterNotNull().collect { e -> _etat.update { it.copy(infos = e[id]) } }

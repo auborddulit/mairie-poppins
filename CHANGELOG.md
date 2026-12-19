@@ -52,6 +52,10 @@
 - En revenant en arrière ou en changeant d'onglet, on retrouve sa place, son filtre et sa recherche.
 - Des mots plus simples : « Communes et alertes », « Suivre », « Actualiser », « Mis à jour » ; les heures s'écrivent « 11 h 20 ».
 - Sans rien de suivi, le Fil mène droit au choix d'une commune.
+- Alertes : un rond au contour jaune, orange ou rouge selon le niveau ; un jaune seul reste discret, l'orange et le rouge bordent la carte « Alertes en cours ».
+- La carte « Alertes en cours » dit quand elle a été mise à jour, et un toucher ouvre l'écran de l'alerte.
+- Sans mise à jour depuis plus de 24 heures, une alerte affiche « Inconnu » au lieu de « Pas de vigilance ».
+- Sur chaque alerte et dans « À propos » : « En cas d'urgence, suis FR-Alert et les consignes de la préfecture. »
 
 ### English
 - First app skeleton: home, settings and About.
@@ -104,3 +108,7 @@
 - Going back or switching tabs brings you back to the same place, filter and search.
 - Simpler words: “Communes and alerts”, “Follow”, “Refresh”, “Updated”; in French, times read “11 h 20”.
 - With nothing followed, the Feed leads straight to picking a commune.
+- Alerts: a ring outlined in yellow, orange or red by level; a lone yellow stays discreet, orange and red border the “Current alerts” card.
+- The “Current alerts” card says when it was last updated, and a tap opens the alert’s screen.
+- With no update for more than 24 hours, an alert shows “Unknown” instead of “No warning”.
+- On each alert and in “About”: “In an emergency, follow FR-Alert and the prefecture’s instructions.”
