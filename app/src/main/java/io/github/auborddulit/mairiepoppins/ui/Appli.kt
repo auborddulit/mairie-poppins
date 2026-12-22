@@ -68,9 +68,19 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
 
         // L'onglet de l'écran principal (Fil, Agenda, Documents) ; « retour » sur Agenda ou Documents ramène au Fil.
         var onglet by rememberSaveable { mutableStateOf(Onglet.FIL) }
+        fun allerA(vers: Onglet) {
+            if (vers == onglet) return
+            noterVisite(reglages, onglet, vers, System.currentTimeMillis())
+            onglet = vers
+        }
+        // « Revenir au Fil » (annonce disparue) : tout ce qui est ouvert au-dessus est oublié.
+        fun revenirAuFil() {
+            while (pile.size > 1) oublierLeHaut()
+            allerA(Onglet.FIL)
+        }
 
         BackHandler(enabled = pile.size > 1) { retour() }
-        BackHandler(enabled = pile.size == 1 && onglet != Onglet.FIL) { onglet = Onglet.FIL }
+        BackHandler(enabled = pile.size == 1 && onglet != Onglet.FIL) { allerA(Onglet.FIL) }
 
         // Une notification touchée : son annonce (ou les documents de sa source) s'ouvre au-dessus de l'accueil.
         val aOuvrir by pagesAOuvrir.collectAsState()
@@ -97,7 +107,7 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
         etats.SaveableStateProvider(haut.cleDEtat(pile.lastIndex)) {
             when (haut.ecran) {
                 Ecran.ACCUEIL -> EcranPrincipal(
-                    reglages, onglet, onOnglet = { onglet = it },
+                    reglages, onglet, onOnglet = ::allerA,
                     onReglages = { ouvrir(Ecran.REGLAGES) },
                     onAnnonce = { id -> ouvrir(Page(Ecran.ANNONCE, id)) },
                     onPasses = { ouvrir(Ecran.EVENEMENTS_PASSES) },
@@ -106,7 +116,7 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
                 )
                 Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
                 Ecran.ANNONCE -> EcranAnnonce(
-                    id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
+                    id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) }, onFil = ::revenirAuFil,
                 )
                 Ecran.REGLAGES -> EcranReglages(
                     reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSources = { ouvrir(Ecran.SOURCES) },
@@ -118,7 +128,7 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
                     onAdresseFlux = { ouvrir(Page(Ecran.ADRESSE_FLUX, haut.cle)) },
                     onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) },
                 )
-                Ecran.DOCUMENTS -> EcranDocuments(id = haut.cle.orEmpty(), onRetour = ::retour)
+                Ecran.DOCUMENTS -> EcranDocuments(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
                 Ecran.ADRESSE_FLUX -> EcranAdresseFlux(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
                 Ecran.A_PROPOS -> EcranAPropos(
                     sitesDesSources = sitesDesSources(

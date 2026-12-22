@@ -104,8 +104,6 @@ fun EcranAccueil(
     reglages: Reglages,
     onReglages: () -> Unit,
     onAnnonce: (String) -> Unit,
-    onAgenda: () -> Unit = {},
-    onDocuments: () -> Unit = {},
     onSources: () -> Unit = {},
     onSource: (String) -> Unit = {},
     modele: AccueilModele = viewModel(),
@@ -174,7 +172,7 @@ fun EcranAccueil(
                 else -> ListeAnnonces(
                     etat, annonces, suivies, filtreActif, { filtre = it }, modele, ::ouvrir,
                     carteNotifications = carteNotifications, onAutoriser = ::autoriser, onPlusTard = reglages::oublierCarteNotifications,
-                    onAgenda = onAgenda, onDocuments = onDocuments, onSources = onSources, onSource = onSource,
+                    onSources = onSources, onSource = onSource,
                 )
             }
         }
@@ -195,8 +193,6 @@ private fun ColumnScope.ListeAnnonces(
     carteNotifications: Boolean,
     onAutoriser: () -> Unit,
     onPlusTard: () -> Unit,
-    onAgenda: () -> Unit,
-    onDocuments: () -> Unit,
     onSources: () -> Unit,
     onSource: (String) -> Unit,
 ) {
@@ -204,7 +200,6 @@ private fun ColumnScope.ListeAnnonces(
     val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
     val visibles = auFil(filtrer(annonces, filtre), maintenant)
     val sansMairie = filtre == null && suivies.none { it.genre == Genre.MAIRIE }
-    val aussi = if (filtre == null) aussiCetteSemaine(memoire, suivies, maintenant) else null
     val enEchec = if (etat.horsLigne) emptyList() else suivies.filter { memoire.sources[it.id]?.echec != null }
 
     val alertes = alertesDeLAccueil(suivies, memoire.annonces, maintenant)
@@ -255,7 +250,6 @@ private fun ColumnScope.ListeAnnonces(
                     )
                 }
             }
-            if (aussi != null) item(key = "aussi") { AussiCetteSemaine(aussi, onAgenda, onDocuments) }
             item(key = "pied") { Pied(memoire.derniereVerification, maintenant) }
         }
     }

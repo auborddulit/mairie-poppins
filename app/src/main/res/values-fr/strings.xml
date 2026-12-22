@@ -72,7 +72,9 @@
     <string name="texte_introuvable_titre">Texte entier introuvable</string>
     <string name="texte_introuvable">La page de %1$s a peut-être changé. Elle reste lisible sur le site.</string>
     <string name="suite_sur">La suite se lit sur %1$s.</string>
-    <string name="annonce_introuvable">Cette annonce n\'est plus sur le téléphone.</string>
+    <string name="annonce_introuvable">Cette annonce n\'est plus là</string>
+    <string name="annonce_introuvable_texte">Elle est trop ancienne, ou elle a été retirée du site.</string>
+    <string name="revenir_au_fil">Revenir au Fil</string>
     <string name="envoi_pdf_titre">Les PDF</string>
     <string name="envoi_pdf_texte">Le site qui les publie · seulement quand tu touches un document.</string>
     <string name="piece_jointe">Pièce jointe</string>
@@ -306,18 +308,9 @@
     <string name="evenement_detail">%1$s · %2$s</string>
     <string name="evenement_detail_conseil">%1$s · %2$s · conseil municipal</string>
     <string name="evenement_jusqua">jusqu\'au %1$s</string>
-    <string name="aussi_cette_semaine">Aussi cette semaine</string>
-    <plurals name="aussi_evenements">
-        <item quantity="one">%d événement à l\'agenda</item>
-        <item quantity="many">%d événements à l\'agenda</item>
-        <item quantity="other">%d événements à l\'agenda</item>
-    </plurals>
-    <plurals name="aussi_documents">
-        <item quantity="one">%d nouveau document</item>
-        <item quantity="many">%d nouveaux documents</item>
-        <item quantity="other">%d nouveaux documents</item>
-    </plurals>
-    <string name="aussi_evenement_detail">%1$s, %2$s</string>
+    <string name="documents_nouveaux">Nouveau · %1$d</string>
+    <string name="documents_tous">Tous les documents</string>
+    <string name="onglet_du_nouveau">du nouveau</string>
     <string name="documents_onglet_aucun">Aucun document pour l\'instant.</string>
     <string name="document_detail">%1$s · %2$s</string>
     <string name="pdf_au_toucher">Un PDF se télécharge au toucher.</string>

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,15 +17,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,13 +36,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import io.github.auborddulit.kit.BoutonRond
 import io.github.auborddulit.kit.Carte
 import io.github.auborddulit.kit.EnTeteSecondaire
 import io.github.auborddulit.kit.Kit
@@ -48,6 +51,7 @@ import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.kit.Pastille
 import io.github.auborddulit.kit.Separateur
 import io.github.auborddulit.kit.TitreSection
+import io.github.auborddulit.kit.base.R as KitR
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Agenda
@@ -68,15 +72,32 @@ import java.time.format.TextStyle
 /** Le haut d'un onglet (Agenda, Documents) : sous la barre d'état, sans le bas, que la barre d'onglets prend. */
 internal fun Modifier.hautDOnglet(): Modifier = statusBarsPadding().displayCutoutPadding()
 
-/** Le titre d'un onglet (le nom de l'appli et la ⚙ restent sur le Fil), puis une phrase qui dit ce qu'il montre. */
+/**
+ * Le haut des onglets Agenda et Documents : le titre, la ⚙ à droite (lot 5 : les Réglages s'atteignent des trois
+ * onglets), puis une phrase qui dit ce que l'onglet montre. Le nom de l'appli et le menu ⋮ restent sur le Fil.
+ */
 @Composable
-internal fun TitreOnglet(titre: String, intro: String) {
+internal fun TitreOnglet(titre: String, intro: String?, onReglages: () -> Unit) {
     val c = Kit.couleurs
-    Text(
-        titre, style = MaterialTheme.typography.headlineSmall, color = c.texte,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp).semantics { heading() },
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(titre, style = MaterialTheme.typography.headlineSmall, color = c.texte, modifier = Modifier.weight(1f).semantics { heading() })
+        BoutonRond(KitIcones.Reglages, stringResource(KitR.string.kit_reglages), onReglages)
+    }
+    if (intro != null) {
+        Text(intro, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire, modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp))
+    }
+}
+
+/** Sans réseau au moment d'actualiser (Agenda et Documents) : le même bandeau que sur le Fil, avec « Réessayer ». */
+@Composable
+internal fun BandeauHorsLigne(etat: EtatAccueil, onReessayer: () -> Unit) {
+    if (!etat.horsLigne) return
+    val maintenant = remember(etat.memoire) { System.currentTimeMillis() }
+    Spacer(Modifier.height(12.dp))
+    Bandeau(
+        Icones.HorsLigne, stringResource(R.string.pas_de_connexion),
+        etat.memoire.derniereVerification?.let { annoncesDeLaVerification(it, maintenant) }, onReessayer = onReessayer,
     )
-    Text(intro, style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire, modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp))
 }
 
 /** Les annonces des sources suivies (hors alertes) : celles où l'agenda et les documents se lisent. */
@@ -85,29 +106,33 @@ internal fun annoncesSuivies(memoire: Memoire, suivies: List<Source>): List<Anno
     return memoire.annonces.filter { it.source in ids }
 }
 
-/** Onglet Agenda (maquettes 50 et 52) : les événements à venir des sources suivies, par semaine. */
+/** Onglet Agenda (maquettes 50 et 52) : les événements à venir des sources suivies, par semaine. Tirer vers le bas actualise. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EcranAgenda(reglages: Reglages, onAnnonce: (String) -> Unit, onPasses: () -> Unit, modele: AccueilModele = viewModel()) {
+fun EcranAgenda(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String) -> Unit, onPasses: () -> Unit, modele: AccueilModele = viewModel()) {
     val etat by modele.etat.collectAsState()
     val aujourdhui = remember(etat.memoire) { LocalDate.now() }
     val annonces = annoncesSuivies(etat.memoire, reglages.sourcesSuivies())
     val groupes = Agenda.parPeriode(Agenda.aVenir(annonces, aujourdhui), aujourdhui)
     Column(Modifier.fillMaxSize().hautDOnglet()) {
-        TitreOnglet(stringResource(R.string.onglet_agenda), stringResource(R.string.agenda_intro))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            if (groupes.isEmpty()) {
-                AgendaVide()
-            } else {
-                groupes.forEach { (p, liste) ->
-                    TitreSection(stringResource(titrePeriode(p)))
-                    ListeEvenements(liste, onAnnonce)
+        TitreOnglet(stringResource(R.string.onglet_agenda), stringResource(R.string.agenda_intro), onReglages)
+        PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                BandeauHorsLigne(etat, modele::verifier)
+                if (groupes.isEmpty()) {
+                    AgendaVide()
+                } else {
+                    groupes.forEach { (p, liste) ->
+                        TitreSection(stringResource(titrePeriode(p)))
+                        ListeEvenements(liste, onAnnonce)
+                    }
+                    Spacer(Modifier.height(12.dp))
                 }
-                Spacer(Modifier.height(12.dp))
+                Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                    LigneMenant(Icones.Horloge, stringResource(R.string.agenda_passes), stringResource(R.string.agenda_passes_detail), onPasses)
+                }
+                Spacer(Modifier.height(24.dp))
             }
-            Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
-                LigneMenant(Icones.Horloge, stringResource(R.string.agenda_passes), stringResource(R.string.agenda_passes_detail), onPasses)
-            }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -229,42 +254,5 @@ internal fun LigneMenant(icone: ImageVector, titre: String, sousTitre: String?, 
             if (sousTitre != null) Text(sousTitre, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue)
-    }
-}
-
-/** « Aussi cette semaine » en bas du Fil (maquette 49) : les événements de la semaine et les nouveaux documents. */
-data class Aussi(val evenements: List<Evenement>, val documents: List<DocumentDe>)
-
-/** Null s'il n'y a rien à dire. Un document est nouveau s'il est arrivé ces 7 derniers jours (flux déjà lu avant). */
-fun aussiCetteSemaine(memoire: Memoire, suivies: List<Source>, maintenant: Long): Aussi? {
-    val aujourdhui = java.time.Instant.ofEpochMilli(maintenant).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-    val evenements = Agenda.aVenir(annoncesSuivies(memoire, suivies), aujourdhui).filter { Agenda.periode(it, aujourdhui) == Periode.CETTE_SEMAINE }
-    val documents = documentsSuivis(memoire, suivies).filter { d -> d.document.nouveauLe?.let { maintenant - it < SEPT_JOURS } == true }
-        .sortedByDescending { it.document.nouveauLe }
-    return if (evenements.isEmpty() && documents.isEmpty()) null else Aussi(evenements, documents)
-}
-
-private const val SEPT_JOURS = 7L * 24 * 3600 * 1000
-
-@Composable
-internal fun AussiCetteSemaine(aussi: Aussi, onAgenda: () -> Unit, onDocuments: () -> Unit) {
-    val l = langue()
-    Column {
-        TitreSection(stringResource(R.string.aussi_cette_semaine), Modifier.padding(top = 0.dp))
-        Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
-            aussi.evenements.firstOrNull()?.let { e ->
-                val n = aussi.evenements.size
-                val jour = e.debut.dayOfWeek.getDisplayName(TextStyle.FULL, l)
-                LigneMenant(
-                    Icones.Agenda, androidx.compose.ui.res.pluralStringResource(R.plurals.aussi_evenements, n, n),
-                    stringResource(R.string.aussi_evenement_detail, e.annonce.titre.replaceFirstChar { it.titlecase(l) }, jour), onAgenda,
-                )
-            }
-            aussi.documents.firstOrNull()?.let { d ->
-                if (aussi.evenements.isNotEmpty()) Separateur()
-                val n = aussi.documents.size
-                LigneMenant(Icones.Fichier, androidx.compose.ui.res.pluralStringResource(R.plurals.aussi_documents, n, n), d.document.titre, onDocuments)
-            }
-        }
     }
 }

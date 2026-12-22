@@ -148,7 +148,7 @@ fun EcranSource(
                         Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                             etat.documents.take(DOCUMENTS_EN_TETE).forEachIndexed { i, d ->
                                 if (i > 0) Separateur()
-                                LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir)
+                                LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir, d.estNouveau(reglages.visiteDocuments))
                             }
                             if (etat.documents.size > DOCUMENTS_EN_TETE) {
                                 Separateur()
@@ -174,9 +174,13 @@ fun EcranSource(
     }
 }
 
-/** « Documents publiés » (maquette 27) : tous les PDF de la source, du plus récent au plus ancien. */
+/**
+ * « Documents publiés » (maquettes 27 et 67) : tous les PDF de la source, du plus récent au plus ancien. Ceux qui sont
+ * arrivés depuis la visite d'avant de l'onglet Documents sont en tête, sous « Nouveau » : la notification d'un document
+ * mène ici, droit à lui.
+ */
 @Composable
-fun EcranDocuments(id: String, onRetour: () -> Unit) {
+fun EcranDocuments(id: String, reglages: Reglages, onRetour: () -> Unit) {
     val source = Sources.parId(id) ?: return
     val modele = modeleSource(id)
     val etat by modele.etat.collectAsState()
@@ -196,9 +200,21 @@ fun EcranDocuments(id: String, onRetour: () -> Unit) {
                     style = MaterialTheme.typography.labelLarge, color = c.texteSecondaire,
                     modifier = Modifier.padding(start = 10.dp, top = 8.dp, bottom = 10.dp),
                 )
-                if (etat.documents.isNotEmpty()) {
+                val visite = reglages.visiteDocuments
+                val (nouveaux, autres) = etat.documents.partition { it.estNouveau(visite) }
+                if (nouveaux.isNotEmpty()) {
+                    TitreSection(stringResource(R.string.documents_nouveaux, nouveaux.size))
                     Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
-                        etat.documents.forEachIndexed { i, d ->
+                        nouveaux.sortedByDescending { it.nouveauLe }.forEachIndexed { i, d ->
+                            if (i > 0) Separateur()
+                            LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir, nouveau = true)
+                        }
+                    }
+                    if (autres.isNotEmpty()) TitreSection(stringResource(R.string.documents_tous))
+                }
+                if (autres.isNotEmpty()) {
+                    Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                        autres.forEachIndexed { i, d ->
                             if (i > 0) Separateur()
                             LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir)
                         }
@@ -212,8 +228,8 @@ fun EcranDocuments(id: String, onRetour: () -> Unit) {
 }
 
 @Composable
-private fun LigneDocument(d: Document, maintenant: Long, enCours: String?, onOuvrir: (String) -> Unit) {
-    LignePdf(d.titre, stringResource(R.string.pdf_date, dateCourte(d.date, maintenant)), enCours == d.adresse, enCours == null) { onOuvrir(d.adresse) }
+private fun LigneDocument(d: Document, maintenant: Long, enCours: String?, onOuvrir: (String) -> Unit, nouveau: Boolean = false) {
+    LignePdf(d.titre, stringResource(R.string.pdf_date, dateCourte(d.date, maintenant)), enCours == d.adresse, enCours == null, nouveau) { onOuvrir(d.adresse) }
 }
 
 /** Les infos pratiques, ou ce qui les remplace : lecture en cours, pas de connexion, annuaire muet, pas de fiche. */
