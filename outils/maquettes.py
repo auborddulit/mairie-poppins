@@ -409,6 +409,19 @@ def bouton_principal(s, y=768, label="Voir sur le site d'origine"):
     s.add(t(206, y + 33, label, 16, c.on, 500, "middle"))
 
 
+EXTERNE = '<path d="M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5"/>'
+AGRANDIR = '<path d="M14.5 4.5h5v5M19.5 4.5l-6 6M9.5 19.5h-5v-5M4.5 19.5l6-6"/>'
+
+
+def lien_site(s, y, site="fillols.fr"):
+    """Lot 6 : quand le texte entier est là, plus de gros bouton qui fait sortir de l'appli, un lien en fin d'écran."""
+    c = s.c
+    label = f"Voir sur {site}"
+    s.add(t(20, y, label, 14.5, c.accent, 500))
+    dessin(s, EXTERNE, 20 + len(label) * 5.5 + 6, y - 14, c.accent, 18, 1.8)
+    return y + 24
+
+
 FILLOLS_TITRE = ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"]
 FILLOLS_EXTRAIT = ["Travaux sur le réseau, route du Col.", "Pensez à faire des réserves."]
 
@@ -421,11 +434,17 @@ def annonce_fillols(th, etat):
     if etat == "chargement":
         roue(s, 32, y + 2)
         s.add(t(52, y + 7, "Lecture du texte entier sur fillols.fr…", 14, c.muted))
+        lien_site(s, y + 50)
+    elif etat == "entier":
+        y = paragraphes(s, y + 0, ["L'eau sera coupée dans tout le village,", "du haut de la rue de l'Église jusqu'au",
+                                   "lavoir. Elle peut être trouble au retour :", "laissez-la couler quelques minutes."]) + 14
+        lien_site(s, y)
     elif etat == "hors-ligne":
         bandeau(s, y - 14, HORS_LIGNE, ["Pas de connexion", "Le texte entier se lit sur fillols.fr."])
     elif etat == "illisible":
         bandeau(s, y - 14, ALERTE, ["Texte entier introuvable", "La page de fillols.fr a peut-être", "changé. Elle reste lisible sur le site."], "")
-    bouton_principal(s)
+    if etat in ("hors-ligne", "illisible"):
+        bouton_principal(s)
     s.navpill()
     return s
 
@@ -452,8 +471,8 @@ def annonce_pdf(th, sans_lecteur=False):
     y = tete_annonce(s, "Mairie de Fillols", "samedi 12 décembre", ["Loto de l'association, samedi", "9 janvier à la salle des fêtes"]) + 30
     y = paragraphes(s, y, ["Le 09/01/2027.", "", "Ouverture des portes à 20 h. Nombreux lots,",
                            "buvette et pâtisseries maison. Les bénéfices", "financent la sortie des enfants au printemps."]) + 10
-    piece_jointe(s, y, "Affiche loto (PDF)", None if sans_lecteur else "telechargement")
-    bouton_principal(s)
+    y = piece_jointe(s, y, "Affiche loto (PDF)", None if sans_lecteur else "telechargement")
+    lien_site(s, y + 20)
     s.navpill()
     if sans_lecteur:
         s.add(f'<rect width="{W}" height="{H}" fill="#000000" fill-opacity="0.32"/>')
@@ -463,6 +482,71 @@ def annonce_pdf(th, sans_lecteur=False):
             s.add(t(64, 424 + 21 * i, l, 14.5, c.muted))
         s.add(t(348, 512, "Ouvrir dans le navigateur", 14.5, c.accent, 500, "end"))
         s.add(t(156, 512, "Fermer", 14.5, c.accent, 500, "end"))
+    return s
+
+
+# ------------------------------------------------------------------ Lot 6 : l'affiche en grand, l'agenda complet
+AGENDA_IC = '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'
+
+
+def bloc_evenement(s, y, jour, mois, quand, ou):
+    """En tête de l'écran d'un événement : le jour en clair, l'heure et le lieu si le flux les donne,
+    et « Ajouter à mon agenda », qui passe la main à l'appli d'agenda du téléphone."""
+    c = s.c
+    s.rect(16, y, 380, 134, 16, c.card)
+    s.rect(32, y + 16, 44, 48, 10, c.soft)
+    s.add(t(54, y + 38, jour, 17, c.softText, 600, "middle"))
+    s.add(t(54, y + 55, mois, 11.5, c.softText, 500, "middle"))
+    s.add(t(90, y + 36, quand, 15.5, c.text, 500))
+    s.add(t(90, y + 55, ou, 13, c.muted))
+    pilule(s, 32, y + 78, "Ajouter à mon agenda", "plein", AGENDA_IC)
+    return y + 134
+
+
+def affiche(s, x, y, w, h, r=16, lignes=("RIFLA", "del curs de català"), petit=("26 desembre a les 15 hores", "Sala Pepa Bonafé · Fillols")):
+    """Une affiche inventée, à la place de l'image de l'annonce."""
+    c = s.c
+    s.rect(x, y, w, h, r, c.soft)
+    cx = x + w / 2
+    e = w / 380
+    s.add(t(cx, y + h * 0.38, lignes[0], 44 * e, c.softText, 600, "middle"))
+    s.add(t(cx, y + h * 0.38 + 34 * e, lignes[1], 19 * e, c.softText, 500, "middle"))
+    for i, l in enumerate(petit):
+        s.add(t(cx, y + h * 0.38 + (72 + 20 * i) * e, l, 12.5 * e, c.softText, 400, "middle"))
+
+
+def evenement(th, heure=False):
+    """L'écran Annonce d'un événement (lot 6). Sans heure dans le flux, le jour seul ; l'image s'ouvre en grand."""
+    s = S(th); c = s.c
+    s.statusbar(); entete_annonce(s)
+    y = tete_annonce(s, "Mairie de Fillols", "vendredi 18 décembre", ["Rifla del curs de català"]) + 2
+    if heure:
+        y = bloc_evenement(s, y, "26", "déc.", "Samedi 26 décembre, 15 h", "Salle Pepa Bonafé, Fillols") + 20
+    else:
+        y = bloc_evenement(s, y, "26", "déc.", "Samedi 26 décembre", "Fillols") + 20
+    affiche(s, 16, y, 380, 214)
+    s.add(f'<circle cx="368" cy="{y + 186}" r="18" fill="{c.card}" fill-opacity="0.92"/>')
+    dessin(s, AGRANDIR, 358, y + 176, c.text, 20, 1.8)
+    y = paragraphes(s, y + 214 + 34, ["Rifla del curs de català, 26 desembre a", "les 15 hores."]) + 14
+    lien_site(s, y)
+    s.navpill()
+    return s
+
+
+def image_en_grand(th, etat="nette"):
+    """L'affiche en grand : un toucher sur l'image de l'annonce télécharge l'image d'origine (rien d'avance, comme
+    les PDF) ; deux doigts pour agrandir. Sans réseau : l'image gardée, moins nette, et « Réessayer »."""
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Image")
+    affiche(s, 16, 150, 380, 537, 4)
+    if etat == "chargement":
+        roue(s, 32, 722)
+        s.add(t(52, 727, "Chargement de l'image d'origine…", 14, c.muted))
+    elif etat == "hors-ligne":
+        bandeau(s, 706, HORS_LIGNE, ["Pas de connexion", "C'est l'image gardée sur le téléphone,", "moins nette que celle du site."])
+    else:
+        s.add(t(206, 727, "Écarte deux doigts pour agrandir.", 13, c.muted, 400, "middle"))
+    s.navpill()
     return s
 
 
@@ -1221,8 +1305,8 @@ def fil_onglets(th):
     return s
 
 
-EVENEMENTS = [("Cette semaine", [("19", "déc.", "Concert de Noël à l'église", "Samedi · Fillols", True),
-                                 ("20", "déc.", "Balade des crèches", "Dimanche · Fillols", False)]),
+EVENEMENTS = [("Cette semaine", [("19", "déc.", "Concert de Noël à l'église", "Samedi 18 h · église, Fillols", True),
+                                 ("20", "déc.", "Marché de Noël", "Dimanche · Prades", False)]),
               ("La semaine prochaine", [("26", "déc.", "Rifla del curs de català", "Samedi · Fillols", False)]),
               ("Plus tard", [("9", "janv.", "Vœux de l'équipe municipale", "Samedi · Fillols", False),
                              ("20", "janv.", "Conseil municipal", "Mercredi · Fillols · conseil municipal", False)])]
@@ -1622,7 +1706,13 @@ def main():
               ("66-source-pas-suivie", source_pas_suivie),
               ("67-documents-nouveaux", documents_nouveaux),
               ("68-annonce-disparue", annonce_disparue),
-              ("69-documents-onglet-nouveaux", lambda th: documents_complet(th, "nouveaux"))]
+              ("69-documents-onglet-nouveaux", lambda th: documents_complet(th, "nouveaux")),
+              ("70-evenement", evenement),
+              ("71-evenement-heure", lambda th: evenement(th, True)),
+              ("72-image-en-grand", image_en_grand),
+              ("73-image-chargement", lambda th: image_en_grand(th, "chargement")),
+              ("74-image-hors-ligne", lambda th: image_en_grand(th, "hors-ligne")),
+              ("75-annonce-texte-entier", lambda th: annonce_fillols(th, "entier"))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
