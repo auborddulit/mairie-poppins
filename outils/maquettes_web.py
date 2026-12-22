@@ -50,9 +50,9 @@ body{{font:400 15px/1.35 Roboto,Arial,sans-serif;background:var(--bg);color:var(
 """
 def al(p,ic,col,t,s): return f'<div class="r al {p}"><div class="ro" style="border-color:var(--{col})">{i(ic,20)}</div><div class=g>{t}<div class=m>{s}</div></div>{i("ext",18,"f")}</div>'
 alertes='<div class="carte or"><div class=r style="margin-bottom:4px"><b class=g style="font-size:13.5px">Alertes en cours</b><span class=m>mis à jour à 11 h 50</span></div>'+al("p","orage","or","Vigilance orange vent","Aujourd\'hui · Météo-France")+al("","orage","ja","Vigilance jaune neige","Demain · Météo-France")+'</div>'
-def an(src,d,t,x,site,mairie=True,n=False): return f'<div class=carte><div class=r><div class="src {"" if mairie else "n"}">{i("mairie" if mairie else "mont",21)}</div><div class=g style="font-size:14px">{src}<div class=m>{d}</div></div>{"<span class=pas>Nouveau</span>" if n else ""}</div><h3>{t}</h3><div class=txt>{x}</div><div class="r lien">Lire sur {site} {i("ext",16)}</div></div>'
+def an(src,d,t,x,site,mairie=True,n=False): return f'<div class=carte><div class=r><div class="src {"" if mairie else "n"}">{i("mairie" if mairie else "mont",21)}</div><div class=g style="font-size:14px">{src}<div class=m>{d}</div></div>{"<span class=pas>Nouveau</span>" if n else ""}</div><h3>{t}</h3>{f"<div class=txt>{x}</div>" if x else ""}<div class="r lien">Lire sur {site} {i("ext",16)}</div></div>'
 A=[an("Mairie de Fillols","Aujourd\'hui","Coupure d\'eau mercredi 23 décembre, de 9 h à 12 h","Travaux sur le réseau, route du Col. Pensez à faire des réserves.","www.fillols.fr",n=True),
-an("CC Conflent Canigó","Hier","Médiathèque fermée pendant les fêtes","Réouverture le mardi 5 janvier aux horaires habituels.","www.conflentcanigo.fr",False,True),
+an("CC Conflent Canigó","Hier","Médiathèque fermée pendant les fêtes, réouverture le mardi 5 janvier","","www.conflentcanigo.fr",False,True),
 an("Mairie de Catllar","18 déc.","Collecte des sapins après les fêtes","Un point de dépôt sera ouvert près des ateliers municipaux.","catllar.fr")]
 def ev(p,j,mo,t,s): return f'<div class="r ev {p}"><div class=pave><b>{j}</b>{mo}</div><div class=g>{t}<div class=m>{s}</div></div>{i("ext",18,"f")}</div>'
 def sec(t,*e): return f'<div class=sec>{t}</div><div class=carte style="padding:4px 16px">{"".join(e)}</div>'
