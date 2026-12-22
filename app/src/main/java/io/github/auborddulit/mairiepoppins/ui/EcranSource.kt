@@ -108,6 +108,7 @@ fun EcranSource(
     val pdfEnCours by modele.pdf.enCours.collectAsState()
     val pdfGardes by modele.pdf.gardes.collectAsState()
     val c = Kit.couleurs
+    val contexte = LocalContext.current
     val bandeau = remember { SnackbarHostState() }
     val ouvrir = rememberOuvreurDeLiens(bandeau)
     val maintenant = remember { System.currentTimeMillis() }
@@ -122,7 +123,7 @@ fun EcranSource(
                 // « Suivre » d'abord, les notifications en option (lot 4) : en haut, pas tout en bas de l'écran.
                 RangeeSuivi(source, reglages)
                 if (alerte && reglages.notifiee(source)) {
-                    NotificationForte { ouvrir.dire(Notifications.reglerLeCanalFort(appli, source)) }
+                    NotificationForte { ouvrir.dire(Notifications.reglerLeCanalFort(contexte, source)) }
                 }
                 if (alerte) {
                     // Crues (maquettes 36 et 37) et feux (39 et 40) : ni fiche dans l'annuaire ni documents.
