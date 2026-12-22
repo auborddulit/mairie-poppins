@@ -388,15 +388,8 @@
     <string name="ta_commune_aucune_choisie">Aucune commune choisie</string>
     <string name="ta_commune_choisie">Choisie\u00A0: %1$s</string>
     <string name="ta_commune_choisies">Choisies\u00A0: %1$s</string>
-    <string name="ta_commune_suivre">Suivre cette commune</string>
-    <!-- Toujours deux communes ou plus : « Suivre cette commune » sert pour une seule. -->
-    <plurals name="ta_commune_suivre_plusieurs">
-        <item quantity="one">Suivre ces %d communes</item>
-        <item quantity="many">Suivre ces %d communes</item>
-        <item quantity="other">Suivre ces %d communes</item>
-    </plurals>
     <string name="ta_commune_passer">Passer pour l\'instant</string>
-    <string name="ta_commune_aide">Tu pourras changer ce choix dans Réglages.</string>
+    <string name="ta_commune_aide">Tu pourras changer ces choix dans Réglages.</string>
     <string name="fil_sans_mairie_titre">Aucune mairie suivie pour l\'instant</string>
     <string name="fil_sans_mairie_texte">Choisis ta commune pour voir ici les annonces de sa mairie.</string>
     <string name="fil_sans_mairie_bouton">Choisir une commune</string>
@@ -449,4 +442,29 @@
     <string name="version_essai">Version d\'essai\u00A0: elle ne se met pas à jour toute seule.</string>
     <string name="envoi_version_titre">Les nouvelles versions de l\'appli</string>
     <string name="envoi_version_texte">GitHub (api.github.com) · pour savoir s\'il y en a une, à l\'ouverture (au plus une fois par jour, réglable) ou quand tu le demandes. Le téléchargement, lui, attend toujours ton accord.</string>
+    <!-- L'accompagnement de la première ouverture (maquettes 99 à 103) -->
+    <string name="depart_etape">%1$d sur %2$d</string>
+    <string name="depart_etape_dite">Étape %1$d sur %2$d</string>
+    <string name="depart_continuer">Continuer</string>
+    <string name="depart_terminer">Terminer</string>
+    <string name="depart_alertes_titre">Quelles alertes\u00A0?</string>
+    <string name="depart_alertes_texte">Elles s\'affichent en haut du Fil dès qu\'il se passe quelque chose. Éteins celles qui ne te servent pas.</string>
+    <string name="depart_meteo">Vent, orages, neige… dans le département</string>
+    <string name="depart_crues">Vigilance et hauteur d\'eau à Marquixanes</string>
+    <string name="depart_feux">L\'été\u00A0: danger du jour et accès au massif du Conflent</string>
+    <string name="depart_alertes_aide">L\'appli regarde 4\u00A0fois par jour\u00A0: elle ne remplace pas FR-Alert ni les consignes de la préfecture.</string>
+    <string name="depart_notifications_titre">Te prévenir\u00A0?</string>
+    <string name="depart_notifications_texte">Une notification pour chaque nouvelle annonce et chaque alerte, même quand l\'appli est fermée.</string>
+    <string name="depart_quatre_fois">Quatre fois par jour</string>
+    <string name="depart_heures">Vers 8\u00A0h, 12\u00A0h, 18\u00A0h et 21\u00A0h, avec du réseau</string>
+    <string name="depart_par_commune">Commune par commune</string>
+    <string name="depart_par_commune_texte">Tu peux en couper une dans Réglages</string>
+    <string name="depart_anciennes">Rien pour les anciennes annonces</string>
+    <string name="depart_anciennes_texte">Seulement ce qui arrive à partir de maintenant</string>
+    <string name="depart_autoriser">Autoriser les notifications</string>
+    <string name="depart_pas_maintenant">Pas maintenant</string>
+    <string name="depart_android_confirme">Android te demandera de confirmer.</string>
+    <string name="depart_deja_autorisees">Les notifications sont déjà autorisées.</string>
+    <string name="depart_revoir">Revoir les premiers réglages</string>
+    <string name="depart_revoir_texte">Commune, alertes, notifications</string>
 </resources>

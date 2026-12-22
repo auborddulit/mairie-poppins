@@ -47,6 +47,7 @@ import io.github.auborddulit.kit.EnTeteSecondaire
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.kit.LigneReglage
+import io.github.auborddulit.kit.Separateur
 import io.github.auborddulit.kit.PiedDeVersion
 import io.github.auborddulit.kit.SectionApparence
 import io.github.auborddulit.kit.Selecteur
@@ -69,7 +70,10 @@ import io.github.auborddulit.kit.base.R as KitR
  * Notifications), puis Apparence, Langue, L'appli, et la version.
  */
 @Composable
-fun EcranReglages(reglages: Reglages, onRetour: () -> Unit, onAPropos: () -> Unit, onSources: () -> Unit, onNouvelleVersion: () -> Unit = {}) {
+fun EcranReglages(
+    reglages: Reglages, onRetour: () -> Unit, onAPropos: () -> Unit, onSources: () -> Unit, onNouvelleVersion: () -> Unit = {},
+    onRevoir: () -> Unit = {},
+) {
     val c = Kit.couleurs
     val contexte = LocalContext.current
     var langue by remember { mutableStateOf(langueActuelle()) }
@@ -145,6 +149,8 @@ fun EcranReglages(reglages: Reglages, onRetour: () -> Unit, onAPropos: () -> Uni
             TitreSection(stringResource(KitR.string.kit_section_l_appli))
             Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                 LignesMiseAJour(onNouvelleVersion)
+                LigneReglage(stringResource(R.string.depart_revoir), sousTitre = stringResource(R.string.depart_revoir_texte), onClick = onRevoir)
+                Separateur()
                 LigneReglage(stringResource(KitR.string.kit_a_propos), onClick = onAPropos)
             }
             AideMiseAJour()
@@ -176,7 +182,7 @@ private fun LigneAvecIcone(
 }
 
 /** Les réglages des notifications de l'appli, dans ceux du téléphone. */
-private fun ouvrirReglagesNotifications(contexte: Context) {
+internal fun ouvrirReglagesNotifications(contexte: Context) {
     val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, contexte.packageName)
     runCatching { contexte.startActivity(intent) }.getOrNull()
 }

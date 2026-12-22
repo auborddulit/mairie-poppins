@@ -29,7 +29,7 @@ import androidx.compose.ui.Modifier
 import io.github.auborddulit.kit.Kit
 
 /** Les écrans de l'appli. */
-enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES, EVENEMENTS_PASSES, IMAGE, NOUVELLE_VERSION }
+enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES, EVENEMENTS_PASSES, IMAGE, NOUVELLE_VERSION, REVOIR_LES_CHOIX }
 
 /** Un écran de la pile, avec ce qu'il montre : l'annonce (écran Annonce) ou la source (écrans d'une source). */
 data class Page(val ecran: Ecran, val cle: String? = null) {
@@ -98,9 +98,9 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
             pagesAOuvrir.value = null
         }
 
-        // Premier lancement : « Ta commune ? » avant tout le reste (jamais pour qui avait déjà l'appli).
+        // Première ouverture : l'accompagnement avant tout le reste (jamais pour qui avait déjà l'appli).
         if (!reglages.premierChoixFait) {
-            EcranTaCommune(onChoix = reglages::choisirCommunes)
+            Accompagnement(reglages)
             return@KitTheme
         }
 
@@ -137,7 +137,9 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
                         Ecran.REGLAGES -> EcranReglages(
                             reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSources = { ouvrir(Ecran.SOURCES) },
                             onNouvelleVersion = { ouvrir(Ecran.NOUVELLE_VERSION) },
+                            onRevoir = { ouvrir(Ecran.REVOIR_LES_CHOIX) },
                         )
+                        Ecran.REVOIR_LES_CHOIX -> Accompagnement(reglages, onQuitter = ::retour)
                         Ecran.NOUVELLE_VERSION -> EcranNouvelleVersion(onRetour = ::retour)
                         Ecran.SOURCES -> EcranSources(reglages, onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) })
                         Ecran.SOURCE -> EcranSource(

@@ -75,11 +75,20 @@ private const val CLE_SUIVIE = "suivie_"
 private const val CLE_CLOCHE = "cloche_"
 
 /**
- * Ce que « Ta commune ? » règle au premier lancement : les communes choisies, la CC et les alertes sont suivies (donc
- * avec notifications) ; tout le reste (les sources de départ comprises) ne l'est pas.
+ * Ce que l'accompagnement règle au premier lancement : les communes choisies, la CC et les alertes laissées allumées
+ * sont suivies (donc avec notifications) ; tout le reste (les sources de départ comprises) ne l'est pas.
  */
-fun choixDeDepart(sources: List<Source>, choisies: Set<String>): Map<String, Boolean> =
-    sources.associate { s -> s.id to (s.id in choisies || s.genre == Genre.INTERCOMMUNALITE || s.genre == Genre.ALERTE) }
+fun choixDeDepart(sources: List<Source>, choisies: Set<String>, alertesEteintes: Set<String> = emptySet()): Map<String, Boolean> =
+    sources.associate { s ->
+        s.id to (s.id in choisies || s.genre == Genre.INTERCOMMUNALITE || (s.genre == Genre.ALERTE && s.id !in alertesEteintes))
+    }
+
+/**
+ * Ce que change « Revoir les premiers réglages » : parmi les communes et les alertes touchées ([choix]), celles dont la
+ * réponse n'est plus celle d'avant ([suivie]). Le reste (la CC, le Parc…), que l'accompagnement ne montre pas, ne bouge pas.
+ */
+fun choixRevus(sources: List<Source>, choix: Map<String, Boolean>, suivie: (Source) -> Boolean): Map<Source, Boolean> =
+    sources.mapNotNull { s -> choix[s.id]?.let { oui -> s to oui } }.filter { (s, oui) -> oui != suivie(s) }.toMap()
 
 /**
  * Les réglages de l'appli, enregistrés sur le téléphone. Chaque changement s'applique tout de suite.
@@ -173,8 +182,8 @@ class Reglages(context: Context) {
     }
 
     /**
-     * « Ta commune ? » a eu sa réponse (maquettes 57 à 59 et 63). Qui avait déjà l'appli ne le voit pas : ses réglages,
-     * ou des annonces rangées, existent déjà.
+     * L'accompagnement de la première ouverture est fini (maquettes 99 à 101 et 103). Qui avait déjà l'appli
+     * ne le voit pas : ses réglages, ou des annonces rangées, existent déjà.
      */
     var premierChoixFait by mutableStateOf(
         prefs.getBoolean(CLE_PREMIER_CHOIX, false) || prefs.all.isNotEmpty() || File(context.filesDir, "annonces.json").exists(),
@@ -235,9 +244,9 @@ class Reglages(context: Context) {
         visiteDocuments = visiteDocuments.quitter(maintenant).also { ecrireVisite(DOCUMENTS, it) }
     }
 
-    /** Les communes choisies (aucune : « Passer pour l'instant ») ; la CC et les alertes sont suivies d'office. */
-    fun choisirCommunes(choisies: Set<String>) {
-        choixDeDepart(Sources.toutes, choisies).forEach { (id, oui) ->
+    /** Fin de la première ouverture : les communes choisies (aucune : « Passer pour l'instant »), les alertes, et la CC d'office. */
+    fun choisirAuDepart(choisies: Set<String>, alertesEteintes: Set<String>) {
+        choixDeDepart(Sources.toutes, choisies, alertesEteintes).forEach { (id, oui) ->
             val s = Sources.parId(id) ?: return@forEach
             changerSuivie(s, oui)
         }
@@ -248,7 +257,14 @@ class Reglages(context: Context) {
         visiteDocuments = lireVisite(DOCUMENTS)
     }
 
-    /** La carte « Une notification par nouvelle annonce ? » de l'accueil a eu sa réponse (Autoriser ou Plus tard). */
+    /** « Revoir les premiers réglages » : n'écrit que ce qui a changé. Vrai si une commune ou une alerte de plus est suivie. */
+    fun revoirLesChoix(choix: Map<String, Boolean>): Boolean {
+        val changes = choixRevus(Sources.toutes, choix, ::suivie)
+        changes.forEach { (source, oui) -> changerSuivie(source, oui) }
+        return changes.any { it.value }
+    }
+
+    /** La question des notifications a eu sa réponse, oui ou non : dans l'accompagnement, ou sur la carte du Fil. */
     var carteNotificationsVue by mutableStateOf(prefs.getBoolean(CLE_CARTE_NOTIFICATIONS, false))
         private set
 
