@@ -23,7 +23,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // Les mêmes réglages que la vérification en arrière-plan (une seule copie en mémoire).
         val reglages = Services.de(this).reglages
-        Notifications.creerCanaux(this, Sources.toutes.filter(reglages::cloche))
+        Notifications.creerCanaux(this, Sources.toutes.filter(reglages::notifiee))
         TravailVerification.planifier(this)
         if (savedInstanceState == null) lireIntention(intent)
         setContent { Appli(reglages, pagesAOuvrir) }

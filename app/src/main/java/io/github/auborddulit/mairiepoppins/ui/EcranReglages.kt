@@ -90,7 +90,7 @@ fun EcranReglages(reglages: Reglages, onRetour: () -> Unit, onAPropos: () -> Uni
             Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                 LigneAvecIcone(
                     Icones.pour(Genre.MAIRIE), stringResource(R.string.section_sources),
-                    stringResource(R.string.sources_compte, reglages.sourcesSuivies().size, Sources.toutes.count(reglages::cloche)),
+                    stringResource(R.string.sources_compte, reglages.sourcesSuivies().size, Sources.toutes.count(reglages::notifiee)),
                     onClick = onSources,
                 ) {
                     Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue, modifier = Modifier.padding(start = 4.dp, end = 8.dp).size(22.dp))
