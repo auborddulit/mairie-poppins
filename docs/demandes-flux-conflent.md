@@ -19,7 +19,7 @@ Il demande aussi un **catalogue** : la liste des communes et de leurs flux. L'ap
 
 Suis le `CLAUDE.md` de `flux-conflent` (une branche, une demande de fusion en français, essais avec des pages inventées, README à jour, fabrication au vert).
 
-**Demande A** (§ 1 à 6) : une demande de fusion. **Demande B** (§ 7, catalogue) : une seconde demande de fusion, validée par la personne.
+**Demande A** (§ 1 à 6) : une demande de fusion. **Demande B** (§ 7, catalogue) : une seconde demande de fusion, validée par la personne. **Demande C** (§ 8, l'heure et le lieu des événements, ajoutée le 22 décembre 2026) : une troisième demande de fusion.
 
 Ce qui suit a été relevé sur la branche `main` de `flux-conflent` au commit `8506759` et sur les flux publiés le 18 décembre 2026.
 
@@ -388,6 +388,48 @@ Fiches relevées le 18/12/2026 dans l'annuaire du service public (fiche « Mairi
 
 Après la fabrication, ouvrir `catalogue.json` publié et y retrouver Fillols, avec ses deux flux.
 
+### 8. Demande C : l'heure et le lieu des événements
+
+*Ajoutée le 22 décembre 2026 (lot 6 de `docs/analyse-experience.md` de l'appli).*
+
+#### 8.1. Pour la personne : pourquoi
+
+L'appli montre maintenant l'heure et le lieu d'un événement (« Samedi 18 h · église, Fillols ») et propose « Ajouter à mon agenda ». Elle ne **devine jamais** l'heure dans le texte : elle affiche seulement celle que le flux lui donne. Une heure fausse dans un agenda serait pire que pas d'heure du tout, et une erreur se corrige dans la fabrique sans nouvelle version de l'appli.
+
+Relevé sur les flux publiés le 22 décembre 2026 : 67 événements ont une date (`ev:startdate`), **aucun n'a d'heure**. L'office de tourisme donne le lieu (49 événements, une commune à chaque fois) ; Fillols et le parc n'en donnent pas. À Fillols, l'heure est écrite dans le texte de 7 événements sur 17.
+
+#### 8.2. Ce qui est demandé
+
+1. **L'heure dans `ev:startdate`**, au format déjà prévu au § 2.4 : `2026-12-26T15:00:00+01:00`. L'heure est celle d'ici (`Europe/Paris`), avec son décalage (`+01:00` l'hiver, `+02:00` l'été).
+   - Quand la page d'origine donne l'heure à part (un champ, une balise), la prendre telle quelle.
+   - Sinon, la lire dans le texte **seulement quand il n'y a aucun doute** :
+     - le texte ne contient qu'**une seule** heure, ou une seule plage (« de 10h à 17h ») ;
+     - elle s'écrit « 18h », « 18 h », « 18h30 », « 18 h 30 », « 18 heures », ou en catalan « a les 15 hores » ;
+     - l'heure est possible (0 à 23, minutes 0 à 59).
+   - Dans tous les autres cas (deux heures différentes, « ouverture des portes à 20 h, tirage à 21 h », un horaire d'ouverture de mairie cité dans le texte, une séance du conseil sans heure), **ne rien écrire** : `ev:startdate` reste un jour seul.
+2. **L'heure de fin dans `ev:enddate`**, seulement pour une plage sans doute (« de 10h à 17h ») : `2026-12-06T17:00:00+01:00`. Pour un événement de plusieurs jours, `ev:enddate` reste une date seule, comme aujourd'hui.
+3. **Le lieu dans `ev:location`** pour les mairies, quand le texte le dit sans doute : « à la salle Pepa Bonafé », « dans l'église », « sur la place du village ». L'écrire court, sans l'article du début et **sans le nom de la commune** : `Salle Pepa Bonafé`, `Église`, `Place du village`. L'appli ajoute elle-même la commune (« Salle Pepa Bonafé, Fillols »). Sans certitude, ne rien écrire : l'appli montre alors le nom de la commune.
+4. **Rien d'autre ne change** : le titre, « Le jj/mm/aaaa. » en tête de la description, les catégories, les `guid`. Une heure ajoutée ne doit pas changer le `guid` d'une entrée déjà publiée (sinon l'appli la croirait nouvelle).
+
+#### 8.3. Ce que l'appli en fait
+
+- `ev:startdate` avec une heure : « Samedi 15 h » sur la ligne de l'Agenda, « Samedi 26 décembre, 15 h » sur l'écran de l'événement, et un événement à cette heure-là dans l'agenda du téléphone. Sans heure : la journée entière.
+- `ev:enddate` avec une heure, le même jour : « de 10 h à 17 h ».
+- `ev:location` : « église, Fillols » pour une mairie (la commune n'est pas répétée si le lieu la nomme déjà), « Prades » tel quel pour l'office de tourisme.
+- L'appli lit déjà tout cela (`flux/Reperes.kt`, `flux/Agenda.kt`) : rien à attendre de son côté.
+
+#### 8.4. Les essais à ajouter
+
+Avec des pages inventées :
+
+1. « … a les 15 hores » donne `T15:00:00+01:00` en décembre.
+2. « le 21 juillet 2026 à 18h30 » donne `2026-07-21T18:30:00+02:00` (heure d'été).
+3. « de 10h à 17h » donne un début à 10 h et une fin à 17 h.
+4. « Ouverture des portes à 20 h, tirage à 21 h » ne donne **pas** d'heure.
+5. Un texte sans heure, et une séance du conseil, ne donnent pas d'heure.
+6. « à la salle Pepa Bonafé » donne `<ev:location>Salle Pepa Bonafé</ev:location>` ; un texte sans lieu n'en donne pas.
+7. Le `guid` d'une entrée est le même avec et sans heure.
+
 ---
 
 ## Une fois fait
@@ -396,6 +438,7 @@ Donne à la conversation de Mairie Poppins :
 
 - les numéros des demandes de fusion fusionnées ;
 - une ligne qui dit quels flux ont les nouvelles balises ;
-- l'adresse du catalogue publié, et le nombre de sources qu'il contient.
+- l'adresse du catalogue publié, et le nombre de sources qu'il contient ;
+- pour la demande C : combien d'événements ont maintenant une heure, et combien un lieu.
 
 L'appli pourra alors s'en servir.

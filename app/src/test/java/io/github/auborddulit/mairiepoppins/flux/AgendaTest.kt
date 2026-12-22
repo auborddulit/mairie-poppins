@@ -5,9 +5,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.ZoneOffset
 
 /** Les débuts de texte viennent des vrais flux de flux-conflent (relevés le 18 décembre 2026). */
 class AgendaTest {
@@ -83,5 +86,71 @@ class AgendaTest {
             Agenda.jours(annonce("x", "X", "").copy(reperes = Reperes(debut = "2027-01-03", fin = "2026-12-20"))))
         assertEquals(LocalDate.of(2026, 12, 26) to LocalDate.of(2026, 12, 26),
             Agenda.jours(annonce("y", "Y", "Le 26/12/2026. Salle").copy(reperes = Reperes(debut = "bientôt"))))
+    }
+
+    /** Lot 6 : l'heure et le lieu ne viennent que du flux (`ev:startdate`, `ev:enddate`, `ev:location`), jamais du texte. */
+    @Test
+    fun `l'heure et le lieu sont ceux que donne le flux`() {
+        val rifla = annonce("1", "Rifla del curs de català", "Le 26/12/2026. rifla del curs de català 26 desembre a les 15 hores")
+        // Aujourd'hui : le jour seul. L'heure écrite dans le texte n'est pas devinée.
+        val sansHeure = Agenda.evenement(rifla.copy(reperes = Reperes(debut = "2026-12-26")), zone)
+        assertNull(sansHeure.heure)
+        assertNull(sansHeure.lieu)
+        assertNull(Agenda.evenement(rifla, zone).heure)
+        val avecHeure = Agenda.evenement(
+            rifla.copy(reperes = Reperes(debut = "2026-12-26T15:00:00+01:00", fin = "2026-12-26T18:30:00+01:00", lieu = " Salle Pepa Bonafé ")), zone,
+        )
+        assertEquals(LocalDate.of(2026, 12, 26), avecHeure.debut)
+        assertEquals(LocalTime.of(15, 0), avecHeure.heure)
+        assertEquals(LocalTime.of(18, 30), avecHeure.heureDeFin)
+        assertEquals("Salle Pepa Bonafé", avecHeure.lieu)
+        // Une heure mal écrite ne donne pas d'heure, mais le jour reste.
+        val malEcrite = Agenda.evenement(rifla.copy(reperes = Reperes(debut = "2026-12-26T25:00:00+01:00", lieu = " ")), zone)
+        assertEquals(LocalDate.of(2026, 12, 26), malEcrite.debut)
+        assertNull(malEcrite.heure)
+        assertNull(malEcrite.lieu)
+    }
+
+    @Test
+    fun `la commune suit le lieu pour une mairie, sauf si le lieu la nomme déjà`() {
+        assertTrue(Agenda.communeApresLeLieu("église", "Fillols", mairie = true))
+        assertFalse(Agenda.communeApresLeLieu("Église de Fillols", "Fillols", mairie = true))
+        assertFalse(Agenda.communeApresLeLieu("FILLOLS", "Fillols", mairie = true))
+        // L'office de tourisme donne la commune comme lieu : rien à ajouter.
+        assertFalse(Agenda.communeApresLeLieu("Prades", "Tourisme", mairie = false))
+        // Sans accents ni majuscules.
+        assertFalse(Agenda.communeApresLeLieu("salle des fetes de Campome", "Campôme", mairie = true))
+    }
+
+    @Test
+    fun `pour l'agenda du téléphone, la journée entière sans heure, l'heure d'ici sinon`() {
+        val rifla = annonce("1", "Rifla del curs de català", "Le 26/12/2026. rifla").copy(lien = "https://www.fillols.fr/rifla")
+        fun minuit(jour: LocalDate) = jour.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+        val entiere = Agenda.pourLAgenda(Agenda.evenement(rifla, zone), "Fillols")
+        assertTrue(entiere.journeeEntiere)
+        assertEquals(minuit(LocalDate.of(2026, 12, 26)), entiere.debut)
+        assertEquals(minuit(LocalDate.of(2026, 12, 27)), entiere.fin)
+        assertEquals("Rifla del curs de català", entiere.titre)
+        assertEquals("Fillols", entiere.lieu)
+        assertEquals("https://www.fillols.fr/rifla", entiere.lien)
+
+        // Plusieurs jours : jusqu'au lendemain du dernier.
+        val expo = Agenda.pourLAgenda(Agenda.evenement(annonce("2", "Exposition", "Du 15/12/2026 au 15/01/2027. Entrée libre"), zone), "Fillols")
+        assertTrue(expo.journeeEntiere)
+        assertEquals(minuit(LocalDate.of(2026, 12, 15)), expo.debut)
+        assertEquals(minuit(LocalDate.of(2027, 1, 16)), expo.fin)
+
+        // 15 h dans le Conflent, c'est 14 h en temps universel l'hiver ; sans heure de fin, pas de fin.
+        val a15h = Agenda.pourLAgenda(Agenda.evenement(rifla.copy(reperes = Reperes(debut = "2026-12-26T15:00:00+01:00")), zone), "Fillols")
+        assertFalse(a15h.journeeEntiere)
+        assertEquals(Instant.parse("2026-12-26T14:00:00Z").toEpochMilli(), a15h.debut)
+        assertNull(a15h.fin)
+        // L'été, 18 h 30 est 16 h 30 en temps universel.
+        val ete = Agenda.pourLAgenda(
+            Agenda.evenement(rifla.copy(reperes = Reperes(debut = "2026-07-21T18:30:00+02:00", fin = "2026-07-21T20:00:00+02:00")), zone), "Fillols",
+        )
+        assertEquals(Instant.parse("2026-07-21T16:30:00Z").toEpochMilli(), ete.debut)
+        assertEquals(Instant.parse("2026-07-21T18:00:00Z").toEpochMilli(), ete.fin)
     }
 }

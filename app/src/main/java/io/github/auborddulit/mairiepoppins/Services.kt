@@ -5,6 +5,7 @@ import android.util.Xml
 import io.github.auborddulit.mairiepoppins.flux.Annuaire
 import io.github.auborddulit.mairiepoppins.flux.CatalogueLocal
 import io.github.auborddulit.mairiepoppins.flux.Depot
+import io.github.auborddulit.mairiepoppins.flux.Images
 import io.github.auborddulit.mairiepoppins.flux.PageOrigine
 import io.github.auborddulit.mairiepoppins.flux.Pdfs
 import io.github.auborddulit.mairiepoppins.flux.Telechargeur
@@ -26,6 +27,7 @@ class Services private constructor(context: Context) {
     val depot = Depot(File(context.filesDir, "annonces.json"))
     val vignettes = Vignettes(File(context.filesDir, "vignettes"), telechargeur)
     val pdfs = Pdfs(File(context.cacheDir, "pdf"), telechargeur)
+    val images = Images(File(context.cacheDir, "images"), telechargeur)
     val pageOrigine = PageOrigine(telechargeur)
     val verificateur = Verificateur(depot, telechargeur, { Xml.newPullParser() }, reglages::adresseFlux)
     val annuaire = Annuaire(File(context.filesDir, "infos.json"), telechargeur)

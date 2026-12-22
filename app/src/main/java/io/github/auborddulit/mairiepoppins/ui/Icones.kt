@@ -65,6 +65,10 @@ object Icones {
     }
 
     /** Onglets du bas (maquettes 49 à 53). */
+    /** Une flèche qui sort d'un cadre : le lien ouvre le navigateur. */
+    val Externe: ImageVector by lazy { icone("Externe", "M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5") }
+    /** Deux flèches qui s'écartent : l'image s'ouvre en grand. */
+    val Agrandir: ImageVector by lazy { icone("Agrandir", "M14.5 4.5h5v5M19.5 4.5l-6 6M9.5 19.5h-5v-5M4.5 19.5l6-6") }
     val Fil: ImageVector by lazy { icone("Fil", "M4 6.5h16M4 12h16M4 17.5h10") }
     val Agenda: ImageVector by lazy { icone("Agenda", "M6 5.5h12a2 2 0 0 1 2 2v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z", "M4 10h16M8.5 3.5v4M15.5 3.5v4") }
 

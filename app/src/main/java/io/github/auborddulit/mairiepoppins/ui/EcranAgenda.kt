@@ -184,19 +184,46 @@ private fun ListeEvenements(liste: List<Evenement>, onAnnonce: (String) -> Unit)
     }
 }
 
-/** « Samedi · Fillols », « jusqu'au 3 janv. · Fillols », avec « · conseil municipal » pour une séance. */
+/**
+ * « Samedi · Fillols », « Samedi 18 h · église, Fillols » quand le flux donne l'heure et le lieu,
+ * « jusqu'au 3 janv. · Fillols », avec « · conseil municipal » pour une séance.
+ */
 @Composable
 internal fun detailEvenement(e: Evenement): String {
     val l = langue()
     val source = Sources.parId(e.annonce.source)
+    val h = e.heure
     val quand = if (e.fin != e.debut) {
         stringResource(R.string.evenement_jusqua, DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(l, "dMMM"), l).format(e.fin))
     } else {
-        e.debut.dayOfWeek.getDisplayName(TextStyle.FULL, l).replaceFirstChar { it.titlecase(l) }
+        val jour = e.debut.dayOfWeek.getDisplayName(TextStyle.FULL, l).replaceFirstChar { it.titlecase(l) }
+        if (h != null) stringResource(R.string.evenement_jour_heure, jour, heure(h)) else jour
     }
-    val nom = source?.nomCourt?.texte().orEmpty()
     val conseil = source != null && Rubriques.annonce(source, e.annonce) == Rubrique.CONSEIL
-    return stringResource(if (conseil) R.string.evenement_detail_conseil else R.string.evenement_detail, quand, nom)
+    return stringResource(if (conseil) R.string.evenement_detail_conseil else R.string.evenement_detail, quand, lieuEvenement(e))
+}
+
+/** Où : « église, Fillols » pour une mairie, « Prades » pour l'office de tourisme ; sans lieu, le nom de la commune. */
+@Composable
+internal fun lieuEvenement(e: Evenement): String {
+    val source = Sources.parId(e.annonce.source)
+    val commune = source?.nomCourt?.texte().orEmpty()
+    val lieu = e.lieu ?: return commune
+    return if (Agenda.communeApresLeLieu(lieu, commune, source?.genre == Genre.MAIRIE)) stringResource(R.string.evenement_lieu_commune, lieu, commune) else lieu
+}
+
+/** Le pavé d'un événement : le jour, et le mois en abrégé. */
+@Composable
+internal fun PaveJour(jour: LocalDate) {
+    val c = Kit.couleurs
+    val l = langue()
+    Column(
+        Modifier.size(width = 44.dp, height = 48.dp).clip(RoundedCornerShape(10.dp)).background(c.accentDoux),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Text(jour.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.texteAccentDoux)
+        Text(DateTimeFormatter.ofPattern("LLL", l).format(jour), style = MaterialTheme.typography.labelSmall, color = c.texteAccentDoux)
+    }
 }
 
 @Composable
@@ -208,13 +235,7 @@ private fun LigneEvenement(e: Evenement, onClick: () -> Unit) {
         Modifier.fillMaxWidth().heightIn(min = 68.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            Modifier.size(width = 44.dp, height = 48.dp).clip(RoundedCornerShape(10.dp)).background(c.accentDoux),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-        ) {
-            Text(e.debut.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.texteAccentDoux)
-            Text(DateTimeFormatter.ofPattern("LLL", l).format(e.debut), style = MaterialTheme.typography.labelSmall, color = c.texteAccentDoux)
-        }
+        PaveJour(e.debut)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(titre, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = c.texte, maxLines = 2, overflow = TextOverflow.Ellipsis)

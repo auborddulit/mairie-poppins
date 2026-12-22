@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
 /** Les écrans de l'appli. */
-enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES, EVENEMENTS_PASSES }
+enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES, EVENEMENTS_PASSES, IMAGE }
 
 /** Un écran de la pile, avec ce qu'il montre : l'annonce (écran Annonce) ou la source (écrans d'une source). */
 data class Page(val ecran: Ecran, val cle: String? = null) {
@@ -117,7 +117,10 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
                 Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
                 Ecran.ANNONCE -> EcranAnnonce(
                     id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) }, onFil = ::revenirAuFil,
+                    onImage = { ouvrir(Page(Ecran.IMAGE, it)) },
                 )
+                // La clé est l'adresse de l'image de l'annonce.
+                Ecran.IMAGE -> EcranImage(adresse = haut.cle.orEmpty(), onRetour = ::retour)
                 Ecran.REGLAGES -> EcranReglages(
                     reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSources = { ouvrir(Ecran.SOURCES) },
                 )

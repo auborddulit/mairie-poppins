@@ -1,14 +1,31 @@
 package io.github.auborddulit.mairiepoppins.flux
 
+import java.text.Normalizer
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
 
 /** Un événement de l'agenda : une annonce de la rubrique « agenda » (ou une séance du conseil datée), et ses jours. */
-data class Evenement(val annonce: Annonce, val debut: LocalDate, val fin: LocalDate)
+data class Evenement(
+    val annonce: Annonce, val debut: LocalDate, val fin: LocalDate,
+    /** L'heure de début et de fin, seulement si le flux les donne (lot 6) : l'appli ne les devine jamais dans le texte. */
+    val heure: LocalTime? = null, val heureDeFin: LocalTime? = null,
+) {
+    /** Le lieu que donne le flux (`ev:location`), tel qu'écrit ; null s'il n'y en a pas. */
+    val lieu: String? get() = annonce.reperes.lieu?.trim()?.takeIf { it.isNotEmpty() }
+}
+
+/** Ce qu'on passe à l'appli d'agenda du téléphone (« Ajouter à mon agenda »). */
+data class PourLAgenda(
+    val titre: String, val lieu: String, val lien: String,
+    /** Journée entière : [debut] et [fin] sont à minuit en temps universel, [fin] le lendemain du dernier jour. */
+    val journeeEntiere: Boolean, val debut: Long, val fin: Long?,
+)
 
 /** Les groupes de l'agenda (maquette 50). */
 enum class Periode { CETTE_SEMAINE, SEMAINE_PROCHAINE, PLUS_TARD }
@@ -60,8 +77,39 @@ object Agenda {
 
     fun evenement(a: Annonce, zone: ZoneId = ZoneId.systemDefault()): Evenement {
         val (debut, fin) = jours(a) ?: Instant.ofEpochMilli(a.date).atZone(zone).toLocalDate().let { it to it }
-        return Evenement(a, debut, fin)
+        return Evenement(a, debut, fin, a.reperes.heureDeDebut, a.reperes.heureDeFin)
     }
+
+    /**
+     * Faut-il écrire la commune après le lieu ? Pour une mairie, oui (« église, Fillols »), sauf si le lieu la nomme
+     * déjà ; pour l'office de tourisme ou le Parc, le lieu dit déjà la commune (« Prades »).
+     */
+    fun communeApresLeLieu(lieu: String, commune: String, mairie: Boolean): Boolean =
+        mairie && commune.isNotBlank() && !sansAccents(lieu).contains(sansAccents(commune))
+
+    private fun sansAccents(t: String): String =
+        Normalizer.normalize(t, Normalizer.Form.NFD).replace(Regex("""\p{M}+"""), "").lowercase()
+
+    /**
+     * Pour l'appli d'agenda du téléphone. Sans heure : la journée entière (ou plusieurs). Avec une heure : elle est
+     * celle du Conflent ([FUSEAU]) ; sans heure de fin, l'appli d'agenda choisit la durée.
+     */
+    fun pourLAgenda(e: Evenement, lieu: String): PourLAgenda {
+        val h = e.heure
+        if (h == null) {
+            return PourLAgenda(
+                e.annonce.titre, lieu, e.annonce.lien, journeeEntiere = true,
+                debut = e.debut.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+                fin = e.fin.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            )
+        }
+        val debut = e.debut.atTime(h).atZone(FUSEAU).toInstant().toEpochMilli()
+        val fin = e.heureDeFin?.let { e.fin.atTime(it).atZone(FUSEAU).toInstant().toEpochMilli() }?.takeIf { it > debut }
+        return PourLAgenda(e.annonce.titre, lieu, e.annonce.lien, journeeEntiere = false, debut = debut, fin = fin)
+    }
+
+    /** Les heures des flux sont celles d'ici. */
+    val FUSEAU: ZoneId = ZoneId.of("Europe/Paris")
 
     /** À venir (ou en cours) : du plus proche au plus lointain ; un événement commencé compte pour aujourd'hui. */
     fun aVenir(annonces: List<Annonce>, aujourdhui: LocalDate, zone: ZoneId = ZoneId.systemDefault()): List<Evenement> =
