@@ -2095,6 +2095,143 @@ def reglages_version(th, obtainium=False):
     return s
 
 
+# ----- L'accompagnement de la première ouverture (99 à 103)
+
+def tete_depart(s, etape, ic, titre, textes, retour=True):
+    """Le haut d'une étape : où on en est (trois traits), une icône, une question, une phrase."""
+    c = s.c
+    s.statusbar()
+    if retour:
+        s.icon("back", 20, 50, c.text)
+    for i in range(3):
+        s.rect(146 + i * 42, 60, 36, 4, 2, c.accent if i < etape else c.line)
+    s.add(t(388, 67, f"{etape} sur 3", 12.5, c.muted, 400, "end"))
+    if ic is None:
+        s.mp(182, 88, 48, c.text, 1.1)
+    else:
+        s.add(f'<circle cx="206" cy="112" r="26" fill="{c.soft}"/>')
+        dessin(s, ic, 192, 98, c.softText, 28)
+    s.add(t(206, 172, titre, 24, c.text, 500, "middle"))
+    for i, l in enumerate(textes):
+        s.add(t(206, 199 + i * 19, l, 13.5, c.muted, 400, "middle"))
+
+
+def pied_depart(s, principal, second=None, aide=None):
+    c = s.c
+    s.primary(principal, 752)
+    if second:
+        s.add(t(206, 846, second, 15, c.accent, 500, "middle"))
+    if aide:
+        s.add(t(206, 872, aide, 12.5, c.muted, 400, "middle"))
+    s.navpill()
+
+
+def depart_commune(th):
+    s = S(th); c = s.c
+    tete_depart(s, 1, None, "Ta commune ?", ["Les annonces de ta mairie, de la CC Conflent Canigó", "et les alertes, au même endroit. Tu peux choisir",
+                                              "plusieurs communes. Appli non officielle, sans compte."], retour=False)
+    champ(s, 256, None, "Chercher une commune")
+    y, h = 328, 52
+    noms = COMMUNES[:7]
+    s.rect(16, y, 380, h * len(noms), 16, c.card)
+    for i, n in enumerate(noms):
+        yy = y + h * i
+        if i:
+            s.sep(yy, 32, 348)
+        s.add(t(32, yy + 32, n, 16, c.text, 500 if n == "Fillols" else 400))
+        if n == "Fillols":
+            dessin(s, COCHE, 350, yy + 14, c.accent, 24, 2.2)
+    s.rect(0, 704, W, 211, 0, c.bg)
+    s.add(t(206, 734, "Choisie : Fillols", 13.5, c.text, 500, "middle"))
+    pied_depart(s, "Continuer", "Passer pour l'instant", "Tu pourras changer ces choix dans Réglages.")
+    return s
+
+
+ALERTES_DEPART = [(NUAGE, "Vigilance météo", ["Vent, orages, neige… dans le département"], True),
+                  (VAGUE, "Crues de la Têt", ["Vigilance et hauteur d'eau à Marquixanes"], True),
+                  (FLAMME, "Feux de forêt", ["L'été : danger du jour et accès au massif", "du Conflent"], False)]
+
+
+def depart_alertes(th):
+    s = S(th); c = s.c
+    tete_depart(s, 2, ALERTE, "Quelles alertes ?", ["Elles s'affichent en haut du Fil dès qu'il se passe", "quelque chose. Éteins celles qui ne te servent pas."])
+    y0 = y = 248
+    hauteurs = [76, 76, 92]
+    s.rect(16, y0, 380, sum(hauteurs), 16, c.card)
+    for (ic, nom, sous, oui), h in zip(ALERTES_DEPART, hauteurs):
+        if y > y0:
+            s.sep(y)
+        dessin(s, ic, 32, y + h / 2 - 12, c.text)
+        base = y + h / 2 - 5 - (len(sous) - 1) * 8
+        s.add(t(72, base, nom, 16, c.text))
+        for i, l in enumerate(sous):
+            s.add(t(72, base + 20 + i * 17, l, 12.5, c.muted))
+        s.switch(332, y + h / 2 - 16, oui)
+        y += h
+    y += 26
+    for l in ["L'appli regarde 4 fois par jour : elle ne remplace pas", "FR-Alert ni les consignes de la préfecture."]:
+        s.add(t(26, y, l, 12.5, c.muted)); y += 18
+    pied_depart(s, "Continuer")
+    return s
+
+
+def depart_notifications(th, deja=False):
+    s = S(th); c = s.c
+    tete_depart(s, 3, CLOCHE, "Te prévenir ?", ["Une notification pour chaque nouvelle annonce", "et chaque alerte, même quand l'appli est fermée."])
+    lignes = [(HORLOGE, "Quatre fois par jour", "Vers 8 h, 12 h, 18 h et 21 h, avec du réseau"),
+              (MAIRIE, "Commune par commune", "Tu peux en couper une dans Réglages"),
+              (CLOCHE_COUPEE, "Rien pour les anciennes annonces", "Seulement ce qui arrive à partir de maintenant")]
+    y, h = 248, 72
+    s.rect(16, y, 380, h * 3, 16, c.card)
+    for i, (ic, titre, sous) in enumerate(lignes):
+        yy = y + h * i
+        if i:
+            s.sep(yy)
+        dessin(s, ic, 32, yy + 24, c.text)
+        s.add(t(72, yy + 31, titre, 16, c.text))
+        s.add(t(72, yy + 51, sous, 12.5, c.muted))
+    if deja:
+        s.rect(16, y + h * 3 + 16, 380, 52, 16, c.soft)
+        dessin(s, COCHE, 32, y + h * 3 + 30, c.softText, 24, 2.2)
+        s.add(t(68, y + h * 3 + 47, "Les notifications sont déjà autorisées.", 14, c.softText, 500))
+        pied_depart(s, "Terminer")
+    else:
+        pied_depart(s, "Autoriser les notifications", "Pas maintenant", "Android te demandera de confirmer.")
+    return s
+
+
+def reglages_depart(th):
+    """Le bas de Réglages : la ligne qui rouvre l'accompagnement."""
+    s = S(th); c = s.c
+    y = 122
+    s.section(y, "Langue")
+    s.rect(16, y + 12, 380, 92, 16, c.card)
+    s.segmented(32, y + 24, 348, ["Système", "Français", "English"], 0)
+    s.add(t(32, y + 88, "« Système » suit la langue du téléphone.", 12.5, c.muted))
+    y = 254
+    s.section(y, "L'appli")
+    y += 12
+    s.rect(16, y, 380, 272, 16, c.card)
+    s.add(t(32, y + 32, "Mise à jour de l'appli", 16, c.text))
+    s.add(t(32, y + 52, "Tu as la dernière version", 13, c.muted))
+    s.add(t(380, y + 42, "Rechercher", 15, c.accent, 500, "end"))
+    s.sep(y + 72)
+    s.add(t(32, y + 104, "Recherche automatique", 16, c.text))
+    s.add(t(32, y + 124, "À l'ouverture, une fois par jour au plus", 13, c.muted))
+    s.switch(328, y + 92)
+    s.sep(y + 144)
+    s.row(y + 144, 72, "Revoir les premiers réglages", "Commune, alertes, notifications")
+    s.sep(y + 216)
+    s.row(y + 216, 56, "À propos")
+    y += 294
+    for l in ["Les nouvelles versions viennent de GitHub. Rien n'est", "téléchargé sans ton accord."]:
+        s.add(t(26, y, l, 12.5, c.muted)); y += 18
+    s.add(t(206, y + 16, "Mairie Poppins 0.1.64 · AGPL-3.0", 12, c.muted, 400, "middle"))
+    s.statusbar(); s.sub_header("Réglages")
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -2185,7 +2322,12 @@ def main():
               ("95-nouvelle-version-autorisation", lambda th: nouvelle_version(th, "autorisation")),
               ("96-nouvelle-version-refusee", lambda th: nouvelle_version(th, "refusee")),
               ("97-reglages-version", reglages_version),
-              ("98-reglages-version-obtainium", lambda th: reglages_version(th, True))]
+              ("98-reglages-version-obtainium", lambda th: reglages_version(th, True)),
+              ("99-depart-commune", depart_commune),
+              ("100-depart-alertes", depart_alertes),
+              ("101-depart-notifications", depart_notifications),
+              ("102-reglages-revoir", reglages_depart),
+              ("103-depart-notifications-deja", lambda th: depart_notifications(th, True))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
