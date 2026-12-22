@@ -305,7 +305,7 @@ Du plus rentable au plus lourd. Chaque lot est une étape (une branche, une dema
 | **5. Du nouveau visible** (fait le 22 décembre 2026 : « Aussi cette semaine » retirée ; « Nouveau » sur un document s'efface à la visite suivante de l'onglet) | A6, A7 (⚙ et point sur les onglets), « Nouveau » sur les documents | oui | rien |
 | **6. L'affiche en grand, l'agenda complet** (fait le 22 décembre 2026 : l'heure ne vient que du flux, demande C à flux-conflent ; le gros bouton « Voir sur le site d'origine » de B3 est traité aussi) | B3 (zoom), B7 (heure, lieu, « Ajouter à mon agenda ») | oui | l'heure : à vérifier dans les flux |
 | **7. Tenir à 20 communes** (fait le 22 décembre 2026 : puce « Commune » au-delà de 4 communes sur le Fil, et sur Agenda et Documents ; une seule carte de service ; un seul bandeau pour les sites muets) | A8 (liste paresseuse, filtre par commune), A3 (bandeau unique) | oui pour le filtre | rien |
-| **8. Finitions** | les [Petit] de B et C, A9 après ta vérification | selon le cas | — |
+| **8. Finitions** (fait le 22 décembre 2026 : titres lus moins noirs, chevron et texte en 16 sur l'annonce, « Nouveau » avec le chevron, coche du PDF déjà téléchargé, texte de « Ta commune ? », mot « Allumer », fondu, tailles souples, annonces du lecteur d'écran ; restent : la force des notifications d'alerte, « PV » dans les titres côté flux-conflent, et ta vérification sur le téléphone, partie G) | les [Petit] de B et C, A9 après ta vérification | selon le cas | — |
 
 Le lot 1 est celui que je ferais en premier : petit, sans risque, et c'est lui qu'on sent le plus chaque jour.
 

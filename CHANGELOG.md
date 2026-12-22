@@ -73,6 +73,13 @@
 - Fil : au-delà de 4 communes suivies, une seule puce « Commune » ouvre leur liste, à la place d'une puce par commune.
 - Fil : une seule carte de service à la fois, et un seul bandeau quand plusieurs sites ne répondent pas.
 - Documents : la liste reste fluide avec beaucoup de communes et des milliers de documents.
+- Fil : le titre d'une annonce déjà lue est un peu moins noir.
+- Annonce : un chevron montre que le nom de la mairie ouvre son écran, et le texte est un peu plus grand.
+- Une coche marque un PDF déjà téléchargé : il s'ouvre sans réseau pendant une semaine.
+- « Nouveau » ne cache plus le chevron dans l'Agenda et les documents.
+- « Ta commune ? » dit ce qu'est l'appli dès le premier lancement.
+- Notifications coupées : toucher un interrupteur grisé propose de les rallumer.
+- Un fondu très court entre deux écrans, et rien n'est coupé avec de très grands textes.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -146,3 +153,10 @@
 - Feed: beyond 4 followed communes, a single “Commune” chip opens their list, instead of one chip per commune.
 - Feed: a single service card at a time, and a single banner when several websites are not responding.
 - Documents: the list stays smooth with many communes and thousands of documents.
+- Feed: the title of a notice you have read is slightly lighter.
+- Notice: a chevron shows that the town hall’s name opens its screen, and the text is slightly larger.
+- A tick marks a PDF already downloaded: it opens without network for a week.
+- “New” no longer hides the chevron in the Agenda and in documents.
+- “Your commune?” says what the app is from the first launch.
+- Notifications off: tapping a greyed switch offers to turn them back on.
+- A very short fade between two screens, and nothing is cut off with very large text.
