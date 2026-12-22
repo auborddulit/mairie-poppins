@@ -72,6 +72,9 @@ import io.github.auborddulit.kit.base.R as KitR
 
 private const val ETAPES = 3
 
+/** La place de « Passer » et de sa phrase : sans eux, le bouton principal reste au même endroit d'une étape à l'autre. */
+internal val SOUS_LE_BOUTON = 76.dp
+
 /**
  * L'accompagnement de la première ouverture (maquettes 99 à 101 et 103) : la commune, les alertes, les notifications.
  * Rien n'est enregistré avant la fin de la dernière étape : quitter en route ne change rien.
@@ -130,7 +133,13 @@ private fun List<Source>.ids(): Set<String> = map { it.id }.toSet()
 /** « Quelles alertes ? » (maquette 100) : un interrupteur par alerte connue, toutes allumées à la première ouverture. */
 @Composable
 private fun EtapeAlertes(choisie: (Source) -> Boolean, onChange: (Source, Boolean) -> Unit, onContinuer: () -> Unit, onRetour: () -> Unit) {
-    CadreEtape(etape = 2, onRetour = onRetour, bas = { BoutonPrincipal(stringResource(R.string.depart_continuer), onClick = onContinuer) }) {
+    CadreEtape(
+        etape = 2, onRetour = onRetour,
+        bas = {
+            BoutonPrincipal(stringResource(R.string.depart_continuer), onClick = onContinuer)
+            Spacer(Modifier.height(SOUS_LE_BOUTON))
+        },
+    ) {
         TeteEtape(stringResource(R.string.depart_alertes_titre), stringResource(R.string.depart_alertes_texte)) { RondEtape(Icones.Alerte) }
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
@@ -138,7 +147,7 @@ private fun EtapeAlertes(choisie: (Source) -> Boolean, onChange: (Source, Boolea
                     if (i > 0) Separateur()
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icones.pour(s), contentDescription = null, tint = Kit.couleurs.texte, modifier = Modifier.padding(start = 16.dp))
-                        LigneInterrupteur(nomDAlerte(s), choisie(s), { onChange(s, it) }, Modifier.weight(1f), precisionDAlerte(s))
+                        LigneInterrupteur(nomDAlerte(s), choisie(s), { onChange(s, it) }, Modifier.weight(1f).heightIn(min = 72.dp), precisionDAlerte(s))
                     }
                 }
             }
@@ -200,6 +209,7 @@ private fun EtapeNotifications(revoir: Boolean, onTerminer: () -> Unit, onRetour
         bas = {
             if (autorisees) {
                 BoutonPrincipal(stringResource(R.string.depart_terminer), onClick = onTerminer)
+                Spacer(Modifier.height(SOUS_LE_BOUTON))
             } else {
                 BoutonPrincipal(stringResource(R.string.depart_autoriser), onClick = ::autoriser)
                 SecondChoix(stringResource(R.string.depart_pas_maintenant), onTerminer)

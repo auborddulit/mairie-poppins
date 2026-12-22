@@ -96,8 +96,12 @@ internal fun EtapeCommune(
             )
             Spacer(Modifier.height(12.dp))
             BoutonPrincipal(stringResource(R.string.depart_continuer), onClick = onContinuer, actif = choisies.isNotEmpty() || onPasser == null)
-            if (onPasser != null) SecondChoix(stringResource(R.string.ta_commune_passer), onPasser)
-            Aide(stringResource(R.string.ta_commune_aide), Modifier.padding(top = 4.dp, bottom = 4.dp))
+            if (onPasser != null) {
+                SecondChoix(stringResource(R.string.ta_commune_passer), onPasser)
+                Aide(stringResource(R.string.ta_commune_aide), Modifier.padding(top = 4.dp, bottom = 4.dp))
+            } else {
+                Spacer(Modifier.height(SOUS_LE_BOUTON))
+            }
         },
     ) {
         TeteEtape(stringResource(R.string.ta_commune_titre), stringResource(R.string.ta_commune_texte)) {
