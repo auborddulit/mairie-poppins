@@ -144,12 +144,12 @@ Choix du 22 décembre 2026 ; maquettes `104-web-commune`, `105-web-fil`, `106-we
 - **Première version, l'essentiel** : le choix des communes, les alertes en cours, le Fil et l'Agenda. Pas encore : l'onglet Documents, l'écran d'une annonce, les infos pratiques.
 - **Pas de notifications** : une page web ne peut pas regarder seule en arrière-plan ; il faudrait un serveur qui garde une adresse d'envoi pour chaque personne. Le site le dit, et renvoie vers l'appli Android.
 - **« Ta commune ? »** à la première visite, puis par la ⚙ (« Tes communes » sur ordinateur) : la liste des communes du catalogue, avec la recherche. La CC Conflent Canigó et les trois alertes sont toujours montrées.
-- **Une annonce, un événement ou une alerte s'ouvre sur le site d'origine** (« Lire sur www.fillols.fr »). Le site ne montre que le titre, la date, un court extrait et le lien ; ni texte entier, ni image, ni PDF. Pour Prades, pas d'extrait (§ 2 bis).
+- **Une annonce, un événement ou une alerte s'ouvre sur le site d'origine** (« Lire sur www.fillols.fr »). Le site ne montre que le titre, la date, un court extrait quand le site d'origine le permet, et le lien ; ni texte entier, ni image, ni PDF. **Pas d'extrait** quand les mentions légales réservent la reproduction : Prades (§ 2 bis), la CC, Los Masos, Villefranche-de-Conflent, Fontpédrouse, le Département, et les flux déjà fabriqués sans extrait.
 - **« Nouveau »** : ce qui est arrivé depuis la visite d'avant.
 - **Téléphone** : deux onglets en bas, Fil et Agenda. **Ordinateur** : une seule page, les annonces à gauche, les alertes et l'agenda à droite.
 - **Aspect** : les couleurs du kit, accent Prune ; clair ou sombre selon l'appareil. Français et anglais selon la langue du navigateur, mêmes mots que l'appli (§ 4 bis).
 - **Hébergement** : GitHub Pages, comme les flux, à l'adresse `https://auborddulit.github.io/mairie-poppins/`. Pas de serveur à nous. Le code est dans ce dépôt.
-- **Flux** : le navigateur ne lit que `https://auborddulit.github.io/flux-conflent/`. Les sources qui ont leur propre flux (CC, Catllar, Villefranche-de-Conflent, le Parc…) devront donc y être recopiées, réduites au titre, à la date, à un court extrait et au lien, après lecture des mentions légales de chaque site : demande à faire à `flux-conflent` avant de coder le site. L'appli Android continue de lire les flux d'origine.
+- **Flux** : le navigateur ne lit que `https://auborddulit.github.io/flux-conflent/`. Les sources qui ont leur propre flux (CC, Catllar, Villefranche-de-Conflent, le Parc… : 13 flux) doivent donc y être recopiées, réduites à ce qui est dit plus haut : c'est la demande D à `flux-conflent` (`docs/demandes-flux-conflent.md`, § 9), à faire avant de coder le site. Le catalogue donne l'adresse de chaque copie. L'appli Android continue de lire les flux d'origine.
 - **PanneauPocket** n'est pas lu, comme dans l'appli.
 
 ## 4. Les notifications

@@ -19,7 +19,7 @@ Il demande aussi un **catalogue** : la liste des communes et de leurs flux. L'ap
 
 Suis le `CLAUDE.md` de `flux-conflent` (une branche, une demande de fusion en français, essais avec des pages inventées, README à jour, fabrication au vert).
 
-**Demande A** (§ 1 à 6) : une demande de fusion. **Demande B** (§ 7, catalogue) : une seconde demande de fusion, validée par la personne. **Demande C** (§ 8, l'heure et le lieu des événements, ajoutée le 22 décembre 2026) : une troisième demande de fusion.
+**Demande A** (§ 1 à 6) : une demande de fusion. **Demande B** (§ 7, catalogue) : une seconde demande de fusion, validée par la personne. **Demande C** (§ 8, l'heure et le lieu des événements, ajoutée le 22 décembre 2026) : une troisième demande de fusion. **Demande D** (§ 9, une copie réduite des vrais flux pour la version web, ajoutée le 22 décembre 2026) : une quatrième demande de fusion ; elle ne dépend pas de la demande C.
 
 Ce qui suit a été relevé sur la branche `main` de `flux-conflent` au commit `8506759` et sur les flux publiés le 18 décembre 2026.
 
@@ -432,6 +432,81 @@ Avec des pages inventées :
 
 ---
 
+### 9. Demande D : une copie réduite des vrais flux, pour la version web
+
+#### 9.1. Pour la personne : pourquoi
+
+Mairie Poppins aura une version web, pour iPhone et ordinateur (cahier des charges, § 3 bis). Un navigateur bloque souvent la lecture d'un autre site. Il lit sans problème les flux de la fabrique, parce que le site web sera à la même adresse de départ (`auborddulit.github.io`).
+
+Il manque donc les 13 flux que l'appli Android lit directement chez la CC, Catllar, le Parc… La fabrique en publiera une copie réduite. Autre avantage : le navigateur de l'habitant ne parle qu'à GitHub, à personne d'autre.
+
+L'appli Android ne change pas : elle continue de lire les flux d'origine.
+
+#### 9.2. Les 13 flux, et ce que chaque site permet
+
+Ce sont les flux « vivant » de `FLUX_ORIGINE` (`catalogue.py`, commit `d180816`). Mentions légales : relevé du 18 décembre 2026 dans le `CLAUDE.md` de `flux-conflent`, complété le 22 décembre 2026 pour Catllar, Vinça, Los Masos et Vernet-les-Bains.
+
+| Copie (`<nom>.xml`) | Flux d'origine | Extrait ? | Ce que disent les mentions légales |
+|---|---|---|---|
+| `cc-conflent-canigo-copie` | `https://www.conflentcanigo.fr/blog-feed.xml` | **non** | Reproduction interdite sans autorisation écrite |
+| `los-masos-copie` | `https://mairiedelosmasos.fr/feed/` | **non** | Reproduction interdite sans autorisation écrite préalable |
+| `villefranche-de-conflent-copie` | `https://villefranchedeconflent.fr/feed/` | **non** | Reproduction interdite sans autorisation écrite |
+| `fontpedrouse-copie` | `https://fontpedrouse.com/feed/` | **non** | Reproduction interdite sans autorisation |
+| `departement-66-copie` | `https://www.ledepartement66.fr/feed/` | **non** | Reproduction interdite sans accord écrit |
+| `departement-66-agenda-copie` | `https://www.ledepartement66.fr/agenda/feed/` | **non** | Comme ci-dessus |
+| `catllar-copie` | `https://catllar.fr/feed/` | oui | Rien sur la reproduction ; « Copyright » en bas de page |
+| `vinca-copie` | `https://mairiedevinca.fr/feed/` | oui | Pas de mentions légales trouvées, seulement une politique de confidentialité, qui n'en parle pas |
+| `ria-sirach-copie` | `https://riasirach.fr/feed/` | oui | Pas de mentions légales |
+| `ria-sirach-agenda-copie` | `https://riasirach.fr/events/feed/` | oui | Comme ci-dessus |
+| `nohedes-copie` | `https://www.nohedes.fr/actualites/index.rss` | oui | Mentions légales vides |
+| `parc-pyrenees-catalanes-copie` | `https://www.parc-pyrenees-catalanes.fr/feed/` | oui | Réutilisation permise sans déformer, en citant la source |
+| `vernet-les-bains-copie` | `https://newsletter-vernetlesbains.blogspot.com/feeds/posts/default` (Atom) | oui | Pas de mentions légales trouvées |
+
+Avant d'ajouter chaque copie, revérifier le `robots.txt` du site, comme pour toute source. Au moindre doute sur l'extrait : ne pas le mettre.
+
+#### 9.3. Ce qui est demandé
+
+1. **Une copie par flux**, publiée à côté des autres (`https://auborddulit.github.io/flux-conflent/catllar-copie.xml`) et refaite en même temps qu'eux, 4 fois par jour.
+2. **Dans chaque entrée** :
+   - le titre, le lien et le `guid` d'origine ;
+   - la **`pubDate` d'origine**, pas la date où la fabrique a vu l'entrée : ici, le site donne la vraie ;
+   - les catégories d'origine : la première d'abord, sans `domain`, comme aujourd'hui, puis `rubrique`, `type` et `commune` (§ 2) ;
+   - l'extrait seulement si le tableau dit « oui », à la longueur des autres flux, sans balises, et sans la phrase « L'article … est apparu en premier sur … » de WordPress.
+3. **Jamais** : le texte entier (`content:encoded`, `content` en Atom), les images, le nom de l'auteur, les pièces jointes autres que l'adresse des PDF.
+4. **Agenda** : écrire `ev:startdate`, `ev:enddate` et `ev:location` seulement si le flux d'origine les donne à part, sans aucun doute. Ne jamais prendre la `pubDate` pour la date de l'événement sans l'avoir vérifié sur plusieurs pages du site.
+5. **Une entrée qui disparaît du flux d'origine disparaît de la copie** : si une mairie retire une annonce, on ne la garde pas.
+6. **Panne** : comme pour les autres flux, la copie précédente reste en ligne et le tableau de bord le montre. Un flux d'origine qui répond mais n'a aucune entrée n'est pas une panne.
+
+#### 9.4. Le catalogue
+
+Le flux d'origine garde sa place et son adresse ; il reçoit une clé de plus, `copie` :
+
+```json
+{"adresse": "https://catllar.fr/feed/", "rubriques": ["annonces"], "fabrique": false,
+ "copie": "https://auborddulit.github.io/flux-conflent/catllar-copie.xml"}
+```
+
+- **Ne pas ajouter la copie comme un flux à part** : l'appli Android lirait tout en double.
+- `version` reste à 1. L'appli déjà installée ignore une clé qu'elle ne connaît pas (`ignoreUnknownKeys`, dans `flux/Catalogue.kt`).
+- Le site web lira `copie` quand elle existe, sinon `adresse` si `fabrique` est vrai, et rien d'autre.
+
+#### 9.5. À mettre à jour aussi
+
+Le README dit que « la fabrique ne refait pas » les flux d'origine : ajouter qu'elle en publie une copie réduite pour la version web, et que le vrai flux reste celui à suivre dans un lecteur RSS. La page `index.html` peut ne pas lister les copies, ou les mettre à part.
+
+#### 9.6. Les essais à ajouter
+
+Avec des flux inventés (un RSS de WordPress, un RSS de Wix, un Atom de Blogger) :
+
+1. La copie garde le titre, le lien, le `guid` et la `pubDate` d'origine, aussi depuis Atom (`published`, et le lien `rel="alternate"`).
+2. Une copie « sans extrait » n'a aucune `<description>`.
+3. Une copie n'a ni `content:encoded`, ni image, ni auteur.
+4. Une entrée retirée du flux d'origine n'est plus dans la copie.
+5. Chaque flux « vivant » de `FLUX_ORIGINE` a une `copie` dans le catalogue, et aucune copie n'y est listée comme `adresse`.
+6. Les six copies marquées « non » sont bien `sans_extrait`.
+
+---
+
 ## Une fois fait
 
 Donne à la conversation de Mairie Poppins :
@@ -439,6 +514,7 @@ Donne à la conversation de Mairie Poppins :
 - les numéros des demandes de fusion fusionnées ;
 - une ligne qui dit quels flux ont les nouvelles balises ;
 - l'adresse du catalogue publié, et le nombre de sources qu'il contient ;
-- pour la demande C : combien d'événements ont maintenant une heure, et combien un lieu.
+- pour la demande C : combien d'événements ont maintenant une heure, et combien un lieu ;
+- pour la demande D : le nombre de copies publiées, et celles qui manquent s'il y en a.
 
 L'appli pourra alors s'en servir.
