@@ -1,6 +1,7 @@
 package io.github.auborddulit.mairiepoppins.flux
 
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -46,7 +47,7 @@ class Telechargeur(private val userAgent: String, private val delaiMs: Int = 20_
             when (val code = cnx.responseCode) {
                 HttpURLConnection.HTTP_NOT_MODIFIED -> Reponse.Inchangee
                 in 200..299 -> {
-                    val octets = cnx.inputStream.use { lireAuPlus(it, tailleMax) } ?: return Reponse.Ratee("trop gros")
+                    val octets = cnx.inputStream.use { lireAuPlus(it, tailleMax) } ?: return Reponse.Ratee(TROP_GROS)
                     Reponse.Recue(octets, cnx.getHeaderField("ETag"), cnx.getHeaderField("Last-Modified"))
                 }
                 else -> Reponse.Ratee("HTTP $code")
@@ -55,6 +56,48 @@ class Telechargeur(private val userAgent: String, private val delaiMs: Int = 20_
             Reponse.Ratee(e.javaClass.simpleName)
         } finally {
             cnx.disconnect()
+        }
+    }
+
+    /**
+     * Télécharge [adresse] dans [fichier], au fur et à mesure (rien n'est gardé en mémoire). [progres] reçoit le nombre
+     * d'octets écrits ; dès que [continuer] répond non, tout s'arrête. Renvoie null si le fichier est entier, sinon la
+     * raison ; un fichier commencé est alors à effacer par l'appelant.
+     */
+    fun telechargerDans(
+        adresse: String, fichier: File, tailleMax: Long, progres: (Long) -> Unit = {}, continuer: () -> Boolean = { true },
+    ): Reponse.Ratee? {
+        if (!adresse.startsWith("https://") && !adresse.startsWith("http://")) return Reponse.Ratee("adresse non prise en charge")
+        var cnx: HttpURLConnection? = null
+        return try {
+            cnx = URL(adresse).openConnection() as HttpURLConnection
+            cnx.connectTimeout = delaiMs
+            cnx.readTimeout = delaiMs
+            cnx.instanceFollowRedirects = true
+            cnx.useCaches = false
+            cnx.setRequestProperty("User-Agent", userAgent)
+            cnx.setRequestProperty("Accept", "*/*")
+            val code = cnx.responseCode
+            if (code !in 200..299) return Reponse.Ratee("HTTP $code")
+            val entree = cnx.inputStream
+            fichier.outputStream().use { sortie ->
+                val tampon = ByteArray(32 * 1024)
+                var ecrits = 0L
+                while (true) {
+                    if (!continuer()) return Reponse.Ratee(ARRETE)
+                    val n = entree.read(tampon)
+                    if (n < 0) break
+                    ecrits += n
+                    if (ecrits > tailleMax) return Reponse.Ratee(TROP_GROS)
+                    sortie.write(tampon, 0, n)
+                    progres(ecrits)
+                }
+            }
+            null
+        } catch (e: IOException) {
+            Reponse.Ratee(e.javaClass.simpleName)
+        } finally {
+            cnx?.disconnect()
         }
     }
 
@@ -68,5 +111,13 @@ class Telechargeur(private val userAgent: String, private val delaiMs: Int = 20_
             if (sortie.size() > tailleMax) return null
         }
         return sortie.toByteArray()
+    }
+
+    companion object {
+        /** La raison d'un téléchargement arrêté par la personne. */
+        const val ARRETE = "arrêté"
+
+        /** La raison d'un fichier plus gros que prévu. */
+        const val TROP_GROS = "trop gros"
     }
 }
