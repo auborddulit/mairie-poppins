@@ -62,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -600,13 +601,14 @@ private fun CarteSansMairie(onChoisir: () -> Unit) {
 @Composable
 internal fun Bandeau(
     icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?, action: String? = null, annonce: Boolean = false,
+    teinte: Color = Kit.couleurs.texte,
 ) {
     val c = Kit.couleurs
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte).padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icone, contentDescription = null, tint = c.texte)
+        Icon(icone, contentDescription = null, tint = teinte)
         Spacer(Modifier.width(12.dp))
         // [annonce] : le lecteur d'écran dit le bandeau dès qu'il apparaît (« Pas de connexion »), sans attendre qu'on le trouve.
         Column(if (annonce) Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite } else Modifier.weight(1f)) {

@@ -168,6 +168,7 @@ fun EcranNouvelleVersion(onRetour: () -> Unit) {
                 is Etape.Arretee -> Bandeau(
                     if (etape.ennui == Ennui.HORS_LIGNE) Icones.HorsLigne else Icones.Alerte,
                     stringResource(titre(etape.ennui)), stringResource(texte(etape.ennui)), onReessayer = null, annonce = true,
+                    teinte = if (etape.ennui == Ennui.HORS_LIGNE) c.texte else c.erreur,
                 )
             }
             Spacer(Modifier.height(16.dp))
