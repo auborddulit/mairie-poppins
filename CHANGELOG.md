@@ -84,6 +84,8 @@
 - L'appli dit quand une nouvelle version d'elle-même est sortie : une carte dans le Fil, avec ce qui change, puis « Mettre à jour », « Plus tard » ou « Ignorer cette version ».
 - La mise à jour se télécharge depuis GitHub seulement avec ton accord ; elle est contrôlée avant d'être installée.
 - Réglages, « L'appli » : « Rechercher » une mise à jour, et un interrupteur pour la recherche automatique (éteint d'office si l'appli vient d'Obtainium ou d'un magasin).
+- À la première ouverture, trois étapes courtes : ta commune, les alertes à suivre, puis les notifications.
+- Réglages, « L'appli » : « Revoir les premiers réglages » rouvre ces étapes, avec tes choix actuels déjà remplis.
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -167,3 +169,5 @@
 - The app tells you when a new version of itself is out: a card in the Feed, with what changes, then “Update”, “Later” or “Skip this version”.
 - The update is downloaded from GitHub only with your consent, and checked before it is installed.
 - Settings, “The app”: “Check” for an update, and a switch for the automatic check (off from the start if the app comes from Obtainium or a store).
+- On first launch, three short steps: your commune, the alerts to follow, then notifications.
+- Settings, “The app”: “Go through the first settings again” reopens these steps, with your current choices already filled in.

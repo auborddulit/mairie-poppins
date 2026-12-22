@@ -2,6 +2,7 @@ package io.github.auborddulit.mairiepoppins.flux
 
 import io.github.auborddulit.mairiepoppins.adresseALire
 import io.github.auborddulit.mairiepoppins.choixDeDepart
+import io.github.auborddulit.mairiepoppins.choixRevus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -86,5 +87,24 @@ class ChoixDeDepartTest {
     @Test
     fun `passer ne suit que la CC et les alertes`() {
         assertEquals(setOf("cc-conflent-canigo", "vigilance-66", "feux-66", "crues-tet"), choixDeDepart(sources, emptySet()).filterValues { it }.keys)
+    }
+
+    @Test
+    fun `une alerte éteinte au départ n'est pas suivie`() {
+        val choix = choixDeDepart(sources, setOf("fillols"), alertesEteintes = setOf("feux-66"))
+        assertEquals(setOf("fillols", "cc-conflent-canigo", "vigilance-66", "crues-tet"), choix.filterValues { it }.keys)
+    }
+
+    @Test
+    fun `revoir ses choix ne change que ce qui a une autre réponse`() {
+        val suivies = setOf("fillols", "parc", "vigilance-66")
+        fun revus(choix: Map<String, Boolean>) = choixRevus(sources, choix) { it.id in suivies }.mapKeys { it.key.id }
+        // Rien touché, ou touché puis remis comme avant : rien ne change (la CC, qu'on ne suivait plus, non plus).
+        assertEquals(emptyMap<String, Boolean>(), revus(emptyMap()))
+        assertEquals(emptyMap<String, Boolean>(), revus(mapOf("fillols" to true, "prades" to false)))
+        assertEquals(
+            mapOf("fillols" to false, "prades" to true, "crues-tet" to true),
+            revus(mapOf("fillols" to false, "prades" to true, "crues-tet" to true, "vigilance-66" to true, "disparue" to true)),
+        )
     }
 }

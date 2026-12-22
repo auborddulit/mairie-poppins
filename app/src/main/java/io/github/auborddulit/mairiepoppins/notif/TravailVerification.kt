@@ -22,6 +22,9 @@ import java.util.concurrent.TimeUnit
 class TravailVerification(contexte: Context, parametres: WorkerParameters) : CoroutineWorker(contexte, parametres) {
     override suspend fun doWork(): Result {
         val services = Services.de(applicationContext)
+        // Rien avant la fin de l'accompagnement : on ne sait pas encore quoi lire, et des annonces rangées feraient croire
+        // que l'appli est déjà réglée (Reglages.premierChoixFait).
+        if (!services.reglages.premierChoixFait) return Result.success()
         val maintenant = System.currentTimeMillis()
         val avant = services.depot.lire()
         val force = inputData.getBoolean(FORCE, false)
