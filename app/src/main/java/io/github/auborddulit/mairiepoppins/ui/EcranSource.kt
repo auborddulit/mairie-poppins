@@ -7,7 +7,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +23,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -42,7 +39,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -76,9 +72,9 @@ import io.github.auborddulit.mairiepoppins.flux.Rubrique
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.TypeAlerte
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.TextStyle
+import kotlinx.coroutines.launch
 
 /** Combien de documents l'écran d'une source montre avant « Voir les N documents ». */
 private const val DOCUMENTS_EN_TETE = 3
@@ -117,14 +113,10 @@ fun EcranSource(
 
     Box(Modifier.fillMaxSize().background(c.fond).safeDrawingPadding()) {
         Column(Modifier.fillMaxSize()) {
-            EnTeteSecondaire(
-                titre = source.nom.texte(), onRetour = onRetour,
-                actions = {
-                    BoutonCloche(reglages.cloche(source), { reglages.changerCloche(source, it) }, stringResource(R.string.me_prevenir))
-                    Spacer(Modifier.width(8.dp))
-                },
-            )
+            EnTeteSecondaire(titre = source.nom.texte(), onRetour = onRetour)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                // « Suivre » d'abord, les notifications en option (lot 4) : en haut, pas tout en bas de l'écran.
+                RangeeSuivi(source, reglages)
                 if (alerte) {
                     // Crues (maquettes 36 et 37) et feux (39 et 40) : ni fiche dans l'annuaire ni documents.
                     // Rien tant que la mémoire n'est pas lue : sinon « Inconnu » passerait à l'écran un instant.
@@ -134,12 +126,20 @@ fun EcranSource(
                         else -> SectionCrues(source, etat.annonces, etat.derniereReussite, maintenant, ouvrir, onAnnonce)
                     }
                 } else {
-                    if (source.rubriques.size > 1) MePrevenirPour(source, reglages)
+                    // Ce qu'on vient chercher d'abord : les infos pratiques, le site, les documents ; les réglages ensuite.
                     TitreSection(stringResource(R.string.infos_pratiques))
                     Infos(source, etat, maintenant, ouvrir, onReessayer = { modele.lireInfos() })
+                    source.site?.let { adresse ->
+                        Spacer(Modifier.height(12.dp))
+                        Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                            LigneReglage(stringResource(R.string.site_officiel), sousTitre = site(adresse), onClick = { ouvrir.lien(adresse) })
+                        }
+                    }
 
-                    TitreSection(stringResource(R.string.documents_publies))
-                    if (etat.documentsCharges && etat.documents.isEmpty()) {
+                    // Une commune pas suivie n'est pas lue : pas de « Aucun PDF », qui ferait croire qu'elle n'en publie pas.
+                    val suivie = reglages.suivie(source)
+                    if (suivie || etat.documents.isNotEmpty()) TitreSection(stringResource(R.string.documents_publies))
+                    if (suivie && etat.documentsCharges && etat.documents.isEmpty()) {
                         Text(
                             stringResource(R.string.documents_aucun), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
                             modifier = Modifier.padding(horizontal = 10.dp),
@@ -158,17 +158,14 @@ fun EcranSource(
                     }
                 }
 
-                TitreSection(stringResource(R.string.cette_source))
-                Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
-                    LigneInterrupteur(stringResource(R.string.suivre_accueil), reglages.suivie(source), { reglages.changerSuivie(source, it) })
-                    // Une source qui ne publie que des documents n'a pas de flux d'annonces à changer.
-                    reglages.adresseFlux(source)?.let { adresse ->
-                        Separateur()
+                if (!alerte && source.rubriques.size > 1 && reglages.suivie(source)) MePrevenirPour(source, reglages)
+
+                // « Avancé » : un réglage de dépannage. Une source qui ne publie que des documents n'a pas de flux à changer.
+                reglages.adresseFlux(source)?.let { adresse ->
+                    TitreSection(stringResource(R.string.avance))
+                    Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                         LigneReglage(stringResource(R.string.adresse_flux), sousTitre = sansSchema(adresse), onClick = onAdresseFlux)
                     }
-                }
-                if (!reglages.suivie(source) && !reglages.cloche(source)) {
-                    Aide(stringResource(R.string.source_ignoree), Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp))
                 }
                 Spacer(Modifier.height(24.dp))
             }
@@ -301,32 +298,6 @@ private fun LigneInfo(icone: ImageVector, textes: List<String>, action: String?,
     }
 }
 
-/**
- * La cloche (« Me prévenir ») : pleine sur fond d'accent doux quand elle est active, barrée sinon.
- * Elle se touche comme un interrupteur (48 dp).
- */
-@Composable
-fun BoutonCloche(active: Boolean, onChange: (Boolean) -> Unit, description: String) {
-    val c = Kit.couleurs
-    Box(
-        Modifier.size(48.dp).clip(CircleShape)
-            .toggleable(value = active, role = Role.Switch, onValueChange = onChange)
-            .semantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier.size(44.dp).clip(CircleShape)
-                .then(if (active) Modifier.background(c.accentDoux) else Modifier.border(1.5.dp, c.texteAttenue, CircleShape)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                if (active) Icones.Cloche else Icones.ClocheCoupee, contentDescription = null,
-                tint = if (active) c.texteAccentDoux else c.texte,
-            )
-        }
-    }
-}
-
 /** Les mots des horaires dans la langue de l'appli. */
 @Composable
 private fun motsHoraires(): MotsHoraires {
@@ -394,12 +365,12 @@ internal fun rememberOuvreurDeLiens(bandeau: SnackbarHostState): OuvreurDeLiens 
 }
 
 /**
- * « Me prévenir pour » (maquettes 46 et 47) : un interrupteur par rubrique de la source. La cloche les coupe
- * tous d'un coup : ils restent alors grisés et ne répondent plus, avec leur choix gardé pour plus tard.
+ * « Me prévenir pour » (maquettes 46 et 47) : un interrupteur par rubrique de la source. « Notifications », en haut de
+ * l'écran, les coupe tous d'un coup : ils restent alors grisés et ne répondent plus, avec leur choix gardé pour plus tard.
  */
 @Composable
 private fun MePrevenirPour(source: Source, reglages: Reglages) {
-    val cloche = reglages.cloche(source)
+    val cloche = reglages.notifiee(source)
     TitreSection(stringResource(R.string.me_prevenir_pour))
     Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
         source.rubriques.forEachIndexed { i, r ->

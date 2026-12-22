@@ -27,6 +27,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -52,8 +54,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +66,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,8 +77,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.auborddulit.kit.BoutonSecondaire
 import io.github.auborddulit.kit.EnTeteAccueil
 import io.github.auborddulit.kit.Kit
-import io.github.auborddulit.kit.Pastille
 import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.kit.Pastille
+import io.github.auborddulit.kit.base.R as KitR
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Agenda
@@ -85,11 +90,10 @@ import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.Vignettes
 import io.github.auborddulit.mairiepoppins.notif.Notifications
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import io.github.auborddulit.kit.base.R as KitR
 
 /**
  * Accueil (maquettes 11 à 15) : l'en-tête du kit, les puces de filtre, puis les annonces de la plus
@@ -204,7 +208,7 @@ private fun ColumnScope.ListeAnnonces(
     val enEchec = if (etat.horsLigne) emptyList() else suivies.filter { memoire.sources[it.id]?.echec != null }
 
     val alertes = alertesDeLAccueil(suivies, memoire.annonces, maintenant)
-    Puces(suivies, filtre, onFiltre)
+    Puces(suivies, filtre, onFiltre, onSources)
     PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -285,7 +289,7 @@ internal fun filtrer(annonces: List<Annonce>, filtre: String?): List<Annonce> = 
 
 /** « Tout », « Alertes » si une alerte est suivie, puis une puce par mairie ou intercommunalité suivie. La rangée défile de côté. */
 @Composable
-private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) -> Unit) {
+private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) -> Unit, onAjouter: () -> Unit) {
     val autres = suivies.filter { it.genre != Genre.ALERTE }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
@@ -299,7 +303,25 @@ private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) ->
         items(autres, key = { it.id }) { s ->
             Puce(s.nomCourt.texte(), Icones.pour(s), filtre == s.id) { onFiltre(s.id) }
         }
+        // La dernière puce n'est pas un filtre : elle ouvre « Communes et alertes » (maquette 65).
+        item { PuceAjouter(onAjouter) }
     }
+}
+
+/** « + Commune » : une action, en couleur d'accent, au bout de la rangée des puces. */
+@Composable
+private fun PuceAjouter(onClick: () -> Unit) {
+    val c = Kit.couleurs
+    val description = stringResource(R.string.ajouter_commune)
+    AssistChip(
+        onClick = onClick,
+        label = { Text(stringResource(R.string.puce_commune), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) },
+        leadingIcon = { Icon(KitIcones.Ajouter, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        shape = RoundedCornerShape(10.dp),
+        colors = AssistChipDefaults.assistChipColors(containerColor = c.fond, labelColor = c.accent, leadingIconContentColor = c.accent),
+        border = AssistChipDefaults.assistChipBorder(enabled = true, borderColor = c.accent, borderWidth = 1.dp),
+        modifier = Modifier.semantics { contentDescription = description },
+    )
 }
 
 @Composable

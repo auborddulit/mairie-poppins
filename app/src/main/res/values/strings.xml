@@ -106,8 +106,6 @@
     <string name="bibliotheque_jsoup" translatable="false">jsoup</string>
     <!-- Step 4: followed sources -->
     <string name="section_sources">What you follow</string>
-    <string name="me_prevenir">Notify me</string>
-    <string name="me_prevenir_source">Notify me · %1$s</string>
     <string name="infos_pratiques">Practical info</string>
     <string name="appeler">Call</string>
     <string name="ecrire">Email</string>
@@ -120,10 +118,17 @@
     <string name="documents_publies">Published documents</string>
     <string name="documents_aucun">No PDF in its notices yet.</string>
     <string name="pdf_date">PDF · %1$s</string>
-    <string name="cette_source">Following</string>
     <string name="suivre_accueil">Follow</string>
+    <string name="suivre_source">Follow · %1$s</string>
+    <string name="suivre_explication">Its announcements in your Feed, with a notification for each new one.</string>
+    <string name="suivre_explication_alerte">On the “Current alerts” card of your Feed, with a notification at each change.</string>
+    <string name="avec_notifications">With notifications</string>
+    <string name="sans_notifications">No notifications</string>
+    <string name="site_officiel">See the official website</string>
+    <string name="avance">Advanced</string>
+    <string name="puce_commune">Commune</string>
+    <string name="ajouter_commune">Add a commune or an alert</string>
     <string name="adresse_flux">Feed address</string>
-    <string name="source_ignoree">Neither followed nor notifying: the app no longer reads anything here.</string>
     <string name="ouvrir_source">Open its page</string>
     <string name="adresse_flux_aide">An RSS or Atom feed. The app reads it to test it before saving the address.</string>
     <string name="enregistrer_tester">Save and test</string>
@@ -180,9 +185,8 @@
     <string name="verification_jamais">Only with a network connection. No update yet.</string>
     <string name="groupe_alertes">Alerts</string>
     <string name="groupe_intercommunalite">Community of communes</string>
-    <string name="groupe_mairies">Town halls</string>
+    <string name="groupe_communes">Communes</string>
     <string name="sur_accueil">In your Feed</string>
-    <string name="pas_sur_accueil">Not in your Feed</string>
     <string name="carte_notifications_titre">One notification per new notice?</string>
     <string name="carte_notifications_texte">The app looks for news 4 times a day. Notifications are set in Settings, commune by commune.</string>
     <string name="notif_marquer_lu">Mark as read</string>
@@ -287,8 +291,8 @@
 
     <!-- Rubriques : « Me prévenir pour » sur l'écran d'une source, et titres des notifications -->
     <string name="me_prevenir_pour">Notify me about</string>
-    <string name="me_prevenir_pour_aide">Nothing already published is notified. The bell at the top turns everything off at once.</string>
-    <string name="me_prevenir_pour_coupee">Notifications off: tap the bell at the top to turn them back on.</string>
+    <string name="me_prevenir_pour_aide">Nothing already published is notified. “Notifications”, at the top, turns everything off at once.</string>
+    <string name="me_prevenir_pour_coupee">Notifications off: to turn them back on, tap “No notifications” at the top of the screen.</string>
     <string name="rubrique_annonces">Announcements</string>
     <string name="rubrique_annonces_detail">outages, roadworks, closures, notices</string>
     <string name="rubrique_agenda">Events</string>
@@ -358,7 +362,6 @@
     <string name="documents_recherche_aide">The search looks at titles, not inside the PDFs.</string>
     <!-- Catalogue : écran Sources, « Ta commune ? », Fil sans mairie (maquettes 57 à 63) -->
     <string name="groupe_territoire">Local area</string>
-    <string name="groupe_tes_communes">Your communes</string>
     <string name="groupe_autres_communes">Other communes · %1$d</string>
     <string name="sources_chercher">Search for a commune or an alert</string>
     <plurals name="sources_resultats">
