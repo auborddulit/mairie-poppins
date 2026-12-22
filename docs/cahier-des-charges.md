@@ -137,6 +137,21 @@ Rien n'est enregistré avant la fin : si on ferme l'appli en route, l'accompagne
 - **Mots** : « mise à jour **de l'appli** », jamais « mise à jour » seul, qui est celle des annonces.
 - Un APK d'essai ne se met pas à jour (autre identifiant, autre signature) : Réglages le dit.
 
+## 3 bis. La version web
+
+Choix du 22 décembre 2026 ; maquettes `104-web-commune`, `105-web-fil`, `106-web-agenda` (téléphone) et `107-web-ordinateur`. Un site **à côté** de l'appli, qui ne la remplace pas : pour les habitants qui ont un iPhone ou un ordinateur. Il s'ouvre par un simple lien, sans rien installer, et peut s'ajouter à l'écran d'accueil.
+
+- **Première version, l'essentiel** : le choix des communes, les alertes en cours, le Fil et l'Agenda. Pas encore : l'onglet Documents, l'écran d'une annonce, les infos pratiques.
+- **Pas de notifications** : une page web ne peut pas regarder seule en arrière-plan ; il faudrait un serveur qui garde une adresse d'envoi pour chaque personne. Le site le dit, et renvoie vers l'appli Android.
+- **« Ta commune ? »** à la première visite, puis par la ⚙ (« Tes communes » sur ordinateur) : la liste des communes du catalogue, avec la recherche. La CC Conflent Canigó et les trois alertes sont toujours montrées.
+- **Une annonce, un événement ou une alerte s'ouvre sur le site d'origine** (« Lire sur www.fillols.fr »). Le site ne montre que le titre, la date, un court extrait et le lien ; ni texte entier, ni image, ni PDF. Pour Prades, pas d'extrait (§ 2 bis).
+- **« Nouveau »** : ce qui est arrivé depuis la visite d'avant.
+- **Téléphone** : deux onglets en bas, Fil et Agenda. **Ordinateur** : une seule page, les annonces à gauche, les alertes et l'agenda à droite.
+- **Aspect** : les couleurs du kit, accent Prune ; clair ou sombre selon l'appareil. Français et anglais selon la langue du navigateur, mêmes mots que l'appli (§ 4 bis).
+- **Hébergement** : GitHub Pages, comme les flux, à l'adresse `https://auborddulit.github.io/mairie-poppins/`. Pas de serveur à nous. Le code est dans ce dépôt.
+- **Flux** : le navigateur ne lit que `https://auborddulit.github.io/flux-conflent/`. Les sources qui ont leur propre flux (CC, Catllar, Villefranche-de-Conflent, le Parc…) devront donc y être recopiées, réduites au titre, à la date, à un court extrait et au lien, après lecture des mentions légales de chaque site : demande à faire à `flux-conflent` avant de coder le site. L'appli Android continue de lire les flux d'origine.
+- **PanneauPocket** n'est pas lu, comme dans l'appli.
+
 ## 4. Les notifications
 
 - L'appli vérifie les sources **4 fois par jour**, vers 8 h, 12 h, 18 h et 21 h, et seulement quand il y a du réseau (WorkManager). Pas de service Google : rien ne pousse les annonces vers le téléphone, c'est l'appli qui va voir.
@@ -193,6 +208,8 @@ Choix du 19 décembre 2026 (lot 2 de `docs/analyse-experience.md`) : un mot par 
 | Une demande de l'APK et de son empreinte | GitHub (`github.com`, puis son serveur de fichiers) | Quand on touche « Mettre à jour » |
 
 Rien d'autre : ni position, ni identifiant, ni statistique. Les annonces et les réglages restent sur le téléphone.
+
+**Version web** (§ 3 bis) : le navigateur ne s'adresse qu'à GitHub Pages (`auborddulit.github.io`), pour la page, le catalogue et les flux ; GitHub voit l'adresse IP. Le site d'origine n'est contacté que si on touche un lien. Le choix des communes et la date de la dernière visite restent dans le navigateur, sans cookie, sans compte ni statistique. Un navigateur ne laisse pas choisir son `User-Agent` : la règle du § 5 ne vaut que pour l'appli.
 
 ## 7. Plus tard (pas dans la première version)
 
