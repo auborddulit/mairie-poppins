@@ -65,6 +65,10 @@
 - La notification d'un document ouvre la liste de sa commune avec ce document en tête.
 - Les Réglages (⚙) et « tirer vers le bas pour actualiser » sont sur les trois onglets ; la carte « Aussi cette semaine » du Fil est retirée.
 - Une annonce qui n'est plus sur le téléphone propose « Revenir au Fil ».
+- Un toucher sur l'image d'une annonce l'ouvre en grand ; écarte deux doigts pour lire l'affiche.
+- Un événement montre son jour en clair et son lieu, avec un bouton « Ajouter à mon agenda ».
+- Agenda : le lieu sur chaque ligne (« Dimanche · Prades »), et l'heure dès que le site la donne.
+- Quand tout le texte d'une annonce est là, « Voir sur le site d'origine » devient un simple lien en fin d'écran.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -130,3 +134,7 @@
 - A document’s notification opens its commune’s list with that document at the top.
 - Settings (⚙) and “pull down to refresh” are on all three tabs; the Feed’s “Also this week” card is removed.
 - A notice that is no longer on the phone offers “Back to the Feed”.
+- Tapping a notice’s image opens it full size; spread two fingers to read the poster.
+- An event shows its day in full and its place, with an “Add to my calendar” button.
+- Agenda: the place on each line (“Sunday · Prades”), and the time as soon as the website gives it.
+- When a notice’s whole text is there, “View on the original website” becomes a plain link at the end of the screen.
