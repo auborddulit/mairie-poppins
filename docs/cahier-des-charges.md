@@ -145,7 +145,10 @@ Choix du 22 décembre 2026 ; maquettes `104-web-commune`, `105-web-fil`, `106-we
 - **Pas de notifications** : une page web ne peut pas regarder seule en arrière-plan ; il faudrait un serveur qui garde une adresse d'envoi pour chaque personne. Le site le dit, et renvoie vers l'appli Android.
 - **« Ta commune ? »** à la première visite, puis par la ⚙ (« Tes communes » sur ordinateur) : la liste des communes du catalogue, avec la recherche. La CC Conflent Canigó et les trois alertes sont toujours montrées.
 - **Une annonce, un événement ou une alerte s'ouvre sur le site d'origine** (« Lire sur www.fillols.fr »). Le site ne montre que le titre, la date, un court extrait quand le site d'origine le permet, et le lien ; ni texte entier, ni image, ni PDF. **Pas d'extrait** quand les mentions légales réservent la reproduction : Prades (§ 2 bis), la CC, Los Masos, Villefranche-de-Conflent, Fontpédrouse, le Département, et les flux déjà fabriqués sans extrait.
-- **« Nouveau »** : ce qui est arrivé depuis la visite d'avant.
+- **« Nouveau »** : ce qui est arrivé depuis la visite d'avant (une visite finit après 30 minutes sans ouvrir le site) ; jamais à la première lecture d'une commune.
+- **Le Fil** : « Tout » s'arrête aux 30 derniers jours ; la puce d'une commune montre aussi ses annonces plus anciennes. Un événement dont le flux ne donne pas le jour reste dans le Fil.
+- **Alertes** : une ligne par couleur et par jour pour la vigilance météo. Sans nouvelles depuis plus de 24 heures, une alerte est « inconnue », comme dans l'appli. La puce « Alertes » montre aussi ce qui va bien, et rappelle FR-Alert.
+- **Commune qui ne publie que des documents** (sept le 22 décembre 2026) : la liste le dit, et sa puce mène au site de la mairie.
 - **Téléphone** : deux onglets en bas, Fil et Agenda. **Ordinateur** : une seule page, les annonces à gauche, les alertes et l'agenda à droite.
 - **Aspect** : les couleurs du kit, accent Prune ; clair ou sombre selon l'appareil. Français et anglais selon la langue du navigateur, mêmes mots que l'appli (§ 4 bis).
 - **Hébergement** : GitHub Pages, comme les flux, à l'adresse `https://auborddulit.github.io/mairie-poppins/`. Pas de serveur à nous. Le code est dans ce dépôt.
