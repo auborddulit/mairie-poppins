@@ -69,6 +69,10 @@
 - Un événement montre son jour en clair et son lieu, avec un bouton « Ajouter à mon agenda ».
 - Agenda : le lieu sur chaque ligne (« Dimanche · Prades »), et l'heure dès que le site la donne.
 - Quand tout le texte d'une annonce est là, « Voir sur le site d'origine » devient un simple lien en fin d'écran.
+- Agenda et Documents : une puce « Commune » pour ne voir que ce qui vient d'une commune.
+- Fil : au-delà de 4 communes suivies, une seule puce « Commune » ouvre leur liste, à la place d'une puce par commune.
+- Fil : une seule carte de service à la fois, et un seul bandeau quand plusieurs sites ne répondent pas.
+- Documents : la liste reste fluide avec beaucoup de communes et des milliers de documents.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -138,3 +142,7 @@
 - An event shows its day in full and its place, with an “Add to my calendar” button.
 - Agenda: the place on each line (“Sunday · Prades”), and the time as soon as the website gives it.
 - When a notice’s whole text is there, “View on the original website” becomes a plain link at the end of the screen.
+- Agenda and Documents: a “Commune” chip to see only what comes from one commune.
+- Feed: beyond 4 followed communes, a single “Commune” chip opens their list, instead of one chip per commune.
+- Feed: a single service card at a time, and a single banner when several websites are not responding.
+- Documents: the list stays smooth with many communes and thousands of documents.
