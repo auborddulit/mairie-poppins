@@ -64,7 +64,11 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
         fun ouvrir(page: Page) = pile.add(page)
         fun ouvrir(ecran: Ecran) = ouvrir(Page(ecran))
         fun oublierLeHaut() {
-            etats.removeState(pile.last().cleDEtat(pile.lastIndex))
+            // Deux fois : si l'appli est passée en arrière-plan avec cet écran ouvert, Compose en a gardé une copie, et le
+            // premier appel n'oublie alors que l'écran affiché, pas la copie (elle reviendrait à la prochaine ouverture).
+            val cle = pile.last().cleDEtat(pile.lastIndex)
+            etats.removeState(cle)
+            etats.removeState(cle)
             pile.removeAt(pile.lastIndex)
         }
         fun retour() {
