@@ -31,6 +31,19 @@ fun adresseALire(enregistree: String?, source: Source): String? =
     if (source.adresseFlux == null) null else enregistree?.trim()?.takeIf { it.isNotEmpty() } ?: source.adresseFlux
 
 /**
+ * La visite d'un onglet (lot 5 de docs/analyse-experience.md) : [vuLe], la dernière fois qu'on l'a regardé (ce qui est
+ * arrivé depuis allume le point de l'onglet) ; [vuAvant], la fois d'avant (ce qui est arrivé depuis est « Nouveau »
+ * pendant cette visite, et ne l'est plus à la suivante).
+ */
+data class Visite(val vuLe: Long, val vuAvant: Long) {
+    /** On ouvre l'onglet : le point s'éteint, et « Nouveau » marque ce qui est arrivé depuis la visite d'avant. */
+    fun ouvrir(maintenant: Long) = Visite(vuLe = maintenant, vuAvant = minOf(vuLe, maintenant))
+
+    /** On le quitte : ce qui est arrivé pendant qu'on le regardait est vu. */
+    fun quitter(maintenant: Long) = copy(vuLe = maintenant)
+}
+
+/**
  * Ce que le passage à « Suivre d'abord » (lot 4) change dans d'anciens réglages, où le suivi et la cloche étaient
  * indépendants : [aSuivre], ce qui était notifié sans être suivi (rien n'est perdu) ; [sansNotifications], ce qui était
  * suivi sans cloche (reste silencieux, alors que suivre prévient désormais d'office) ; [clochesAOublier], la cloche
@@ -182,6 +195,46 @@ class Reglages(context: Context) {
         }
     }
 
+    // Les visites des onglets Agenda et Documents (lot 5). Rien n'est « nouveau » avant la première : à la mise à jour
+    // de l'appli, ou au premier choix des communes, tout ce qui est déjà là compte comme vu.
+    var visiteAgenda by mutableStateOf(Visite(Long.MAX_VALUE, Long.MAX_VALUE))
+        private set
+    var visiteDocuments by mutableStateOf(Visite(Long.MAX_VALUE, Long.MAX_VALUE))
+        private set
+
+    init {
+        if (premierChoixFait && !prefs.contains(CLE_VU + AGENDA)) noterPremiereVisite(System.currentTimeMillis())
+        visiteAgenda = lireVisite(AGENDA)
+        visiteDocuments = lireVisite(DOCUMENTS)
+    }
+
+    private fun lireVisite(onglet: String) =
+        Visite(prefs.getLong(CLE_VU + onglet, Long.MAX_VALUE), prefs.getLong(CLE_VU_AVANT + onglet, Long.MAX_VALUE))
+
+    private fun ecrireVisite(onglet: String, visite: Visite) =
+        prefs.edit { putLong(CLE_VU + onglet, visite.vuLe).putLong(CLE_VU_AVANT + onglet, visite.vuAvant) }
+
+    private fun noterPremiereVisite(maintenant: Long) {
+        ecrireVisite(AGENDA, Visite(maintenant, maintenant))
+        ecrireVisite(DOCUMENTS, Visite(maintenant, maintenant))
+    }
+
+    fun ouvrirAgenda(maintenant: Long) {
+        visiteAgenda = visiteAgenda.ouvrir(maintenant).also { ecrireVisite(AGENDA, it) }
+    }
+
+    fun quitterAgenda(maintenant: Long) {
+        visiteAgenda = visiteAgenda.quitter(maintenant).also { ecrireVisite(AGENDA, it) }
+    }
+
+    fun ouvrirDocuments(maintenant: Long) {
+        visiteDocuments = visiteDocuments.ouvrir(maintenant).also { ecrireVisite(DOCUMENTS, it) }
+    }
+
+    fun quitterDocuments(maintenant: Long) {
+        visiteDocuments = visiteDocuments.quitter(maintenant).also { ecrireVisite(DOCUMENTS, it) }
+    }
+
     /** Les communes choisies (aucune : « Passer pour l'instant ») ; la CC et les alertes sont suivies d'office. */
     fun choisirCommunes(choisies: Set<String>) {
         choixDeDepart(Sources.toutes, choisies).forEach { (id, oui) ->
@@ -190,6 +243,9 @@ class Reglages(context: Context) {
         }
         premierChoixFait = true
         prefs.edit { putBoolean(CLE_PREMIER_CHOIX, true).putBoolean(CLE_SUIVRE_DABORD, true) }
+        noterPremiereVisite(System.currentTimeMillis())
+        visiteAgenda = lireVisite(AGENDA)
+        visiteDocuments = lireVisite(DOCUMENTS)
     }
 
     /** La carte « Une notification par nouvelle annonce ? » de l'accueil a eu sa réponse (Autoriser ou Plus tard). */
@@ -208,6 +264,10 @@ class Reglages(context: Context) {
         const val CLE_ADRESSE = "adresse_flux_"
         const val CLE_PREVENIR = "prevenir_"
         const val CLE_SUIVRE_DABORD = "suivre_dabord"
+        const val CLE_VU = "vu_le_"
+        const val CLE_VU_AVANT = "vu_avant_"
+        const val AGENDA = "agenda"
+        const val DOCUMENTS = "documents"
         const val CLE_CARTE_NOTIFICATIONS = "carte_notifications_vue"
         const val CLE_PREMIER_CHOIX = "premier_choix_fait"
     }

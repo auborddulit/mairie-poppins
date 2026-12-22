@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +50,7 @@ import io.github.auborddulit.kit.Separateur
 import io.github.auborddulit.kit.TitreSection
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
+import io.github.auborddulit.mairiepoppins.Visite
 import io.github.auborddulit.mairiepoppins.flux.DateDuTitre
 import io.github.auborddulit.mairiepoppins.flux.Document
 import io.github.auborddulit.mairiepoppins.flux.Genre
@@ -91,9 +94,24 @@ fun parAnnee(documents: List<DocumentDe>): List<Pair<Int?, List<DocumentDe>>> =
             annee to liste.sortedWith(compareByDescending<DocumentDe, DateDuTitre?>(nullsFirst()) { it.dateDuTitre }.thenByDescending { it.document.date })
         }
 
-/** Onglet Documents (maquettes 54 à 56) : recherche dans les titres, puces par type, groupes par année. */
+/**
+ * Ce que montre l'onglet : les nouveaux documents en tête (aucun pendant une recherche : chacun reste à sa place), puis
+ * les autres par année.
+ */
+fun enTeteEtParAnnee(trouves: List<DocumentDe>, visite: Visite, recherche: String): Pair<List<DocumentDe>, List<Pair<Int?, List<DocumentDe>>>> {
+    val nouveaux = if (recherche.isBlank()) documentsNouveaux(trouves, visite) else emptyList()
+    val enTete = nouveaux.toSet()
+    return nouveaux to parAnnee(trouves.filter { it !in enTete })
+}
+
+/**
+ * Onglet Documents (maquettes 54 à 56 et 69) : recherche dans les titres, puces par type, groupes par année. Ce qui est
+ * arrivé depuis la visite d'avant est réuni en tête, sous « Nouveau » (pendant une recherche, chaque document reste à sa
+ * place, avec la pastille). Tirer vers le bas actualise.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EcranDocumentsSuivis(reglages: Reglages, modele: AccueilModele = viewModel()) {
+fun EcranDocumentsSuivis(reglages: Reglages, onReglages: () -> Unit, modele: AccueilModele = viewModel()) {
     val etat by modele.etat.collectAsState()
     val pdfEnCours by modele.pdf.enCours.collectAsState()
     val c = Kit.couleurs
@@ -106,13 +124,12 @@ fun EcranDocumentsSuivis(reglages: Reglages, modele: AccueilModele = viewModel()
     val tous = documentsSuivis(etat.memoire, reglages.sourcesSuivies())
     val trouves = chercher(tous, type, recherche)
     val l = langue()
+    val visite = reglages.visiteDocuments
 
     Box(Modifier.fillMaxSize().hautDOnglet()) {
         Column(Modifier.fillMaxSize()) {
-            Text(
-                stringResource(R.string.onglet_documents), style = MaterialTheme.typography.headlineSmall, color = c.texte,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 12.dp),
-            )
+            TitreOnglet(stringResource(R.string.onglet_documents), null, onReglages)
+            Spacer(Modifier.height(8.dp))
             ChampRecherche(recherche, stringResource(R.string.documents_chercher)) { recherche = it }
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -121,7 +138,9 @@ fun EcranDocumentsSuivis(reglages: Reglages, modele: AccueilModele = viewModel()
                 item { Puce(stringResource(R.string.filtre_tous), null, type == null) { typeChoisi = null } }
                 items(TYPES_DE_DOCUMENTS) { r -> Puce(stringResource(nomDeType(r)), null, type == r) { typeChoisi = r.name } }
             }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                BandeauHorsLigne(etat, modele::verifier)
                 when {
                     tous.isEmpty() -> Text(
                         stringResource(R.string.documents_onglet_aucun), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
@@ -130,8 +149,11 @@ fun EcranDocumentsSuivis(reglages: Reglages, modele: AccueilModele = viewModel()
                     trouves.isEmpty() -> AucunResultat(recherche, type)
                     else -> {
                         Aide(compte(trouves.size, type, recherche), Modifier.padding(start = 10.dp, top = 12.dp))
-                        parAnnee(trouves).forEach { (annee, liste) ->
-                            TitreSection(annee?.toString() ?: stringResource(R.string.documents_sans_date))
+                        val (nouveaux, ranges) = enTeteEtParAnnee(trouves, visite, recherche)
+                        val groupes = listOfNotNull((stringResource(R.string.documents_nouveaux, nouveaux.size) to nouveaux).takeIf { nouveaux.isNotEmpty() }) +
+                            ranges.map { (annee, liste) -> (annee?.toString() ?: stringResource(R.string.documents_sans_date)) to liste }
+                        groupes.forEach { (titre, liste) ->
+                            TitreSection(titre)
                             Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                                 liste.forEachIndexed { i, d ->
                                     if (i > 0) Separateur()
@@ -141,7 +163,7 @@ fun EcranDocumentsSuivis(reglages: Reglages, modele: AccueilModele = viewModel()
                                     }
                                     LignePdf(
                                         d.document.titre, if (jour != null) stringResource(R.string.document_detail, nom, jour) else nom,
-                                        pdfEnCours == d.document.adresse, pdfEnCours == null,
+                                        pdfEnCours == d.document.adresse, pdfEnCours == null, nouveau = d.document.estNouveau(visite),
                                     ) { modele.pdf.ouvrir(d.document.adresse) }
                                 }
                             }
@@ -150,6 +172,7 @@ fun EcranDocumentsSuivis(reglages: Reglages, modele: AccueilModele = viewModel()
                     }
                 }
                 Spacer(Modifier.height(24.dp))
+            }
             }
         }
         SnackbarHost(bandeau, Modifier.align(Alignment.BottomCenter).padding(16.dp))

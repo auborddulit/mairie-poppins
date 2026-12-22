@@ -34,8 +34,10 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.kit.Pastille
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.flux.Pdfs
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -45,7 +47,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** Ce que l'écran doit faire une fois : ouvrir un PDF téléchargé, ou dire que c'est raté. */
 sealed interface EvenementPdf {
@@ -109,9 +110,12 @@ fun SuiviPdf(ouvreur: OuvreurPdf, bandeau: SnackbarHostState, onNavigateur: (Str
     }
 }
 
-/** Une ligne de PDF dans une carte : l'icône, le titre, une ligne de détail, puis un chevron (ou la roue qui tourne). */
+/**
+ * Une ligne de PDF dans une carte : l'icône, le titre, une ligne de détail, puis un chevron (ou la roue qui tourne).
+ * [nouveau] : arrivé depuis la visite d'avant de l'onglet Documents, « Nouveau » prend la place du chevron.
+ */
 @Composable
-fun LignePdf(titre: String, detail: String?, enCours: Boolean, actif: Boolean, onClick: () -> Unit) {
+fun LignePdf(titre: String, detail: String?, enCours: Boolean, actif: Boolean, nouveau: Boolean = false, onClick: () -> Unit) {
     val c = Kit.couleurs
     Row(
         Modifier.fillMaxWidth().clickable(enabled = actif, onClick = onClick).heightIn(min = 60.dp)
@@ -127,6 +131,9 @@ fun LignePdf(titre: String, detail: String?, enCours: Boolean, actif: Boolean, o
         }
         if (enCours) {
             CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, trackColor = c.accentDoux, strokeWidth = 2.5.dp)
+        } else if (nouveau) {
+            Spacer(Modifier.width(8.dp))
+            Pastille(stringResource(R.string.nouveau))
         } else {
             Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue)
         }

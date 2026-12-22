@@ -60,6 +60,11 @@
 - Suivre une commune ou une alerte allume ses notifications ; « Notifications », en haut de son écran, les coupe. Ne plus suivre les coupe aussi.
 - « Communes et alertes » montre d'abord ce que tu suis.
 - Écran d'une commune : les infos pratiques et « Voir le site officiel » d'abord, les réglages ensuite ; « Adresse du flux » est rangée sous « Avancé ».
+- Un point sur l'onglet Agenda ou Documents quand il s'y trouve du nouveau ; il s'éteint dès que tu ouvres l'onglet.
+- Documents : ce qui est arrivé depuis ta dernière visite est réuni en tête, marqué « Nouveau ».
+- La notification d'un document ouvre la liste de sa commune avec ce document en tête.
+- Les Réglages (⚙) et « tirer vers le bas pour actualiser » sont sur les trois onglets ; la carte « Aussi cette semaine » du Fil est retirée.
+- Une annonce qui n'est plus sur le téléphone propose « Revenir au Fil ».
 
 ### English
 - First app skeleton: home, settings and About.
@@ -120,3 +125,8 @@
 - Following a commune or an alert turns its notifications on; “Notifications”, at the top of its screen, turns them off. Unfollowing turns them off too.
 - “Communes and alerts” shows what you follow first.
 - A commune’s screen: practical information and “See the official website” first, settings after; “Feed address” now sits under “Advanced”.
+- A dot on the Agenda or Documents tab when it holds something new; it goes away as soon as you open the tab.
+- Documents: what arrived since your last visit is gathered at the top, marked “New”.
+- A document’s notification opens its commune’s list with that document at the top.
+- Settings (⚙) and “pull down to refresh” are on all three tabs; the Feed’s “Also this week” card is removed.
+- A notice that is no longer on the phone offers “Back to the Feed”.

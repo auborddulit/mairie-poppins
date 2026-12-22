@@ -52,6 +52,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,18 +70,18 @@ import io.github.auborddulit.mairiepoppins.flux.Pdfs
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import io.github.auborddulit.mairiepoppins.flux.Vignettes
+import java.io.File
+import java.net.URI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.net.URI
 
 /**
  * Écran Annonce (maquettes 02 et 16 à 21) : la source et la date, le titre, l'image, le texte entier,
  * les pièces jointes, et « Voir sur le site d'origine ». Partager envoie le titre et le lien.
  */
 @Composable
-fun EcranAnnonce(id: String, onRetour: () -> Unit, onSource: (String) -> Unit) {
+fun EcranAnnonce(id: String, onRetour: () -> Unit, onSource: (String) -> Unit, onFil: () -> Unit = onRetour) {
     val appli = LocalContext.current.applicationContext as Application
     val modele: AnnonceModele = viewModel(key = "annonce:$id") { AnnonceModele(appli, id) }
     val etat by modele.etat.collectAsState()
@@ -117,8 +118,21 @@ fun EcranAnnonce(id: String, onRetour: () -> Unit, onSource: (String) -> Unit) {
             )
             if (a == null) {
                 if (etat.chargee) {
-                    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.annonce_introuvable), color = c.texteSecondaire, style = MaterialTheme.typography.bodyLarge)
+                    // Maquette 68 : on dit pourquoi, et un bouton ramène au Fil (une notification a pu mener ici).
+                    Column(
+                        Modifier.fillMaxSize().padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(Icones.Fichier, contentDescription = null, tint = c.texteAttenue, modifier = Modifier.size(48.dp))
+                        Spacer(Modifier.height(16.dp))
+                        Text(stringResource(R.string.annonce_introuvable), style = MaterialTheme.typography.titleMedium, color = c.texte, textAlign = TextAlign.Center)
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            stringResource(R.string.annonce_introuvable_texte), style = MaterialTheme.typography.bodyMedium,
+                            color = c.texteSecondaire, textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(24.dp))
+                        BoutonPrincipal(stringResource(R.string.revenir_au_fil), onFil)
                     }
                 }
                 return@Column

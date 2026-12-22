@@ -731,6 +731,39 @@ def documents(th):
     return s
 
 
+def documents_nouveaux(th):
+    """« Documents publiés » d'une commune, ouvert par la notification d'un document : il est en tête, marqué « Nouveau »."""
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Documents publiés")
+    s.add(t(26, 128, "Mairie de Fillols · 57 documents", 13, c.muted, 500))
+    s.section(160, "Nouveau · 2")
+    y = lignes_documents(s, 172, [("La Fulla n° 32", "PDF · aujourd'hui", True),
+                                  ("Pv conseil du 18 nov. 2025", "PDF · aujourd'hui", True)], 64)
+    s.section(y + 28, "Tous les documents")
+    docs = [("Affiche loto", "12 déc."), ("Pv conseil du 09 juin 2026", "18 nov."),
+            ("Pv conseil du 21 avril 2026", "18 nov."), ("Pv conseil du 20 mars 2026", "18 nov."),
+            ("Arrêté de circulation, fête du village", "18 nov."), ("La Fulla n° 31", "18 nov."),
+            ("Pv conseil du 15 décembre 2025", "18 nov."), ("La Fulla n° 30", "18 nov.")]
+    lignes_carte(s, y + 40, [(FICHIER, n, "PDF · " + d, None, True) for n, d in docs], 64)
+    s.rect(0, 860, W, 55, 0, c.bg)
+    s.navpill()
+    return s
+
+
+def annonce_disparue(th):
+    """Une notification ou un lien mène à une annonce qui n'est plus sur le téléphone : on dit pourquoi, et on ramène au Fil."""
+    s = S(th); c = s.c
+    s.statusbar(); entete_titre(s, "Annonce")
+    dessin(s, FICHIER, 182, 300, c.faded, 48, 1.6)
+    s.add(t(206, 392, "Cette annonce n'est plus là", 18, c.text, 500, "middle"))
+    s.add(t(206, 420, "Elle est trop ancienne,", 14, c.muted, 400, "middle"))
+    s.add(t(206, 440, "ou elle a été retirée du site.", 14, c.muted, 400, "middle"))
+    s.rect(32, 476, 348, 56, 16, c.accent)
+    s.add(t(206, 510, "Revenir au Fil", 16, c.on, 500, "middle"))
+    s.navpill()
+    return s
+
+
 def source_cc_sans_infos(th):
     return ecran_commune(th, "CC Conflent Canigó", "conflentcanigo.fr", "www.conflentcanigo.fr/blog-feed.xml",
                          notifs=False, infos=None, documents=None)
@@ -1123,8 +1156,9 @@ FIL = '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>'
 AGENDA = '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'
 
 
-def onglets(s, actif):
-    """Barre d'onglets du bas : une icône et un mot par onglet, l'onglet choisi sur une pastille."""
+def onglets(s, actif, points=()):
+    """Barre d'onglets du bas : une icône et un mot par onglet, l'onglet choisi sur une pastille.
+    points : les onglets qui ont du nouveau depuis la dernière visite (un point d'accent sur l'icône)."""
     c = s.c
     s.rect(0, 812, W, 103, 0, c.card)
     for i, (ic, nom) in enumerate([(FIL, "Fil"), (AGENDA, "Agenda"), (FICHIER, "Documents")]):
@@ -1132,13 +1166,18 @@ def onglets(s, actif):
         if i == actif:
             s.rect(cx - 32, 826, 64, 32, 16, c.soft)
         dessin(s, ic, cx - 12, 830, c.softText if i == actif else c.text)
+        if i in points:
+            s.add(f'<circle cx="{cx + 13}" cy="832" r="5.5" fill="{c.accent}" stroke="{c.card}" stroke-width="2"/>')
         s.add(t(cx, 878, nom, 12.5, c.text, 600 if i == actif else 400, "middle"))
     s.navpill()
 
 
 def titre_onglet(s, titre):
-    """Agenda et Documents : un titre seul (le nom de l'appli et la ⚙ restent sur le premier onglet)."""
-    s.add(t(20, 90, titre, 26, s.c.text, 500))
+    """Agenda et Documents : le titre et la ⚙ (le nom de l'appli et le menu ⋮ restent sur le premier onglet)."""
+    c = s.c
+    s.add(t(20, 90, titre, 26, c.text, 500))
+    s.rect(348, 56, 44, 44, 22, c.card)
+    s.icon("gear", 358, 66, c.text)
 
 
 def ligne_evenement(s, y, jour, mois, titre, sous, nouveau=False):
@@ -1176,12 +1215,9 @@ def fil_onglets(th):
     y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 11 h 20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
               ["Travaux sur le réseau, route du Col."], nouveau=True)
     y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"], mairie=False)
-    s.section(y + 8, "Aussi cette semaine")
-    lignes_carte(s, y + 20, [(AGENDA, "2 événements à l'agenda", "Concert de Noël, samedi", None, True),
-                             (FICHIER, "3 nouveaux documents", "Pv conseil municipal du 15 décembre…", None, True)], 64)
-    s.add(t(206, 768, "Mis à jour aujourd'hui à 18 h", 12.5, c.muted, 400, "middle"))
-    s.add(t(206, 788, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
-    onglets(s, 0)
+    y = carte(s, y, "Mairie de Catllar", "16 déc.", ["Marché de Noël sur la place,", "dimanche 20 décembre"])
+    s.rect(0, 800, W, 12, 0, c.bg)
+    onglets(s, 0, points=(1, 2))
     return s
 
 
@@ -1198,7 +1234,7 @@ def agenda_onglet(th):
     s.add(t(20, 118, "Les événements de tes communes, par date.", 13, c.muted))
     y = groupes_evenements(s, 148, EVENEMENTS)
     lignes_carte(s, y - 14, [(HORLOGE, "Voir les événements passés", "ceux des 3 derniers mois", None, True)], 64)
-    onglets(s, 1)
+    onglets(s, 1, points=(2,))
     return s
 
 
@@ -1276,11 +1312,28 @@ def champ_recherche(s, y, texte=None):
         s.add(t(66, y + 30, "Chercher : budget, eau, cantine…", 15, c.muted))
 
 
+def lignes_documents(s, y, lignes, h=60):
+    """lignes : (titre, sous-titre, nouveau). « Nouveau » prend la place du chevron. Renvoie le bas de la carte."""
+    c = s.c
+    s.rect(16, y, 380, h * len(lignes), 16, c.card)
+    for i, (titre, sous, nouveau) in enumerate(lignes):
+        yy = y + i * h
+        if i:
+            s.sep(yy)
+        dessin(s, FICHIER, 32, yy + h / 2 - 12, c.text)
+        s.add(t(68, yy + h / 2 - 3, titre, 16, c.text)); s.add(t(68, yy + h / 2 + 17, sous, 13, c.muted))
+        if nouveau:
+            s.pill(290, yy + h / 2 - 14, "Nouveau")
+        else:
+            dessin(s, CHEVRON, 360, yy + h / 2 - 12, c.faded)
+    return y + h * len(lignes)
+
+
 def documents_annees(s, y, groupes):
     c = s.c
     for annee, lignes in groupes:
         s.section(y, annee)
-        y = lignes_carte(s, y + 12, [(FICHIER, a, b, None, True) for a, b in lignes], 60) + 28
+        y = lignes_documents(s, y + 12, [(l[0], l[1], len(l) > 2 and l[2]) for l in lignes], 60) + 28
     return y
 
 
@@ -1298,6 +1351,19 @@ def documents_complet(th, etat="type"):
             ("2025", [("Pv conseil du 18 novembre 2025", "Fillols · 18 nov."),
                       ("Pv conseil du 23 septembre 2025", "Fillols · 23 sept.")]),
             ("Sans date", [("Ordre du jour du prochain conseil", "Fillols")])])
+    elif etat == "nouveaux":
+        champ_recherche(s, 112)
+        puces_types(s, 172, 0)
+        s.add(t(26, 232, "57 documents", 12.5, c.muted))
+        y = documents_annees(s, 266, [
+            ("Nouveau · 2", [("La Fulla n° 32", "Fillols", True),
+                             ("Pv conseil du 18 nov. 2025", "Fillols · 18 nov. 2025", True)]),
+            ("2026", [("Pv conseil du 15 décembre 2026", "Fillols · 15 déc."),
+                      ("Programme des vacances de Noël", "CC Conflent Canigó · 12 déc."),
+                      ("Pv conseil du 09 juin 2026", "Fillols · 9 juin"),
+                      ("Pv conseil du 21 avril 2026", "Fillols · 21 avril")])])
+        s.rect(0, 800, W, 12, 0, c.bg)
+        y = None
     elif etat == "recherche":
         champ_recherche(s, 112, "fulla")
         puces_types(s, 172, 0)
@@ -1553,7 +1619,10 @@ def main():
               ("62-sources-communes-defile", lambda th: sources_communes(th, defile=True)),
               ("63-ta-commune-hors-ligne", lambda th: ta_commune(th, hors_ligne=True)),
               ("65-fil-puce-commune", fil_puce_commune),
-              ("66-source-pas-suivie", source_pas_suivie)]
+              ("66-source-pas-suivie", source_pas_suivie),
+              ("67-documents-nouveaux", documents_nouveaux),
+              ("68-annonce-disparue", annonce_disparue),
+              ("69-documents-onglet-nouveaux", lambda th: documents_complet(th, "nouveaux"))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

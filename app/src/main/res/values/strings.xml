@@ -98,7 +98,9 @@
     <string name="texte_introuvable_titre">Full text not found</string>
     <string name="texte_introuvable">The page on %1$s may have changed. It can still be read on the website.</string>
     <string name="suite_sur">The rest is on %1$s.</string>
-    <string name="annonce_introuvable">This notice is no longer on the phone.</string>
+    <string name="annonce_introuvable">This notice is no longer here</string>
+    <string name="annonce_introuvable_texte">It is too old, or it was removed from the website.</string>
+    <string name="revenir_au_fil">Back to the Feed</string>
     <string name="envoi_pdf_titre">PDFs</string>
     <string name="envoi_pdf_texte">The website publishing them · only when you tap a document.</string>
     <string name="piece_jointe">Attachment</string>
@@ -328,16 +330,9 @@
     <string name="evenement_detail">%1$s · %2$s</string>
     <string name="evenement_detail_conseil">%1$s · %2$s · town council</string>
     <string name="evenement_jusqua">until %1$s</string>
-    <string name="aussi_cette_semaine">Also this week</string>
-    <plurals name="aussi_evenements">
-        <item quantity="one">%d event this week</item>
-        <item quantity="other">%d events this week</item>
-    </plurals>
-    <plurals name="aussi_documents">
-        <item quantity="one">%d new document</item>
-        <item quantity="other">%d new documents</item>
-    </plurals>
-    <string name="aussi_evenement_detail">%1$s, %2$s</string>
+    <string name="documents_nouveaux">New · %1$d</string>
+    <string name="documents_tous">All documents</string>
+    <string name="onglet_du_nouveau">new items</string>
     <string name="documents_onglet_aucun">No documents for now.</string>
     <string name="document_detail">%1$s · %2$s</string>
     <string name="pdf_au_toucher">A PDF is downloaded when you tap it.</string>
