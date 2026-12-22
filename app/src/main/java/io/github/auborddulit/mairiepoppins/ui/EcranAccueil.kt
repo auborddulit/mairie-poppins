@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
@@ -48,7 +49,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -82,6 +85,7 @@ import io.github.auborddulit.kit.Pastille
 import io.github.auborddulit.kit.base.R as KitR
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
+import io.github.auborddulit.mairiepoppins.Services
 import io.github.auborddulit.mairiepoppins.flux.Agenda
 import io.github.auborddulit.mairiepoppins.flux.Annonce
 import io.github.auborddulit.mairiepoppins.flux.Echec
@@ -112,6 +116,7 @@ fun EcranAccueil(
     onAnnonce: (String) -> Unit,
     onSources: () -> Unit = {},
     onSource: (String) -> Unit = {},
+    onNouvelleVersion: () -> Unit = {},
     modele: AccueilModele = viewModel(),
 ) {
     val etat by modele.etat.collectAsState()
@@ -178,7 +183,7 @@ fun EcranAccueil(
                 else -> ListeAnnonces(
                     etat, annonces, suivies, filtreActif, { filtre = it }, modele, ::ouvrir,
                     carteNotifications = carteNotifications, onAutoriser = ::autoriser, onPlusTard = reglages::oublierCarteNotifications,
-                    onSources = onSources, onSource = onSource,
+                    onSources = onSources, onSource = onSource, onNouvelleVersion = onNouvelleVersion,
                 )
             }
         }
@@ -201,6 +206,7 @@ private fun ColumnScope.ListeAnnonces(
     onPlusTard: () -> Unit,
     onSources: () -> Unit,
     onSource: (String) -> Unit,
+    onNouvelleVersion: () -> Unit,
 ) {
     val memoire = etat.memoire
     val maintenant = remember(memoire, etat.horsLigne) { System.currentTimeMillis() }
@@ -208,13 +214,24 @@ private fun ColumnScope.ListeAnnonces(
     val sansMairie = filtre == null && suivies.none { it.genre == Genre.MAIRIE }
     val enEchec = if (etat.horsLigne) emptyList() else suivies.filter { memoire.sources[it.id]?.echec != null }
 
-    val service = carteDeService(etat.horsLigne, carteNotifications, sansMairie)
+    val miseAJour = Services.de(LocalContext.current).miseAJour
+    val etatVersion by miseAJour.etat.collectAsState()
+    val nouvelle = etatVersion.nouvelle?.takeIf { etatVersion.carteAMontrer(System.currentTimeMillis()) }
+    val service = carteDeService(etat.horsLigne, carteNotifications, nouvelle != null, sansMairie)
+
+    // La carte « Nouvelle version » arrive après coup : en haut du Fil, elle se glisserait au-dessus de l'écran sans se montrer.
+    val liste = rememberLazyListState()
+    LaunchedEffect(service) {
+        if (service != CarteDeService.NOUVELLE_VERSION) return@LaunchedEffect
+        withFrameNanos { }
+        if (liste.firstVisibleItemIndex <= 1 && liste.firstVisibleItemScrollOffset == 0) liste.scrollToItem(0)
+    }
 
     val alertes = alertesDeLAccueil(suivies, memoire.annonces, maintenant)
     Puces(suivies, filtre, onFiltre, onSources)
     PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxSize(), state = liste,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -234,6 +251,9 @@ private fun ColumnScope.ListeAnnonces(
                     )
                 }
                 CarteDeService.NOTIFICATIONS -> item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
+                CarteDeService.NOUVELLE_VERSION -> item(key = "nouvelle-version") {
+                    if (nouvelle != null) CarteNouvelleVersion(nouvelle, onVoir = onNouvelleVersion, onPlusTard = miseAJour::plusTard)
+                }
                 // Aucune mairie suivie (maquette 59) : « Ta commune ? » passé, ou toutes retirées.
                 CarteDeService.SANS_MAIRIE -> item(key = "sans-mairie") { CarteSansMairie(onSources) }
                 null -> Unit
@@ -271,15 +291,16 @@ private fun ColumnScope.ListeAnnonces(
 }
 
 /** Les cartes de service du haut du Fil, de la plus utile à la moins utile. La carte « Alertes en cours » n'en est pas une. */
-internal enum class CarteDeService { HORS_LIGNE, NOTIFICATIONS, SANS_MAIRIE }
+internal enum class CarteDeService { HORS_LIGNE, NOTIFICATIONS, NOUVELLE_VERSION, SANS_MAIRIE }
 
 /**
  * La seule carte de service à montrer (lot 7) : « Pas de connexion » d'abord (elle explique pourquoi rien ne bouge),
  * sinon la carte des notifications (elle ne vient qu'une fois), sinon « Aucune mairie suivie ».
  */
-internal fun carteDeService(horsLigne: Boolean, notifications: Boolean, sansMairie: Boolean): CarteDeService? = when {
+internal fun carteDeService(horsLigne: Boolean, notifications: Boolean, nouvelleVersion: Boolean, sansMairie: Boolean): CarteDeService? = when {
     horsLigne -> CarteDeService.HORS_LIGNE
     notifications -> CarteDeService.NOTIFICATIONS
+    nouvelleVersion -> CarteDeService.NOUVELLE_VERSION
     sansMairie -> CarteDeService.SANS_MAIRIE
     else -> null
 }

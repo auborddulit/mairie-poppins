@@ -417,4 +417,54 @@
     <string name="fil_sans_mairie_titre">No town hall followed yet</string>
     <string name="fil_sans_mairie_texte">Pick your commune to see its town hall’s notices here.</string>
     <string name="fil_sans_mairie_bouton">Pick a commune</string>
+
+    <!-- Une nouvelle version de l'appli (maquettes 92 à 98). -->
+    <string name="version_carte_titre">New version of the app</string>
+    <string name="version_carte_texte">%1$s · you have %2$s</string>
+    <string name="version_plus_tard">Later</string>
+    <string name="version_voir">View</string>
+    <string name="version_titre">New version</string>
+    <string name="version_nom" translatable="false">Mairie Poppins %1$s</string>
+    <string name="version_actuelle">you have %1$s</string>
+    <string name="version_mo">%1$s\u00A0MB</string>
+    <string name="version_ce_qui_change">What changes</string>
+    <string name="version_sans_detail">Fixes and small improvements.</string>
+    <string name="version_aide">The app is downloaded from GitHub, then checked before it is installed. Your communes and settings stay.</string>
+    <string name="version_mettre_a_jour">Update</string>
+    <string name="version_ignorer">Skip this version</string>
+    <string name="version_annuler">Cancel</string>
+    <string name="version_progres">%1$s of %2$s\u00A0MB</string>
+    <string name="version_installation">Installing…</string>
+    <string name="version_fermeture">At the end, the app closes to install itself: open it again afterwards.</string>
+    <string name="version_accord_titre">Android needs your permission</string>
+    <string name="version_accord_texte">On the screen that opens, allow Mairie Poppins to install apps, then come back here. It only uses this to update itself.</string>
+    <string name="version_ouvrir_reglages">Open phone settings</string>
+    <string name="version_confirmation_titre">Android is waiting for your confirmation</string>
+    <string name="version_confirmation_texte">Tap “Continue”, then accept in Android’s window.</string>
+    <string name="version_continuer">Continue</string>
+    <string name="version_hors_ligne_texte">Try again when the phone has a network.</string>
+    <string name="version_muet_titre">GitHub is not responding</string>
+    <string name="version_muet_texte">Your app has not changed. Try again a little later.</string>
+    <string name="version_limite_titre">Too many requests to GitHub</string>
+    <string name="version_limite_texte">Try again in an hour.</string>
+    <string name="version_place_titre">Not enough space</string>
+    <string name="version_place_texte">Free up some space on the phone, then try again.</string>
+    <string name="version_arretee_titre">Installation stopped</string>
+    <string name="version_refusee_texte">The file received is not the expected one. It has been deleted, and your app has not changed.</string>
+    <string name="version_installation_ratee_texte">Android could not install this version. Your app has not changed.</string>
+    <string name="version_reglage">App update</string>
+    <string name="version_rechercher">Check</string>
+    <string name="version_recherche_en_cours">Checking…</string>
+    <string name="version_disponible">Version %1$s available</string>
+    <string name="version_a_jour">You have the latest version</string>
+    <string name="version_jamais_cherchee">Not checked yet</string>
+    <string name="version_cherchee_le">Last checked: %1$s</string>
+    <string name="version_automatique">Check automatically</string>
+    <string name="version_automatique_texte">When the app opens, once a day at most</string>
+    <string name="version_origine">New versions come from GitHub. Nothing is downloaded without your consent.</string>
+    <string name="version_magasin">Installed with %1$s, which already takes care of updates.</string>
+    <string name="version_magasin_inconnu">Installed by an app store, which already takes care of updates.</string>
+    <string name="version_essai">Test version: it does not update itself.</string>
+    <string name="envoi_version_titre">New versions of the app</string>
+    <string name="envoi_version_texte">GitHub (api.github.com) · to find out whether there is one, when the app opens (once a day at most, can be turned off) or when you ask. The download itself always waits for your consent.</string>
 </resources>

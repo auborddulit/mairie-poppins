@@ -64,6 +64,7 @@ fun EcranPrincipal(
     onPasses: () -> Unit,
     onSources: () -> Unit = {},
     onSource: (String) -> Unit = {},
+    onNouvelleVersion: () -> Unit = {},
     modele: AccueilModele = viewModel(),
 ) {
     // Chaque onglet garde son état (défilement, filtre, recherche) quand on passe à un autre.
@@ -80,7 +81,10 @@ fun EcranPrincipal(
             Fondu(onglet.name) {
                 etats.SaveableStateProvider(onglet.name) {
                     when (onglet) {
-                        Onglet.FIL -> EcranAccueil(reglages, onReglages = onReglages, onAnnonce = onAnnonce, onSources = onSources, onSource = onSource)
+                        Onglet.FIL -> EcranAccueil(
+                            reglages, onReglages = onReglages, onAnnonce = onAnnonce, onSources = onSources, onSource = onSource,
+                            onNouvelleVersion = onNouvelleVersion,
+                        )
                         Onglet.AGENDA -> EcranAgenda(reglages, onReglages = onReglages, onAnnonce = onAnnonce, onPasses = onPasses)
                         Onglet.DOCUMENTS -> EcranDocumentsSuivis(reglages, onReglages = onReglages)
                     }

@@ -52,10 +52,11 @@ class CommunesTest {
 
     @Test
     fun `une seule carte de service à la fois, la plus utile d'abord`() {
-        assertEquals(CarteDeService.HORS_LIGNE, carteDeService(horsLigne = true, notifications = true, sansMairie = true))
-        assertEquals(CarteDeService.NOTIFICATIONS, carteDeService(horsLigne = false, notifications = true, sansMairie = true))
-        assertEquals(CarteDeService.SANS_MAIRIE, carteDeService(horsLigne = false, notifications = false, sansMairie = true))
-        assertNull(carteDeService(horsLigne = false, notifications = false, sansMairie = false))
+        assertEquals(CarteDeService.HORS_LIGNE, carteDeService(horsLigne = true, notifications = true, nouvelleVersion = true, sansMairie = true))
+        assertEquals(CarteDeService.NOTIFICATIONS, carteDeService(horsLigne = false, notifications = true, nouvelleVersion = true, sansMairie = true))
+        assertEquals(CarteDeService.NOUVELLE_VERSION, carteDeService(horsLigne = false, notifications = false, nouvelleVersion = true, sansMairie = true))
+        assertEquals(CarteDeService.SANS_MAIRIE, carteDeService(horsLigne = false, notifications = false, nouvelleVersion = false, sansMairie = true))
+        assertNull(carteDeService(horsLigne = false, notifications = false, nouvelleVersion = false, sansMairie = false))
     }
 
     @Test

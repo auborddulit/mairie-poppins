@@ -141,6 +141,8 @@ fun EcranAPropos(sitesDesSources: String, onRetour: () -> Unit, onQuoiDeNeuf: ()
                     LigneEnvoi(stringResource(R.string.envoi_pdf_titre), stringResource(R.string.envoi_pdf_texte))
                     Separateur()
                     LigneEnvoi(stringResource(R.string.envoi_annuaire_titre), stringResource(R.string.envoi_annuaire_texte, hoteAnnuaire))
+                    Separateur()
+                    LigneEnvoi(stringResource(R.string.envoi_version_titre), stringResource(R.string.envoi_version_texte))
                 }
                 Aide(stringResource(R.string.envoi_ua), Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp))
                 Spacer(Modifier.height(12.dp))
