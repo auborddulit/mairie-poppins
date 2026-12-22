@@ -80,6 +80,7 @@
 - « Ta commune ? » dit ce qu'est l'appli dès le premier lancement.
 - Notifications coupées : toucher un interrupteur grisé propose de les rallumer.
 - Un fondu très court entre deux écrans, et rien n'est coupé avec de très grands textes.
+- Alertes : une vigilance orange ou rouge s'affiche en haut de l'écran dès qu'elle arrive ; le jaune reste discret.
 
 ### English
 - First app skeleton: home, settings and About.
@@ -160,3 +161,4 @@
 - “Your commune?” says what the app is from the first launch.
 - Notifications off: tapping a greyed switch offers to turn them back on.
 - A very short fade between two screens, and nothing is cut off with very large text.
+- Alerts: an orange or red warning pops up at the top of the screen as soon as it arrives; yellow stays discreet.

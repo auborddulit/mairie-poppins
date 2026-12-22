@@ -307,6 +307,9 @@
     <string name="me_prevenir_pour_coupee">Notifications off: to turn them back on, tap “No notifications” at the top of the screen.</string>
     <string name="notifications_coupees_pour">Notifications are off for %1$s.</string>
     <string name="allumer">Turn on</string>
+    <string name="alerte_forte">Orange or red: the notification pops up at the top of the screen.</string>
+    <string name="regler_dans_telephone">Adjust in phone settings</string>
+    <string name="canal_fort">%1$s · orange and red</string>
     <string name="rubrique_annonces">Announcements</string>
     <string name="rubrique_annonces_detail">outages, roadworks, closures, notices</string>
     <string name="rubrique_agenda">Events</string>
