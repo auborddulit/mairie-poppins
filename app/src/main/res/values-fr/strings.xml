@@ -103,6 +103,17 @@
     <string name="avance">Avancé</string>
     <string name="puce_commune">Commune</string>
     <string name="ajouter_commune">Ajouter une commune ou une alerte</string>
+    <string name="ajouter_une_commune">Ajouter une commune</string>
+    <string name="filtrer_commune">Filtrer par commune</string>
+    <string name="voir_seulement">Voir seulement</string>
+    <string name="toutes_les_communes">Toutes les communes</string>
+    <plurals name="sites_muets">
+        <item quantity="one">%d site ne répond pas</item>
+        <item quantity="many">%d sites ne répondent pas</item>
+        <item quantity="other">%d sites ne répondent pas</item>
+    </plurals>
+    <string name="voir_lesquels">Voir lesquels</string>
+    <string name="replier">Replier</string>
     <string name="adresse_flux">Adresse du flux</string>
     <string name="ouvrir_source">Ouvrir sa fiche</string>
     <string name="adresse_flux_aide">Un flux RSS ou Atom. L\'appli le lit pour le tester avant d\'enregistrer l\'adresse.</string>

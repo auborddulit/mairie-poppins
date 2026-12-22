@@ -94,6 +94,10 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.Role
+import io.github.auborddulit.mairiepoppins.flux.Memoire
+import io.github.auborddulit.kit.Separateur
 
 /**
  * Accueil (maquettes 11 à 15) : l'en-tête du kit, les puces de filtre, puis les annonces de la plus
@@ -202,6 +206,8 @@ private fun ColumnScope.ListeAnnonces(
     val sansMairie = filtre == null && suivies.none { it.genre == Genre.MAIRIE }
     val enEchec = if (etat.horsLigne) emptyList() else suivies.filter { memoire.sources[it.id]?.echec != null }
 
+    val service = carteDeService(etat.horsLigne, carteNotifications, sansMairie)
+
     val alertes = alertesDeLAccueil(suivies, memoire.annonces, maintenant)
     Puces(suivies, filtre, onFiltre, onSources)
     PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -216,29 +222,36 @@ private fun ColumnScope.ListeAnnonces(
                 val misAJourLe = alertes.mapNotNull { memoire.sources[it.source]?.derniereReussite }.minOrNull()
                 item(key = "alertes") { CarteAlertes(alertes, misAJourLe, maintenant, onSource) }
             }
-            // Aucune mairie suivie (maquette 59) : « Ta commune ? » passé, ou toutes retirées.
-            if (sansMairie) item(key = "sans-mairie") { CarteSansMairie(onSources) }
-            if (carteNotifications) item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
-            if (etat.horsLigne) {
-                item(key = "hors-ligne") {
+            // Une seule carte de service à la fois, la plus utile (lot 7) : les autres attendent leur tour.
+            when (service) {
+                CarteDeService.HORS_LIGNE -> item(key = "hors-ligne") {
                     Bandeau(
                         Icones.HorsLigne, stringResource(R.string.pas_de_connexion),
                         memoire.derniereVerification?.let { annoncesDeLaVerification(it, maintenant) },
                         onReessayer = modele::verifier,
                     )
                 }
+                CarteDeService.NOTIFICATIONS -> item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
+                // Aucune mairie suivie (maquette 59) : « Ta commune ? » passé, ou toutes retirées.
+                CarteDeService.SANS_MAIRIE -> item(key = "sans-mairie") { CarteSansMairie(onSources) }
+                null -> Unit
             }
-            items(enEchec, key = { "echec-" + it.id }) { s ->
-                val e = memoire.sources[s.id]
-                val nom = s.nom.texte()
-                Bandeau(
-                    Icones.Alerte,
-                    stringResource(if (e?.echec == Echec.FLUX_ILLISIBLE) R.string.flux_illisible else R.string.site_muet, nom),
-                    e?.derniereReussite?.let { annoncesDeLaVerification(it, maintenant) } ?: stringResource(R.string.source_jamais_lue),
-                    onReessayer = modele::verifier,
-                )
+            // Un site qui ne répond pas : son bandeau, comme avant. Plusieurs : un seul bandeau, qui se déplie (maquettes 82 et 83).
+            if (enEchec.size == 1) {
+                item(key = "echec") {
+                    val s = enEchec.first()
+                    val e = memoire.sources[s.id]
+                    Bandeau(
+                        Icones.Alerte,
+                        stringResource(if (e?.echec == Echec.FLUX_ILLISIBLE) R.string.flux_illisible else R.string.site_muet, s.nom.texte()),
+                        e?.derniereReussite?.let { annoncesDeLaVerification(it, maintenant) } ?: stringResource(R.string.source_jamais_lue),
+                        onReessayer = modele::verifier,
+                    )
+                }
+            } else if (enEchec.size > 1) {
+                item(key = "echecs") { BandeauSitesMuets(enEchec, memoire, maintenant, onReessayer = modele::verifier) }
             }
-            if (visibles.isEmpty() && !sansMairie) item(key = "vide") { ListeVide(filtre == null) }
+            if (visibles.isEmpty() && service != CarteDeService.SANS_MAIRIE) item(key = "vide") { ListeVide(filtre == null) }
             items(visibles, key = { it.id }) { a ->
                 val source = Sources.parId(a.source)
                 if (source != null) {
@@ -251,6 +264,71 @@ private fun ColumnScope.ListeAnnonces(
                 }
             }
             item(key = "pied") { Pied(memoire.derniereVerification, maintenant) }
+        }
+    }
+}
+
+/** Les cartes de service du haut du Fil, de la plus utile à la moins utile. La carte « Alertes en cours » n'en est pas une. */
+internal enum class CarteDeService { HORS_LIGNE, NOTIFICATIONS, SANS_MAIRIE }
+
+/**
+ * La seule carte de service à montrer (lot 7) : « Pas de connexion » d'abord (elle explique pourquoi rien ne bouge),
+ * sinon la carte des notifications (elle ne vient qu'une fois), sinon « Aucune mairie suivie ».
+ */
+internal fun carteDeService(horsLigne: Boolean, notifications: Boolean, sansMairie: Boolean): CarteDeService? = when {
+    horsLigne -> CarteDeService.HORS_LIGNE
+    notifications -> CarteDeService.NOTIFICATIONS
+    sansMairie -> CarteDeService.SANS_MAIRIE
+    else -> null
+}
+
+/**
+ * Plusieurs sites ne répondent pas : un seul bandeau (« 3 sites ne répondent pas », leurs noms), à la place d'un
+ * bandeau par site. Un toucher le déplie : chaque site, et la date de sa dernière lecture réussie.
+ */
+@Composable
+private fun BandeauSitesMuets(enEchec: List<Source>, memoire: Memoire, maintenant: Long, onReessayer: () -> Unit) {
+    val c = Kit.couleurs
+    var ouvert by rememberSaveable { mutableStateOf(false) }
+    val noms = enEchec.map { it.nomCourt.texte() }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.carte)) {
+        Row(
+            Modifier.fillMaxWidth()
+                .clickable(onClickLabel = stringResource(if (ouvert) R.string.replier else R.string.voir_lesquels), role = Role.Button) { ouvert = !ouvert }
+                .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icones.Alerte, contentDescription = null, tint = c.texte)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    pluralStringResource(R.plurals.sites_muets, enEchec.size, enEchec.size),
+                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte,
+                )
+                Text(noms.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            TextButton(onClick = onReessayer) {
+                Text(stringResource(R.string.reessayer), style = MaterialTheme.typography.labelLarge, color = c.accent)
+            }
+            Icon(if (ouvert) Icones.Haut else Icones.Bas, contentDescription = null, tint = c.texteAttenue)
+        }
+        if (ouvert) {
+            Separateur()
+            Spacer(Modifier.height(4.dp))
+            enEchec.forEachIndexed { i, s ->
+                val e = memoire.sources[s.id]
+                Column(Modifier.fillMaxWidth().padding(start = 52.dp, end = 16.dp, top = 6.dp, bottom = 6.dp)) {
+                    Text(
+                        if (e?.echec == Echec.FLUX_ILLISIBLE) stringResource(R.string.flux_illisible, noms[i]) else noms[i],
+                        style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte,
+                    )
+                    Text(
+                        e?.derniereReussite?.let { annoncesDeLaVerification(it, maintenant) } ?: stringResource(R.string.source_jamais_lue),
+                        style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire,
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
         }
     }
 }
@@ -281,10 +359,22 @@ internal fun filtrer(annonces: List<Annonce>, filtre: String?): List<Annonce> = 
     }
 }
 
-/** « Tout », « Alertes » si une alerte est suivie, puis une puce par mairie ou intercommunalité suivie. La rangée défile de côté. */
+/**
+ * « Tout », « Alertes » si une alerte est suivie, puis une puce par mairie ou intercommunalité suivie, et « + Commune ».
+ * Au-delà de [PUCES_DU_FIL] communes (lot 7, maquettes 76 à 78) : une seule puce « Commune », qui ouvre leur liste ;
+ * « Ajouter une commune » en est la dernière ligne.
+ */
 @Composable
 private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) -> Unit, onAjouter: () -> Unit) {
     val autres = suivies.filter { it.genre != Genre.ALERTE }
+    val uneSeulePuce = puceCommuneAuFil(suivies)
+    var listeOuverte by rememberSaveable { mutableStateOf(false) }
+    if (uneSeulePuce && listeOuverte) {
+        ListeCommunes(
+            autres, communeChoisie(filtre, autres), onChoisir = { onFiltre(it?.id); listeOuverte = false }, onFermer = { listeOuverte = false },
+            onAjouter = { listeOuverte = false; onAjouter() },
+        )
+    }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -294,11 +384,15 @@ private fun Puces(suivies: List<Source>, filtre: String?, onFiltre: (String?) ->
         if (suivies.any { it.genre == Genre.ALERTE }) {
             item { Puce(stringResource(R.string.filtre_alertes), Icones.Alerte, filtre == FILTRE_ALERTES) { onFiltre(FILTRE_ALERTES) } }
         }
-        items(autres, key = { it.id }) { s ->
-            Puce(s.nomCourt.texte(), Icones.pour(s), filtre == s.id) { onFiltre(s.id) }
+        if (uneSeulePuce) {
+            item { PuceCommune(communeChoisie(filtre, autres)) { listeOuverte = true } }
+        } else {
+            items(autres, key = { it.id }) { s ->
+                Puce(s.nomCourt.texte(), Icones.pour(s), filtre == s.id) { onFiltre(s.id) }
+            }
+            // La dernière puce n'est pas un filtre : elle ouvre « Communes et alertes » (maquette 65).
+            item { PuceAjouter(onAjouter) }
         }
-        // La dernière puce n'est pas un filtre : elle ouvre « Communes et alertes » (maquette 65).
-        item { PuceAjouter(onAjouter) }
     }
 }
 

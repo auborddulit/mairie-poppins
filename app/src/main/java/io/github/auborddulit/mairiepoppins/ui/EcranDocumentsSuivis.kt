@@ -60,6 +60,12 @@ import io.github.auborddulit.mairiepoppins.flux.Rubriques
 import io.github.auborddulit.mairiepoppins.flux.Source
 import java.time.Month
 import java.time.format.TextStyle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.draw.clip
 
 /**
  * Un document, avec la source qui l'a publié, son type (null : sous « Tous » seulement) et sa date : celle de la séance
@@ -120,11 +126,20 @@ fun EcranDocumentsSuivis(reglages: Reglages, onReglages: () -> Unit, modele: Acc
     SuiviPdf(modele.pdf, bandeau, onNavigateur = ouvrir::lien)
     var recherche by rememberSaveable { mutableStateOf("") }
     var typeChoisi by rememberSaveable { mutableStateOf<String?>(null) }
+    var commune by rememberSaveable { mutableStateOf<String?>(null) }
+    var listeOuverte by rememberSaveable { mutableStateOf(false) }
     val type = typeChoisi?.let { n -> Rubrique.entries.firstOrNull { it.name == n } }
-    val tous = documentsSuivis(etat.memoire, reglages.sourcesSuivies())
-    val trouves = chercher(tous, type, recherche)
     val l = langue()
     val visite = reglages.visiteDocuments
+    // Avec 20 communes, il y a plus de 2 000 documents : rien n'est recalculé à chaque lettre tapée, sauf la recherche.
+    val suivies = reglages.sourcesSuivies()
+    val tous = remember(etat.memoire, suivies) { documentsSuivis(etat.memoire, suivies) }
+    val proposees = remember(tous, suivies) { communesAyant(suivies, tous.map { it.source.id }) }
+    val choisie = communeChoisie(commune, proposees)
+    val trouves = remember(tous, type, recherche, choisie) { chercher(tous.filter { choisie == null || it.source.id == choisie.id }, type, recherche) }
+    val (nouveaux, ranges) = remember(trouves, visite, recherche) { enTeteEtParAnnee(trouves, visite, recherche) }
+    val groupes = listOfNotNull((stringResource(R.string.documents_nouveaux, nouveaux.size) to nouveaux).takeIf { nouveaux.isNotEmpty() }) +
+        ranges.map { (annee, liste) -> (annee?.toString() ?: stringResource(R.string.documents_sans_date)) to liste }
 
     Box(Modifier.fillMaxSize().hautDOnglet()) {
         Column(Modifier.fillMaxSize()) {
@@ -139,44 +154,62 @@ fun EcranDocumentsSuivis(reglages: Reglages, onReglages: () -> Unit, modele: Acc
                 items(TYPES_DE_DOCUMENTS) { r -> Puce(stringResource(nomDeType(r)), null, type == r) { typeChoisi = r.name } }
             }
             PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-                BandeauHorsLigne(etat, modele::verifier)
-                when {
-                    tous.isEmpty() -> Text(
-                        stringResource(R.string.documents_onglet_aucun), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 24.dp),
-                    )
-                    trouves.isEmpty() -> AucunResultat(recherche, type)
-                    else -> {
-                        Aide(compte(trouves.size, type, recherche), Modifier.padding(start = 10.dp, top = 12.dp))
-                        val (nouveaux, ranges) = enTeteEtParAnnee(trouves, visite, recherche)
-                        val groupes = listOfNotNull((stringResource(R.string.documents_nouveaux, nouveaux.size) to nouveaux).takeIf { nouveaux.isNotEmpty() }) +
-                            ranges.map { (annee, liste) -> (annee?.toString() ?: stringResource(R.string.documents_sans_date)) to liste }
-                        groupes.forEach { (titre, liste) ->
-                            TitreSection(titre)
-                            Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
-                                liste.forEachIndexed { i, d ->
-                                    if (i > 0) Separateur()
-                                    val nom = d.source.nomCourt.texte()
-                                    val jour = d.dateDuTitre?.takeIf { it.jour != null && it.mois != null }?.let { t ->
-                                        stringResource(R.string.document_jour, t.jour!!, Month.of(t.mois!!).getDisplayName(TextStyle.SHORT, l))
-                                    }
-                                    LignePdf(
-                                        d.document.titre, if (jour != null) stringResource(R.string.document_detail, nom, jour) else nom,
-                                        pdfEnCours == d.document.adresse, pdfEnCours == null, nouveau = d.document.estNouveau(visite),
-                                    ) { modele.pdf.ouvrir(d.document.adresse) }
-                                }
+                // Une liste « paresseuse » : seules les lignes à l'écran sont dessinées (lot 7).
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+                    item { Column { BandeauHorsLigne(etat, modele::verifier) } }
+                    if (tous.isEmpty()) {
+                        item {
+                            Text(
+                                stringResource(R.string.documents_onglet_aucun), style = MaterialTheme.typography.bodyMedium, color = c.texteSecondaire,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 24.dp),
+                            )
+                        }
+                    } else {
+                        // Le nombre de documents, et à droite la puce « Commune » (maquettes 80 et 81) : elle reste
+                        // là même sans résultat, pour pouvoir revenir à « Toutes les communes ».
+                        item {
+                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Aide(if (trouves.isEmpty()) "" else compte(trouves.size, type, recherche), Modifier.weight(1f).padding(start = 10.dp))
+                                if (proposees.size > 1) PuceCommune(choisie) { listeOuverte = true }
                             }
                         }
-                        Aide(stringResource(R.string.pdf_au_toucher), Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp))
+                        if (trouves.isEmpty()) {
+                            item { AucunResultat(recherche, type) }
+                        } else {
+                            groupes.forEach { (titre, liste) ->
+                                item { TitreSection(titre) }
+                                itemsIndexed(liste) { i, d ->
+                                    Column(Modifier.fillMaxWidth().clip(formeDeLigne(i, liste.size)).background(c.carte)) {
+                                        if (i > 0) Separateur()
+                                        val nom = d.source.nomCourt.texte()
+                                        val jour = d.dateDuTitre?.takeIf { it.jour != null && it.mois != null }?.let { t ->
+                                            stringResource(R.string.document_jour, t.jour!!, Month.of(t.mois!!).getDisplayName(TextStyle.SHORT, l))
+                                        }
+                                        LignePdf(
+                                            d.document.titre, if (jour != null) stringResource(R.string.document_detail, nom, jour) else nom,
+                                            pdfEnCours == d.document.adresse, pdfEnCours == null, nouveau = d.document.estNouveau(visite),
+                                        ) { modele.pdf.ouvrir(d.document.adresse) }
+                                    }
+                                }
+                            }
+                            item { Aide(stringResource(R.string.pdf_au_toucher), Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp)) }
+                        }
                     }
                 }
-                Spacer(Modifier.height(24.dp))
             }
-            }
+        }
+        if (listeOuverte) {
+            ListeCommunes(proposees, choisie, onChoisir = { commune = it?.id; listeOuverte = false }, onFermer = { listeOuverte = false })
         }
         SnackbarHost(bandeau, Modifier.align(Alignment.BottomCenter).padding(16.dp))
     }
+}
+
+/** Le coin d'une ligne dans un groupe dessiné ligne par ligne : arrondi en haut de la première, en bas de la dernière. */
+internal fun formeDeLigne(rang: Int, nombre: Int): RoundedCornerShape {
+    val haut = if (rang == 0) 16.dp else 0.dp
+    val bas = if (rang == nombre - 1) 16.dp else 0.dp
+    return RoundedCornerShape(topStart = haut, topEnd = haut, bottomEnd = bas, bottomStart = bas)
 }
 
 private fun nomDeType(r: Rubrique): Int = when (r) {
