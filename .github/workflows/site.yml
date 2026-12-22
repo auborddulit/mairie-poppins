@@ -1,0 +1,58 @@
+# La version web (dossier web/, cahier des charges § 3 bis).
+# - Demande de fusion : les essais, dans le Chrome de la machine de GitHub.
+# - Fusion dans main : les essais, puis la publication par GitHub Pages (https://auborddulit.github.io/mairie-poppins/).
+# Réglage du dépôt nécessaire, une seule fois : Settings → Pages → Source : GitHub Actions.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "essais-web/**", ".github/workflows/site.yml"]
+  pull_request:
+    paths: ["web/**", "essais-web/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  essais:
+    name: Essais du site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Playwright, pour piloter le Chrome déjà installé
+        run: npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
+      - run: node --test --test-reporter=spec essais-web/site.test.js
+        env:
+          NAVIGATEUR: chrome
+
+  publication:
+    name: Publication
+    needs: essais
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: web
+      - id: pages
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
