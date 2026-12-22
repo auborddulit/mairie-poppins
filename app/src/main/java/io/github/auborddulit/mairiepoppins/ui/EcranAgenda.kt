@@ -71,6 +71,7 @@ import java.time.format.TextStyle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.sizeIn
 
 /** Le haut d'un onglet (Agenda, Documents) : sous la barre d'état, sans le bas, que la barre d'onglets prend. */
 internal fun Modifier.hautDOnglet(): Modifier = statusBarsPadding().displayCutoutPadding()
@@ -99,7 +100,7 @@ internal fun BandeauHorsLigne(etat: EtatAccueil, onReessayer: () -> Unit) {
     Spacer(Modifier.height(12.dp))
     Bandeau(
         Icones.HorsLigne, stringResource(R.string.pas_de_connexion),
-        etat.memoire.derniereVerification?.let { annoncesDeLaVerification(it, maintenant) }, onReessayer = onReessayer,
+        etat.memoire.derniereVerification?.let { annoncesDeLaVerification(it, maintenant) }, onReessayer = onReessayer, annonce = true,
     )
 }
 
@@ -231,7 +232,8 @@ internal fun PaveJour(jour: LocalDate) {
     val c = Kit.couleurs
     val l = langue()
     Column(
-        Modifier.size(width = 44.dp, height = 48.dp).clip(RoundedCornerShape(10.dp)).background(c.accentDoux),
+        // Une taille minimale, pas une taille fixe : avec de grands textes, le pavé grandit au lieu de couper (lot 8).
+        Modifier.sizeIn(minWidth = 44.dp, minHeight = 48.dp).clip(RoundedCornerShape(10.dp)).background(c.accentDoux).padding(horizontal = 6.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Text(jour.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = c.texteAccentDoux)
@@ -255,8 +257,12 @@ private fun LigneEvenement(e: Evenement, onClick: () -> Unit) {
             Text(detailEvenement(e), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
         }
         Spacer(Modifier.width(8.dp))
-        if (!e.annonce.lue) Pastille(stringResource(R.string.nouveau))
-        else Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue)
+        // « Nouveau » ne remplace plus le chevron (maquette 86) : toutes les lignes ont l'air de se toucher.
+        if (!e.annonce.lue) {
+            Pastille(stringResource(R.string.nouveau))
+            Spacer(Modifier.width(4.dp))
+        }
+        Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue)
     }
 }
 

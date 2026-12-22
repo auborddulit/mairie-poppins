@@ -82,6 +82,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import io.github.auborddulit.kit.KitIcones
 
 /**
  * Écran Annonce (maquettes 16 à 21, 70, 71 et 75) : la source et la date, le titre, pour un événement son jour et
@@ -97,6 +98,7 @@ fun EcranAnnonce(
     val modele: AnnonceModele = viewModel(key = "annonce:$id") { AnnonceModele(appli, id) }
     val etat by modele.etat.collectAsState()
     val pdfEnCours by modele.pdf.enCours.collectAsState()
+    val pdfGardes by modele.pdf.gardes.collectAsState()
     val c = Kit.couleurs
     val contexte = LocalContext.current
     val liens = LocalUriHandler.current
@@ -166,7 +168,7 @@ fun EcranAnnonce(
                 val adresseImage = a.image
                 if (adresseImage != null) GrandeImage(modele.vignettes.fichier(adresseImage)) { onImage(adresseImage) }
                 Corps(a, source, etat.page, onReessayer = modele::lirePage, onLien = ::ouvrirLien)
-                if (a.pdfs.isNotEmpty()) PiecesJointes(a.pdfs, pdfEnCours, modele.pdf::ouvrir)
+                if (a.pdfs.isNotEmpty()) PiecesJointes(a.pdfs, pdfEnCours, modele.pdf::ouvrir) { modele.pdf.estGarde(it, pdfGardes) }
                 if (a.lien.isNotEmpty() && !grosBouton) LienVersLeSite(site(a.lien)) { ouvrirLien(a.lien) }
                 Spacer(Modifier.height(24.dp))
             }
@@ -181,6 +183,9 @@ fun EcranAnnonce(
     }
 }
 
+/** La taille du texte d'une annonce : 16, pour une lecture longue (lot 8 ; 15,5 avant). Elle suit le réglage du téléphone. */
+internal const val TAILLE_DU_TEXTE = 16
+
 @Composable
 private fun Tete(a: Annonce, source: Source?, onSource: (String) -> Unit) {
     val c = Kit.couleurs
@@ -189,14 +194,18 @@ private fun Tete(a: Annonce, source: Source?, onSource: (String) -> Unit) {
     val versSource = if (source != null) {
         Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = stringResource(R.string.ouvrir_source)) { onSource(source.id) }
     } else Modifier
-    Row(versSource.padding(vertical = 4.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    // 48 de haut au moins pour le doigt ; le chevron dit que la ligne s'ouvre (maquette 85).
+    Row(versSource.heightIn(min = 48.dp).padding(vertical = 4.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (source != null) {
             RondSource(source)
             Spacer(Modifier.width(10.dp))
         }
         Column {
             if (source != null) {
-                Text(source.nom.texte(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(source.nom.texte(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
+                    Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue, modifier = Modifier.padding(start = 2.dp).size(18.dp))
+                }
             }
             Text(dateLongue(a.date, System.currentTimeMillis()), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
         }
@@ -319,7 +328,7 @@ private fun TexteParagraphe(p: Paragraphe, onLien: (String) -> Unit) {
             }
         }
     }
-    val corps = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp, lineHeight = 23.sp, color = c.texte)
+    val corps = MaterialTheme.typography.bodyLarge.copy(fontSize = TAILLE_DU_TEXTE.sp, lineHeight = 24.sp, color = c.texte)
     if (p.puce) {
         Row {
             Text("•", style = corps, modifier = Modifier.width(18.dp))
@@ -331,13 +340,13 @@ private fun TexteParagraphe(p: Paragraphe, onLien: (String) -> Unit) {
 }
 
 @Composable
-private fun PiecesJointes(pdfs: List<String>, enCours: String?, onOuvrir: (String) -> Unit) {
+private fun PiecesJointes(pdfs: List<String>, enCours: String?, onOuvrir: (String) -> Unit, estGarde: (String) -> Boolean) {
     Spacer(Modifier.height(8.dp))
     TitreSection(stringResource(if (pdfs.size == 1) R.string.piece_jointe else R.string.pieces_jointes))
     Carte(interieur = androidx.compose.foundation.layout.PaddingValues(0.dp), espacement = 0.dp) {
         pdfs.forEachIndexed { i, adresse ->
             if (i > 0) Separateur()
-            LignePdf(stringResource(R.string.pdf_nom, Pdfs.nom(adresse)), null, enCours == adresse, enCours == null) { onOuvrir(adresse) }
+            LignePdf(stringResource(R.string.pdf_nom, Pdfs.nom(adresse)), null, enCours == adresse, enCours == null, garde = estGarde(adresse)) { onOuvrir(adresse) }
         }
     }
 }

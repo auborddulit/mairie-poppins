@@ -22,6 +22,11 @@ import io.github.auborddulit.mairiepoppins.flux.sitesDesSources
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import io.github.auborddulit.kit.Kit
 
 /** Les écrans de l'appli. */
 enum class Ecran { ACCUEIL, ANNONCE, REGLAGES, A_PROPOS, QUOI_DE_NEUF, SOURCE, DOCUMENTS, ADRESSE_FLUX, SOURCES, EVENEMENTS_PASSES, IMAGE }
@@ -104,43 +109,48 @@ fun Appli(reglages: Reglages, pagesAOuvrir: MutableStateFlow<List<Page>?> = Muta
         LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { catalogue.mettreAJour() } } }
 
         val haut = pile.last()
-        etats.SaveableStateProvider(haut.cleDEtat(pile.lastIndex)) {
-            when (haut.ecran) {
-                Ecran.ACCUEIL -> EcranPrincipal(
-                    reglages, onglet, onOnglet = ::allerA,
-                    onReglages = { ouvrir(Ecran.REGLAGES) },
-                    onAnnonce = { id -> ouvrir(Page(Ecran.ANNONCE, id)) },
-                    onPasses = { ouvrir(Ecran.EVENEMENTS_PASSES) },
-                    onSources = { ouvrir(Ecran.SOURCES) },
-                    onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
-                )
-                Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
-                Ecran.ANNONCE -> EcranAnnonce(
-                    id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) }, onFil = ::revenirAuFil,
-                    onImage = { ouvrir(Page(Ecran.IMAGE, it)) },
-                )
-                // La clé est l'adresse de l'image de l'annonce.
-                Ecran.IMAGE -> EcranImage(adresse = haut.cle.orEmpty(), onRetour = ::retour)
-                Ecran.REGLAGES -> EcranReglages(
-                    reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSources = { ouvrir(Ecran.SOURCES) },
-                )
-                Ecran.SOURCES -> EcranSources(reglages, onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) })
-                Ecran.SOURCE -> EcranSource(
-                    id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour,
-                    onDocuments = { ouvrir(Page(Ecran.DOCUMENTS, haut.cle)) },
-                    onAdresseFlux = { ouvrir(Page(Ecran.ADRESSE_FLUX, haut.cle)) },
-                    onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) },
-                )
-                Ecran.DOCUMENTS -> EcranDocuments(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
-                Ecran.ADRESSE_FLUX -> EcranAdresseFlux(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
-                Ecran.A_PROPOS -> EcranAPropos(
-                    sitesDesSources = sitesDesSources(
-                        reglages.sourcesAVerifier().flatMap { listOfNotNull(reglages.adresseFlux(it)) + it.autresFlux + it.adressesDocuments } +
-                            Adresses.CATALOGUE,
-                    ),
-                    onRetour = ::retour, onQuoiDeNeuf = { ouvrir(Ecran.QUOI_DE_NEUF) },
-                )
-                Ecran.QUOI_DE_NEUF -> EcranQuoiDeNeuf(onRetour = ::retour)
+        val cleDuHaut = haut.cleDEtat(pile.lastIndex)
+        Box(Modifier.fillMaxSize().background(Kit.couleurs.fond)) {
+            Fondu(cleDuHaut) {
+                etats.SaveableStateProvider(cleDuHaut) {
+                    when (haut.ecran) {
+                        Ecran.ACCUEIL -> EcranPrincipal(
+                            reglages, onglet, onOnglet = ::allerA,
+                            onReglages = { ouvrir(Ecran.REGLAGES) },
+                            onAnnonce = { id -> ouvrir(Page(Ecran.ANNONCE, id)) },
+                            onPasses = { ouvrir(Ecran.EVENEMENTS_PASSES) },
+                            onSources = { ouvrir(Ecran.SOURCES) },
+                            onSource = { ouvrir(Page(Ecran.SOURCE, it)) },
+                        )
+                        Ecran.EVENEMENTS_PASSES -> EcranEvenementsPasses(reglages, onRetour = ::retour, onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) })
+                        Ecran.ANNONCE -> EcranAnnonce(
+                            id = haut.cle.orEmpty(), onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) }, onFil = ::revenirAuFil,
+                            onImage = { ouvrir(Page(Ecran.IMAGE, it)) },
+                        )
+                        // La clé est l'adresse de l'image de l'annonce.
+                        Ecran.IMAGE -> EcranImage(adresse = haut.cle.orEmpty(), onRetour = ::retour)
+                        Ecran.REGLAGES -> EcranReglages(
+                            reglages, onRetour = ::retour, onAPropos = { ouvrir(Ecran.A_PROPOS) }, onSources = { ouvrir(Ecran.SOURCES) },
+                        )
+                        Ecran.SOURCES -> EcranSources(reglages, onRetour = ::retour, onSource = { ouvrir(Page(Ecran.SOURCE, it)) })
+                        Ecran.SOURCE -> EcranSource(
+                            id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour,
+                            onDocuments = { ouvrir(Page(Ecran.DOCUMENTS, haut.cle)) },
+                            onAdresseFlux = { ouvrir(Page(Ecran.ADRESSE_FLUX, haut.cle)) },
+                            onAnnonce = { ouvrir(Page(Ecran.ANNONCE, it)) },
+                        )
+                        Ecran.DOCUMENTS -> EcranDocuments(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
+                        Ecran.ADRESSE_FLUX -> EcranAdresseFlux(id = haut.cle.orEmpty(), reglages = reglages, onRetour = ::retour)
+                        Ecran.A_PROPOS -> EcranAPropos(
+                            sitesDesSources = sitesDesSources(
+                                reglages.sourcesAVerifier().flatMap { listOfNotNull(reglages.adresseFlux(it)) + it.autresFlux + it.adressesDocuments } +
+                                    Adresses.CATALOGUE,
+                            ),
+                            onRetour = ::retour, onQuoiDeNeuf = { ouvrir(Ecran.QUOI_DE_NEUF) },
+                        )
+                        Ecran.QUOI_DE_NEUF -> EcranQuoiDeNeuf(onRetour = ::retour)
+                    }
+                }
             }
         }
     }
