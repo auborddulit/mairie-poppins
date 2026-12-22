@@ -37,3 +37,20 @@ val AlerteFeux.niveauDAlerte: Niveau
             else -> Niveau.JAUNE
         }
     }
+
+/**
+ * Le niveau que porte l'annonce d'une alerte, lu dans son identifiant ; null pour une annonce ordinaire, pour le vert
+ * (fin d'une vigilance) et pour ce qui ne se lit pas. Sert à choisir la force de la notification.
+ */
+fun niveauDe(source: Source, annonce: Annonce): Niveau? = when (source.alerte) {
+    TypeAlerte.METEO -> Meteo.lire(annonce)?.couleur?.niveau
+    TypeAlerte.FEUX -> Feux.lire(annonce)?.niveauDAlerte
+    TypeAlerte.CRUES -> Crues.couleur(annonce)?.niveau
+    null -> null
+}
+
+/**
+ * Cette annonce mérite une notification forte (elle s'affiche en haut de l'écran) : une alerte orange ou rouge,
+ * le même seuil que le bord coloré de la carte « Alertes en cours ». Le jaune et la fin d'une vigilance restent discrets.
+ */
+fun notificationForte(source: Source, annonce: Annonce): Boolean = niveauDe(source, annonce)?.fort == true

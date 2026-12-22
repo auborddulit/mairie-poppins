@@ -75,6 +75,9 @@ import java.time.format.TextStyle
 import kotlinx.coroutines.launch
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import io.github.auborddulit.mairiepoppins.notif.Notifications
 
 /** Combien de documents l'écran d'une source montre avant « Voir les N documents ». */
 private const val DOCUMENTS_EN_TETE = 3
@@ -118,6 +121,9 @@ fun EcranSource(
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 // « Suivre » d'abord, les notifications en option (lot 4) : en haut, pas tout en bas de l'écran.
                 RangeeSuivi(source, reglages)
+                if (alerte && reglages.notifiee(source)) {
+                    NotificationForte { ouvrir.dire(Notifications.reglerLeCanalFort(appli, source)) }
+                }
                 if (alerte) {
                     // Crues (maquettes 36 et 37) et feux (39 et 40) : ni fiche dans l'annuaire ni documents.
                     // Rien tant que la mémoire n'est pas lue : sinon « Inconnu » passerait à l'écran un instant.
@@ -347,6 +353,11 @@ class OuvreurDeLiens(
         if (!ouvrirAdresse(adresse)) direImpossible()
     }
 
+    /** Dit « impossible » si ce qu'on vient de tenter (ouvrir un réglage du téléphone) n'a pas [reussi]. */
+    fun dire(reussi: Boolean) {
+        if (!reussi) direImpossible()
+    }
+
     fun telephone(numero: String) = lancer(Intent(Intent.ACTION_DIAL, ("tel:" + numero.filter { it.isDigit() || it == '+' }).toUri()))
 
     fun courriel(adresse: String) = lancer(Intent(Intent.ACTION_SENDTO, "mailto:$adresse".toUri()))
@@ -381,6 +392,24 @@ internal fun rememberOuvreurDeLiens(bandeau: SnackbarHostState): OuvreurDeLiens 
             ouvrirAdresse = { a -> runCatching { liens.openUri(a) }.isSuccess },
             direImpossible = { portee.launch { bandeau.showSnackbar(texte) } },
         )
+    }
+}
+
+/**
+ * Sous « Notifications », sur l'écran d'une alerte (maquette 90) : l'orange et le rouge s'affichent en haut de l'écran,
+ * et un lien ouvre ce réglage dans le téléphone.
+ */
+@Composable
+private fun NotificationForte(onRegler: () -> Unit) {
+    val c = Kit.couleurs
+    Aide(stringResource(R.string.alerte_forte), Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp))
+    Row(
+        Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onRegler).heightIn(min = 48.dp).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.regler_dans_telephone), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.accent)
+        Spacer(Modifier.width(6.dp))
+        Icon(Icones.Externe, contentDescription = null, tint = c.accent, modifier = Modifier.size(18.dp))
     }
 }
 

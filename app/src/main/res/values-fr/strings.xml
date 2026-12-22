@@ -287,6 +287,9 @@
     <string name="me_prevenir_pour_coupee">Notifications coupées\u00A0: pour les remettre, touche «\u00A0Sans notifications\u00A0», en haut de l\'écran.</string>
     <string name="notifications_coupees_pour">Notifications coupées pour %1$s.</string>
     <string name="allumer">Allumer</string>
+    <string name="alerte_forte">Orange ou rouge\u00A0: la notification s\'affiche en haut de l\'écran.</string>
+    <string name="regler_dans_telephone">Régler dans le téléphone</string>
+    <string name="canal_fort">%1$s · orange et rouge</string>
     <string name="rubrique_annonces">Les annonces</string>
     <string name="rubrique_annonces_detail">coupures, travaux, fermetures, avis</string>
     <string name="rubrique_agenda">L\'agenda</string>

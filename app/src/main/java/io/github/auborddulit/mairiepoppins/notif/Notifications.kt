@@ -20,10 +20,15 @@ import io.github.auborddulit.mairiepoppins.flux.Rubrique
 import io.github.auborddulit.mairiepoppins.flux.Rubriques
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
+import android.provider.Settings
+import io.github.auborddulit.mairiepoppins.flux.Genre
+import io.github.auborddulit.mairiepoppins.flux.notificationForte
 
 /**
  * Les notifications : un canal Android par source (réglable aussi dans les réglages du téléphone),
  * une notification par nouvelle annonce ou nouveau document, rangées sous le nom de leur source.
+ * Une alerte a un second canal, fort, pour l'orange et le rouge (choix du 22 décembre 2026) : Android ne laisse pas
+ * une appli renforcer un canal déjà créé, et le premier garde ainsi les réglages faits dans le téléphone.
  */
 object Notifications {
     /** L'identifiant de l'annonce à ouvrir, dans l'intention qui ouvre l'appli. */
@@ -34,6 +39,12 @@ object Notifications {
     private const val NUMERO = 1
 
     fun canal(source: Source) = "source-" + source.id
+
+    /** Le canal fort d'une alerte : ses notifications s'affichent en haut de l'écran (maquette 91). */
+    fun canalFort(source: Source) = canal(source) + "-fort"
+
+    /** Le canal d'une notification : le fort pour une alerte orange ou rouge, sinon celui de la source. */
+    fun canalDe(source: Source, fort: Boolean) = if (fort && source.genre == Genre.ALERTE) canalFort(source) else canal(source)
     private fun groupe(source: Source) = "groupe-" + source.id
     private fun resume(source: Source) = "resume-" + source.id
 
@@ -44,8 +55,27 @@ object Notifications {
     fun creerCanaux(contexte: Context, sources: Collection<Source>) {
         val nm = contexte.getSystemService(NotificationManager::class.java) ?: return
         sources.forEach { s ->
-            nm.createNotificationChannel(NotificationChannel(canal(s), s.nom.texte(contexte.resources), NotificationManager.IMPORTANCE_DEFAULT))
+            val nom = s.nom.texte(contexte.resources)
+            nm.createNotificationChannel(NotificationChannel(canal(s), nom, NotificationManager.IMPORTANCE_DEFAULT))
+            if (s.genre == Genre.ALERTE) {
+                nm.createNotificationChannel(
+                    NotificationChannel(canalFort(s), contexte.getString(R.string.canal_fort, nom), NotificationManager.IMPORTANCE_HIGH),
+                )
+            }
         }
+    }
+
+    /**
+     * Ouvre, dans les réglages du téléphone, le canal fort de cette alerte (son, affichage en haut de l'écran) ;
+     * false si le téléphone n'a pas cet écran.
+     */
+    fun reglerLeCanalFort(contexte: Context, source: Source): Boolean {
+        creerCanaux(contexte, listOf(source))
+        val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, contexte.packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, canalFort(source))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching { contexte.startActivity(intent) }.isSuccess
     }
 
     /** Le téléphone laisse l'appli envoyer des notifications (permission accordée, pas coupées dans ses réglages). */
@@ -55,7 +85,10 @@ object Notifications {
     val permissionADemander: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     /** Ce qu'une notification montre : une annonce, ou un document publié. */
-    private class Message(val tag: String, val source: Source, val rubrique: Rubrique, val titre: String, val quand: Long, val toucher: PendingIntent)
+    private class Message(
+        val tag: String, val source: Source, val rubrique: Rubrique, val titre: String, val quand: Long, val toucher: PendingIntent,
+        val fort: Boolean = false,
+    )
 
     /** L'étiquette de la notification d'un document (celle d'une annonce est son identifiant). */
     fun etiquetteDocument(document: Document) = "document:" + document.adresse
@@ -72,7 +105,7 @@ object Notifications {
         ) return
         val messages = annonces.mapNotNull { a ->
             val s = Sources.parId(a.source) ?: return@mapNotNull null
-            Message(a.id, s, Rubriques.annonce(s, a), a.titre, a.vueLe, ouvrir(contexte, a.id))
+            Message(a.id, s, Rubriques.annonce(s, a), a.titre, a.vueLe, ouvrir(contexte, a.id), fort = notificationForte(s, a))
         } + documents.map { (s, d) ->
             Message(etiquetteDocument(d), s, Rubriques.document(s, d), d.titre, d.date, ouvrirDocuments(contexte, s))
         }
@@ -84,8 +117,9 @@ object Notifications {
             val total = actives(contexte, source, sauf = liste.map { it.tag }.toSet()) + liste.size
             liste.forEach { m ->
                 val titre = if (source.rubriques.size > 1) contexte.getString(titreRubrique(m.rubrique)) else nom
-                val n = NotificationCompat.Builder(contexte, canal(source))
+                val n = NotificationCompat.Builder(contexte, canalDe(source, m.fort))
                     .setSmallIcon(R.drawable.ic_trait)
+                    .setPriority(if (m.fort) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
                     .setContentTitle(titre)
                     .setContentText(m.titre)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(m.titre))
