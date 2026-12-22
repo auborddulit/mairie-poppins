@@ -130,6 +130,16 @@
     <string name="avance">Advanced</string>
     <string name="puce_commune">Commune</string>
     <string name="ajouter_commune">Add a commune or an alert</string>
+    <string name="ajouter_une_commune">Add a commune</string>
+    <string name="filtrer_commune">Filter by commune</string>
+    <string name="voir_seulement">Show only</string>
+    <string name="toutes_les_communes">All communes</string>
+    <plurals name="sites_muets">
+        <item quantity="one">%d website is not responding</item>
+        <item quantity="other">%d websites are not responding</item>
+    </plurals>
+    <string name="voir_lesquels">See which ones</string>
+    <string name="replier">Collapse</string>
     <string name="adresse_flux">Feed address</string>
     <string name="ouvrir_source">Open its page</string>
     <string name="adresse_flux_aide">An RSS or Atom feed. The app reads it to test it before saving the address.</string>

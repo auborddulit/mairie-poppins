@@ -1643,6 +1643,192 @@ def fil_puce_commune(th):
     return s
 
 
+# ------------------------------------------------------------------ Lot 7 : tenir à 20 communes
+BAS = '<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>'
+HAUT = '<path d="M6.5 14.5l5.5-5.5 5.5 5.5"/>'
+
+
+def puce_simple(s, x, y, nom, ic=None, choisie=False):
+    c = s.c
+    w = len(nom) * 8 + (40 if ic or choisie else 28) + 6
+    if choisie:
+        s.rect(x, y, w, 34, 10, c.soft)
+        s.add(f'<path d="M{x + 14} {y + 17.5}l4 4 8-8" fill="none" stroke="{c.softText}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
+        s.add(t(x + 32, y + 22, nom, 14, c.softText, 500))
+    else:
+        s.rect(x + 0.5, y + 0.5, w - 1, 33, 10, None, c.faded, 1)
+        if ic:
+            dessin(s, ic, x + 10, y + 8, c.text, 18, 1.6)
+        s.add(t(x + (34 if ic else 14), y + 22, nom, 14, c.text))
+    return w
+
+
+def puce_commune(s, x, y, choix=None, droite=False):
+    """La puce « Commune » : un toucher ouvre la liste de tes communes ; le choix s'écrit dans la puce.
+    [droite] : [x] est son bord droit."""
+    c = s.c
+    nom = choix or "Commune"
+    w = len(nom) * 8.4 + 72
+    if droite:
+        x -= w
+    if choix:
+        s.rect(x, y, w, 34, 10, c.soft); coul = c.softText
+    else:
+        s.rect(x + 0.5, y + 0.5, w - 1, 33, 10, None, c.faded, 1); coul = c.text
+    dessin(s, MAIRIE, x + 10, y + 8, coul, 18, 1.6)
+    s.add(t(x + 34, y + 22, nom, 14, coul, 500 if choix else 400))
+    dessin(s, BAS, x + w - 28, y + 8, coul, 18, 1.8)
+    return w
+
+
+def puces_beaucoup(s, y, choix=None):
+    """Le Fil quand on suit plus de 4 communes : « Tout · Alertes · Commune ▾ ». « Ajouter une commune » passe au
+    bas de la liste que la puce ouvre (deux puces « Commune » côte à côte se confondraient)."""
+    c = s.c
+    x = 16
+    x += puce_simple(s, x, y, "Tout", choisie=choix is None) + 8
+    x += puce_simple(s, x, y, "Alertes", ALERTE) + 8
+    puce_commune(s, x, y, choix)
+
+
+def pied_fil(s, heure="12 h"):
+    c = s.c
+    s.rect(0, 800, W, 12, 0, c.bg)
+
+
+def fil_beaucoup(th, choix=None):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces_beaucoup(s, 118, choix)
+    y = 168
+    if choix:
+        y = carte(s, y, "Mairie de Prades", "Aujourd'hui, 9 h 40", ["Marché de Noël : rues fermées", "samedi 19 décembre"],
+                  ["Stationnement interdit place de la", "République dès 6 h."], nouveau=True)
+        y = carte(s, y, "Mairie de Prades", "16 déc.", ["Inscriptions au repas des aînés"], ["Jusqu'au 5 janvier, à l'accueil de la mairie."])
+        y = carte(s, y, "Mairie de Prades", "12 déc.", ["Travaux avenue du Général-de-Gaulle"], ["Circulation alternée du 4 au 15 janvier."])
+    else:
+        y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 11 h 20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+                  ["Travaux sur le réseau, route du Col."], nouveau=True)
+        y = carte(s, y, "Mairie de Prades", "Aujourd'hui, 9 h 40", ["Marché de Noël : rues fermées", "samedi 19 décembre"], nouveau=True)
+        y = carte(s, y, "Mairie de Vernet-les-Bains", "Hier", ["Thermes : reprise des cures", "le 1er février"])
+        y = carte(s, y, "Mairie de Taurinya", "16 déc.", ["Ramassage des encombrants", "lundi 4 janvier"])
+    pied_fil(s)
+    onglets(s, 0)
+    return s
+
+
+SUIVIES_BEAUCOUP = [("Catllar", MAIRIE), ("Codalet", MAIRIE), ("Conflent Canigó", MONTAGNE), ("Fillols", MAIRIE), ("Prades", MAIRIE),
+            ("Ria-Sirach", MAIRIE), ("Taurinya", MAIRIE), ("Vernet-les-Bains", MAIRIE)]
+
+
+def choix_commune(th):
+    """La liste ouverte par la puce « Commune » : « Toutes les communes », puis celles que tu suis, par ordre alphabétique."""
+    s = fil_beaucoup(th); c = s.c
+    s.add(f'<rect width="{W}" height="{H}" fill="#000000" fill-opacity="0.32"/>')
+    haut = 262
+    s.rect(0, haut, W, H - haut + 28, 28, c.card)
+    s.rect(190, haut + 12, 32, 4, 2, c.faded)
+    s.add(t(24, haut + 52, "Voir seulement", 17, c.text, 500))
+    y = haut + 72
+    lignes = [("Toutes les communes", None)] + SUIVIES_BEAUCOUP
+    for i, (nom, ic) in enumerate(lignes):
+        if ic:
+            dessin(s, ic, 24, y + 15, c.text, 22, 1.6)
+        s.add(t(60, y + 32, nom, 15.5, c.text, 500 if i == 0 else 400))
+        if i == 0:
+            dessin(s, COCHE, 364, y + 14, c.accent)
+        y += 54
+    s.sep(y + 2, 24, 364)
+    dessin(s, PLUS, 24, y + 21, c.accent, 22, 1.8)
+    s.add(t(60, y + 38, "Ajouter une commune", 15.5, c.accent, 500))
+    s.navpill()
+    return s
+
+
+def agenda_commune(th):
+    s = S(th); c = s.c
+    s.statusbar(); titre_onglet(s, "Agenda")
+    s.add(t(20, 118, "Les événements de tes communes, par date.", 13, c.muted))
+    puce_commune(s, 16, 134, "Prades")
+    y = groupes_evenements(s, 196, [
+        ("Cette semaine", [("19", "déc.", "Marché de Noël", "Samedi · Prades", True),
+                           ("20", "déc.", "Concert de l'Avent", "Dimanche · église Saint-Pierre, Prades", False)]),
+        ("Plus tard", [("9", "janv.", "Vœux de la municipalité", "Samedi · Prades", False),
+                       ("14", "janv.", "Conseil municipal", "Jeudi · Prades · conseil municipal", False)])])
+    lignes_carte(s, y - 14, [(HORLOGE, "Voir les événements passés", "ceux des 3 derniers mois", None, True)], 64)
+    onglets(s, 1)
+    return s
+
+
+def documents_commune(th, choix=None):
+    """L'onglet Documents avec la puce « Commune », à droite du nombre de documents : les puces des types restent toutes visibles."""
+    s = S(th); c = s.c
+    s.statusbar(); titre_onglet(s, "Documents")
+    champ_recherche(s, 112)
+    puces_types(s, 172, 0)
+    if choix:
+        s.add(t(26, 243, "64 documents", 12.5, c.muted))
+        puce_commune(s, 396, 222, choix, droite=True)
+        documents_annees(s, 286, [
+            ("2026", [("Conseil municipal du 10 déc. 2026", "Prades · 10 déc."),
+                      ("Arrêté de circulation, marché de Noël", "Prades · 8 déc."),
+                      ("Prades infos n° 48", "Prades"),
+                      ("Conseil municipal du 15 oct. 2026", "Prades · 15 oct."),
+                      ("Délibération : tarifs de la cantine", "Prades · 15 oct."),
+                      ("Arrêté de voirie, rue du Palais", "Prades · 2 oct.")])])
+    else:
+        s.add(t(26, 243, "412 documents", 12.5, c.muted))
+        puce_commune(s, 396, 222, None, droite=True)
+        documents_annees(s, 286, [
+            ("2026", [("Pv conseil du 15 décembre 2026", "Fillols · 15 déc."),
+                      ("Conseil municipal du 10 déc. 2026", "Prades · 10 déc."),
+                      ("Arrêté de circulation, marché de Noël", "Prades · 8 déc."),
+                      ("Bulletin municipal de décembre", "Vernet-les-Bains"),
+                      ("Délibérations du 3 décembre 2026", "Taurinya · 3 déc."),
+                      ("Programme des vacances de Noël", "Conflent Canigó · 12 déc.")])])
+    s.rect(0, 800, W, 12, 0, c.bg)
+    onglets(s, 2)
+    return s
+
+
+def bandeau_muets(s, y, ouvert=False):
+    """Un seul bandeau pour les sites qui ne répondent pas ; un toucher le déplie sur place."""
+    c = s.c
+    sites = [("Catllar", "Dernière mise à jour : hier à 18 h 04."),
+             ("Prades", "Dernière mise à jour : aujourd'hui à 8 h 02."),
+             ("Ria-Sirach", "Aucune annonce lue pour l'instant.")]
+    h = 68 + (22 + 46 * len(sites) if ouvert else 0)
+    s.rect(16, y, 380, h, 16, c.card)
+    dessin(s, ALERTE, 32, y + 22, c.text)
+    s.add(t(68, y + 30, "3 sites ne répondent pas", 14, c.text, 500))
+    s.add(t(68, y + 49, "Catllar, Prades, Ria-Sirach", 13, c.muted))
+    s.add(t(346, y + 39, "Réessayer", 14, c.accent, 500, "end"))
+    dessin(s, HAUT if ouvert else BAS, 358, y + 22, c.faded)
+    if ouvert:
+        s.sep(y + 68)
+        yy = y + 76
+        for nom, quand in sites:
+            s.add(t(68, yy + 20, nom, 14, c.text, 500))
+            s.add(t(68, yy + 38, quand, 12.5, c.muted))
+            yy += 46
+    return y + h + 12
+
+
+def fil_muets(th, ouvert=False):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces_beaucoup(s, 118)
+    y = bandeau_muets(s, 168, ouvert)
+    y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 11 h 20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+              ["Travaux sur le réseau, route du Col."], nouveau=True)
+    y = carte(s, y, "Mairie de Vernet-les-Bains", "Hier", ["Thermes : reprise des cures", "le 1er février"])
+    y = carte(s, y, "Mairie de Taurinya", "16 déc.", ["Ramassage des encombrants", "lundi 4 janvier"])
+    y = carte(s, y, "Mairie de Codalet", "15 déc.", ["Vœux du maire samedi 9 janvier"])
+    pied_fil(s)
+    onglets(s, 0)
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -1712,7 +1898,15 @@ def main():
               ("72-image-en-grand", image_en_grand),
               ("73-image-chargement", lambda th: image_en_grand(th, "chargement")),
               ("74-image-hors-ligne", lambda th: image_en_grand(th, "hors-ligne")),
-              ("75-annonce-texte-entier", lambda th: annonce_fillols(th, "entier"))]
+              ("75-annonce-texte-entier", lambda th: annonce_fillols(th, "entier")),
+              ("76-fil-puce-commune", fil_beaucoup),
+              ("77-choix-commune", choix_commune),
+              ("78-fil-une-commune", lambda th: fil_beaucoup(th, "Prades")),
+              ("79-agenda-commune", agenda_commune),
+              ("80-documents-puce-commune", documents_commune),
+              ("81-documents-une-commune", lambda th: documents_commune(th, "Prades")),
+              ("82-fil-sites-muets", fil_muets),
+              ("83-fil-sites-muets-deplie", lambda th: fil_muets(th, True))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

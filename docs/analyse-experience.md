@@ -304,7 +304,7 @@ Du plus rentable au plus lourd. Chaque lot est une étape (une branche, une dema
 | **4. Suivre en deux gestes** (fait le 22 décembre 2026 : « Suivre » allume les notifications ; le site de la commune est une ligne « Voir le site officiel ») | A2, B2, ordre de l'écran d'une commune (C), lien vers le site | oui | ton accord : revient sur le cahier |
 | **5. Du nouveau visible** (fait le 22 décembre 2026 : « Aussi cette semaine » retirée ; « Nouveau » sur un document s'efface à la visite suivante de l'onglet) | A6, A7 (⚙ et point sur les onglets), « Nouveau » sur les documents | oui | rien |
 | **6. L'affiche en grand, l'agenda complet** (fait le 22 décembre 2026 : l'heure ne vient que du flux, demande C à flux-conflent ; le gros bouton « Voir sur le site d'origine » de B3 est traité aussi) | B3 (zoom), B7 (heure, lieu, « Ajouter à mon agenda ») | oui | l'heure : à vérifier dans les flux |
-| **7. Tenir à 20 communes** | A8 (liste paresseuse, filtre par commune), A3 (bandeau unique) | oui pour le filtre | rien |
+| **7. Tenir à 20 communes** (fait le 22 décembre 2026 : puce « Commune » au-delà de 4 communes sur le Fil, et sur Agenda et Documents ; une seule carte de service ; un seul bandeau pour les sites muets) | A8 (liste paresseuse, filtre par commune), A3 (bandeau unique) | oui pour le filtre | rien |
 | **8. Finitions** | les [Petit] de B et C, A9 après ta vérification | selon le cas | — |
 
 Le lot 1 est celui que je ferais en premier : petit, sans risque, et c'est lui qu'on sent le plus chaque jour.

@@ -68,6 +68,9 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 /** Le haut d'un onglet (Agenda, Documents) : sous la barre d'état, sans le bas, que la barre d'onglets prend. */
 internal fun Modifier.hautDOnglet(): Modifier = statusBarsPadding().displayCutoutPadding()
@@ -112,10 +115,20 @@ internal fun annoncesSuivies(memoire: Memoire, suivies: List<Source>): List<Anno
 fun EcranAgenda(reglages: Reglages, onReglages: () -> Unit, onAnnonce: (String) -> Unit, onPasses: () -> Unit, modele: AccueilModele = viewModel()) {
     val etat by modele.etat.collectAsState()
     val aujourdhui = remember(etat.memoire) { LocalDate.now() }
-    val annonces = annoncesSuivies(etat.memoire, reglages.sourcesSuivies())
-    val groupes = Agenda.parPeriode(Agenda.aVenir(annonces, aujourdhui), aujourdhui)
+    val suivies = reglages.sourcesSuivies()
+    val aVenir = Agenda.aVenir(annoncesSuivies(etat.memoire, suivies), aujourdhui)
+    // La puce « Commune » (maquette 79) : seulement les communes qui ont un événement à venir, et s'il y en a plusieurs.
+    var commune by rememberSaveable { mutableStateOf<String?>(null) }
+    var listeOuverte by rememberSaveable { mutableStateOf(false) }
+    val proposees = communesAyant(suivies, aVenir.map { it.annonce.source })
+    val choisie = communeChoisie(commune, proposees)
+    val groupes = Agenda.parPeriode(aVenir.filter { choisie == null || it.annonce.source == choisie.id }, aujourdhui)
+    if (listeOuverte) {
+        ListeCommunes(proposees, choisie, onChoisir = { commune = it?.id; listeOuverte = false }, onFermer = { listeOuverte = false })
+    }
     Column(Modifier.fillMaxSize().hautDOnglet()) {
         TitreOnglet(stringResource(R.string.onglet_agenda), stringResource(R.string.agenda_intro), onReglages)
+        if (proposees.size > 1) PuceCommune(choisie, Modifier.padding(start = 16.dp, top = 4.dp)) { listeOuverte = true }
         PullToRefreshBox(isRefreshing = etat.enCours, onRefresh = modele::verifier, modifier = Modifier.weight(1f).fillMaxWidth()) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 BandeauHorsLigne(etat, modele::verifier)
