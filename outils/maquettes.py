@@ -1130,15 +1130,22 @@ URGENCE = ["En cas d'urgence, suis FR-Alert et les consignes de la", "préfectur
 A_JOUR = ["Mis à jour aujourd'hui à 12 h 02 (4 fois par jour)."] + URGENCE
 
 
-def ecran_alerte(th, titre, cloche_active, en_cours, aides, liens, source, changements, adresse, fraicheur=None):
+def ecran_alerte(th, titre, cloche_active, en_cours, aides, liens, source, changements, adresse, fraicheur=None, forte=False):
     """Gabarit commun aux écrans d'alerte (crues, feux, météo) : En ce moment, précisions, liens et source,
     derniers changements, cette source. Le contour du rond est à la couleur du niveau (jaune, orange, rouge), sinon gris."""
     s = S(th); c = s.c
     fraicheur = fraicheur or A_JOUR
     s.statusbar(); entete_titre(s, titre)
     rangee_suivi(s, 112, True, cloche_active)
-    s.section(180, "En ce moment")
-    y = 192
+    d = 0
+    if forte:
+        # Alertes plus fortes : la phrase et le lien vers le réglage du téléphone, sous les deux pilules.
+        s.add(t(26, 176, "Orange ou rouge : la notification s'affiche en haut de l'écran.", 12.5, c.muted))
+        s.add(t(26, 200, "Régler dans le téléphone", 13.5, c.accent, 500))
+        dessin(s, EXTERNE, 186, 187, c.accent, 16, 1.8)
+        d = 52
+    s.section(180 + d, "En ce moment")
+    y = 192 + d
     hauteur = sum(76 + 18 * (len(d) - 1) for _, _, d, _ in en_cours)
     s.rect(16, y, 380, hauteur, 16, c.card)
     for i, (ic, ti, detail, niveau) in enumerate(en_cours):
@@ -1201,7 +1208,7 @@ def source_feux(th, saison=True):
         changements, "auborddulit.github.io/flux-conflent/feux-66.xml")
 
 
-def source_meteo(th, vigilance=True, inconnu=False):
+def source_meteo(th, vigilance=True, inconnu=False, forte=False):
     """« Inconnu » : plus de 24 heures sans mise à jour réussie, l'appli n'écrit plus « Pas de vigilance »."""
     ancien = (NUAGE, "Vigilance jaune pluie-inondation", "Pour le 2 nov. · reçu le 1 nov. à 16 h 47")
     fraicheur = None
@@ -1221,7 +1228,7 @@ def source_meteo(th, vigilance=True, inconnu=False):
     return ecran_alerte(
         th, "Vigilance météo", True, en_cours, [], [("Voir sur Météo-France", "vigilance.meteofrance.fr")],
         ["Source : Météo-France, Licence Ouverte 2.0."],
-        changements, "auborddulit.github.io/flux-conflent/vigilance-66.xml", fraicheur)
+        changements, "auborddulit.github.io/flux-conflent/vigilance-66.xml", fraicheur, forte)
 
 
 
@@ -1938,6 +1945,18 @@ def commune_mot(th):
                          rubriques=RUBRIQUES_FILLOLS, defile=420, mot=("Notifications coupées pour Fillols.", "Allumer"))
 
 
+# ----- Alertes plus fortes
+
+def notification_forte(th):
+    """Une vigilance orange ou rouge s'affiche en haut de l'écran dès qu'elle arrive, par-dessus ce qu'on regarde."""
+    s = fil_onglets(th); c = s.c
+    s.add(f'<rect x="0" y="0" width="{W}" height="{H}" fill="#000" opacity="{0.28 if th == "clair" else 0.45}"/>')
+    s.rect(11, 43, 390, 166, 23, c.faded)
+    notification(s, 44, "Vigilance météo", ["Vigilance orange vent", "Aujourd'hui, de 14 h à minuit"],
+                 entete="Mairie Poppins · Vigilance météo · maintenant")
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -2019,7 +2038,9 @@ def main():
               ("84-fil-annonces-lues", fil_lues), ("85-annonce-chevron", annonce_lot8),
               ("86-agenda-nouveau-chevron", agenda_lot8), ("87-documents-pdf-garde", documents_lot8),
               ("88-ta-commune-accueil", lambda th: ta_commune(th, lot8=True)),
-              ("89-commune-notifications-coupees", commune_mot)]
+              ("89-commune-notifications-coupees", commune_mot),
+              ("90-alerte-notification-forte", lambda th: source_meteo(th, forte=True)),
+              ("91-notification-en-haut", notification_forte)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
