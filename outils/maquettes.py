@@ -252,7 +252,7 @@ def puces(s, y, choisie=0, alertes=False, x0=16):
     s.add(t(x + 34, y + 22, "Commune", 14, c.accent, 500))
 
 
-def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, mairie=True, icone=None):
+def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, mairie=True, icone=None, lue=False):
     c = s.c
     h = 64 + 21 * len(titre) + (10 + 19 * len(extrait) if extrait else 0) + 18
     if vignette:
@@ -270,7 +270,7 @@ def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, 
         s.pill(306, y + 18, "Nouveau")
     yy = y + 80
     for l in titre:
-        s.add(t(32, yy, l, 16, c.text, 500)); yy += 21
+        s.add(t(32, yy, l, 16, c.muted if lue else c.text, 500)); yy += 21
     if extrait:
         yy += 6
         for l in extrait:
@@ -362,7 +362,7 @@ def entete_annonce(s):
     dessin(s, PARTAGER, 364, 64, c.text)
 
 
-def tete_annonce(s, source, date, titre, mairie=True):
+def tete_annonce(s, source, date, titre, mairie=True, chevron=False):
     c = s.c
     if mairie:
         s.add(f'<circle cx="38" cy="134" r="18" fill="{c.soft}"/>')
@@ -371,6 +371,8 @@ def tete_annonce(s, source, date, titre, mairie=True):
         s.add(f'<circle cx="38" cy="134" r="17.25" fill="none" stroke="{c.faded}" stroke-width="1.5"/>')
         dessin(s, MONTAGNE, 27, 123, c.text, 22, 1.6)
     s.add(t(66, 130, source, 14, c.text, 500))
+    if chevron:
+        dessin(s, CHEVRON, 66 + len(source) * 5.9 + 2, 117, c.faded, 18, 1.8)
     s.add(t(66, 148, date, 13, c.muted))
     y = 190
     for l in titre:
@@ -378,12 +380,12 @@ def tete_annonce(s, source, date, titre, mairie=True):
     return y - 4
 
 
-def paragraphes(s, y, lignes, couleur=None):
+def paragraphes(s, y, lignes, couleur=None, taille=15.5, pas=23):
     c = s.c
     for l in lignes:
         if l:
-            s.add(t(20, y, l, 15.5, couleur or c.text))
-        y += 23
+            s.add(t(20, y, l, taille, couleur or c.text))
+        y += pas
     return y
 
 
@@ -702,7 +704,7 @@ RUBRIQUES_FILLOLS = [("Les annonces", "coupures, travaux, fermetures, avis", Tru
 
 
 def ecran_commune(th, nom, site, adresse, suivi=True, notifs=True, infos=INFOS_FILLOLS, documents=DOCUMENTS_FILLOLS,
-                  rubriques=None, defile=0):
+                  rubriques=None, defile=0, mot=None):
     """Écran d'une commune (lot 4) : « Suivre » et les notifications en haut, puis ce qu'on vient chercher (infos
     pratiques, site officiel, documents), puis « Me prévenir pour » et « Avancé ». [defile] : la page remontée d'autant."""
     s = S(th); c = s.c
@@ -747,8 +749,21 @@ def ecran_commune(th, nom, site, adresse, suivi=True, notifs=True, infos=INFOS_F
     s.rect(0, 0, W, 104, 0, c.bg)
     s.statusbar(); entete_titre(s, nom)
     s.rect(0, 880, W, 35, 0, c.bg)
+    if mot:
+        mot_en_bas(s, *mot)
     s.navpill()
     return s
+
+
+THEMES_CLAIR_ACCENT = k.THEMES["clair"].accent
+
+
+def mot_en_bas(s, texte, action):
+    """Le petit message de Material en bas de l'écran (« snackbar ») : fond inversé, une action à droite."""
+    c = s.c
+    s.rect(16, 812, 380, 52, 8, c.text)
+    s.add(t(32, 843, texte, 14, c.bg))
+    s.add(t(380, 843, action, 14, c.soft if s.th == "clair" else THEMES_CLAIR_ACCENT, 500, "end"))
 
 
 def source_fillols(th):
@@ -1264,7 +1279,7 @@ def titre_onglet(s, titre):
     s.icon("gear", 358, 66, c.text)
 
 
-def ligne_evenement(s, y, jour, mois, titre, sous, nouveau=False):
+def ligne_evenement(s, y, jour, mois, titre, sous, nouveau=False, chevron=False):
     c = s.c
     s.rect(32, y + 10, 44, 48, 10, c.soft)
     s.add(t(54, y + 32, jour, 17, c.softText, 600, "middle"))
@@ -1273,11 +1288,11 @@ def ligne_evenement(s, y, jour, mois, titre, sous, nouveau=False):
     s.add(t(90, y + 49, sous, 13, c.muted))
     if nouveau:
         s.pill(278, y + 18, "Nouveau")
-    else:
+    if chevron or not nouveau:
         dessin(s, CHEVRON, 360, y + 22, c.faded)
 
 
-def groupes_evenements(s, y, groupes):
+def groupes_evenements(s, y, groupes, chevron=False):
     c = s.c
     for titre, lignes in groupes:
         s.section(y, titre)
@@ -1286,7 +1301,7 @@ def groupes_evenements(s, y, groupes):
         for i, l in enumerate(lignes):
             if i:
                 s.sep(y + 68 * i)
-            ligne_evenement(s, y + 68 * i, *l)
+            ligne_evenement(s, y + 68 * i, *l, chevron=chevron)
         y += 68 * len(lignes) + 26
     return y
 
@@ -1396,28 +1411,35 @@ def champ_recherche(s, y, texte=None):
         s.add(t(66, y + 30, "Chercher : budget, eau, cantine…", 15, c.muted))
 
 
-def lignes_documents(s, y, lignes, h=60):
-    """lignes : (titre, sous-titre, nouveau). « Nouveau » prend la place du chevron. Renvoie le bas de la carte."""
+def lignes_documents(s, y, lignes, h=60, lot8=False):
+    """lignes : (titre, sous-titre, nouveau[, gardé]). « Nouveau » prend la place du chevron. Renvoie le bas de la carte.
+    [lot8] : le chevron reste à côté de « Nouveau », et devient une coche quand le PDF est déjà sur le téléphone."""
     c = s.c
     s.rect(16, y, 380, h * len(lignes), 16, c.card)
-    for i, (titre, sous, nouveau) in enumerate(lignes):
+    for i, l in enumerate(lignes):
+        titre, sous, nouveau = l[:3]
+        garde = len(l) > 3 and l[3]
         yy = y + i * h
         if i:
             s.sep(yy)
         dessin(s, FICHIER, 32, yy + h / 2 - 12, c.text)
         s.add(t(68, yy + h / 2 - 3, titre, 16, c.text)); s.add(t(68, yy + h / 2 + 17, sous, 13, c.muted))
-        if nouveau:
+        if lot8:
+            if nouveau:
+                s.pill(278, yy + h / 2 - 12, "Nouveau")
+            dessin(s, COCHE if garde else CHEVRON, 360 if not garde else 358, yy + h / 2 - 12, c.accent if garde else c.faded, 24, 2.0 if garde else 1.8)
+        elif nouveau:
             s.pill(290, yy + h / 2 - 14, "Nouveau")
         else:
             dessin(s, CHEVRON, 360, yy + h / 2 - 12, c.faded)
     return y + h * len(lignes)
 
 
-def documents_annees(s, y, groupes):
+def documents_annees(s, y, groupes, lot8=False):
     c = s.c
     for annee, lignes in groupes:
         s.section(y, annee)
-        y = lignes_documents(s, y + 12, [(l[0], l[1], len(l) > 2 and l[2]) for l in lignes], 60) + 28
+        y = lignes_documents(s, y + 12, [(l[0], l[1], len(l) > 2 and l[2], len(l) > 3 and l[3]) for l in lignes], 60, lot8) + 28
     return y
 
 
@@ -1489,15 +1511,25 @@ def champ(s, y, texte, aide):
         s.add(t(66, y + 30, aide, 15, c.muted))
 
 
-def ta_commune(th, recherche=None, hors_ligne=False):
+def ta_commune(th, recherche=None, hors_ligne=False, lot8=False):
     s = S(th); c = s.c
     s.statusbar()
-    s.mp(186, 60, 40, c.text, 1.2)
-    s.add(t(206, 140, "Ta commune ?", 24, c.text, 500, "middle"))
-    s.add(t(206, 168, "L'appli suivra sa mairie, la CC Conflent Canigó", 13.5, c.muted, 400, "middle"))
-    s.add(t(206, 187, "et les alertes. Tu peux en choisir plusieurs.", 13.5, c.muted, 400, "middle"))
-    champ(s, 208, recherche, "Chercher une commune")
-    choisies = {"Fillols", "Prades"}
+    d = 0
+    if lot8:
+        # Lot 8 : l'écran dit ce qu'est l'appli ; rien n'est encore choisi.
+        d = 14
+        s.mp(186, 52, 40, c.text, 1.2)
+        s.add(t(206, 130, "Ta commune ?", 24, c.text, 500, "middle"))
+        s.add(t(206, 157, "Les annonces de ta mairie, de la CC Conflent Canigó", 13.5, c.muted, 400, "middle"))
+        s.add(t(206, 176, "et les alertes, au même endroit. Tu peux choisir", 13.5, c.muted, 400, "middle"))
+        s.add(t(206, 195, "plusieurs communes. Appli non officielle, sans compte.", 13.5, c.muted, 400, "middle"))
+    else:
+        s.mp(186, 60, 40, c.text, 1.2)
+        s.add(t(206, 140, "Ta commune ?", 24, c.text, 500, "middle"))
+        s.add(t(206, 168, "L'appli suivra sa mairie, la CC Conflent Canigó", 13.5, c.muted, 400, "middle"))
+        s.add(t(206, 187, "et les alertes. Tu peux en choisir plusieurs.", 13.5, c.muted, 400, "middle"))
+    champ(s, 208 + d, recherche, "Chercher une commune")
+    choisies = set() if lot8 else {"Fillols", "Prades"}
     if hors_ligne:
         choisies = {"Fillols"}
         bandeau(s, 272, HORS_LIGNE, ["Pas de réseau", "La liste des communes est incomplète."])
@@ -1509,7 +1541,7 @@ def ta_commune(th, recherche=None, hors_ligne=False):
         y = 296
     else:
         noms = COMMUNES[:9]
-        y = 272
+        y = 272 + d
     h = 52
     s.rect(16, y, 380, h * len(noms), 16, c.card)
     for i, n in enumerate(noms):
@@ -1521,7 +1553,10 @@ def ta_commune(th, recherche=None, hors_ligne=False):
         if choisie:
             dessin(s, COCHE, 350, yy + 14, c.accent, 24, 2.2)
     s.rect(0, 712, W, 203, 0, c.bg)
-    if hors_ligne:
+    if lot8:
+        s.add(t(206, 736, "Aucune commune choisie", 13.5, c.muted, 400, "middle"))
+        s.add('<g opacity="0.38">'); s.primary("Suivre cette commune", 752); s.add('</g>')
+    elif hors_ligne:
         s.add(t(206, 736, "Choisie : Fillols", 13.5, c.text, 500, "middle"))
         s.primary("Suivre cette commune", 752)
     else:
@@ -1829,6 +1864,80 @@ def fil_muets(th, ouvert=False):
     return s
 
 
+# ----- Lot 8 : finitions
+
+def fil_lues(th):
+    """Le titre d'une annonce déjà lue est un peu moins noir : ce qui reste à lire se repère d'un coup d'œil."""
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118, alertes=True)
+    y = carte(s, 168, "Mairie de Fillols", "Aujourd'hui, 11 h 20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+              ["Travaux sur le réseau, route du Col."], nouveau=True)
+    y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"],
+              ["La boîte de retour reste ouverte."], mairie=False, lue=True)
+    y = carte(s, y, "Mairie de Catllar", "Hier", ["Ramassage des encombrants,", "inscription avant vendredi"], nouveau=True)
+    y = carte(s, y, "Mairie de Fillols", "16 déc.", ["Secrétariat fermé du 24 décembre", "au 2 janvier"],
+              ["En cas d'urgence, appeler le maire."], lue=True)
+    s.rect(0, 800, W, 12, 0, c.bg)
+    onglets(s, 0)
+    return s
+
+
+def annonce_lot8(th):
+    """Le nom de la mairie porte un chevron (il ouvre son écran) ; le texte passe de 15,5 à 16."""
+    s = S(th); c = s.c
+    s.statusbar(); entete_annonce(s)
+    y = tete_annonce(s, "Mairie de Fillols", "vendredi 18 décembre", FILLOLS_TITRE, chevron=True) + 30
+    y = paragraphes(s, y, ["Travaux sur le réseau, route du Col.", "Pensez à faire des réserves.", "",
+                           "L'eau sera coupée dans tout le village,", "du haut de la rue de l'Église jusqu'au",
+                           "lavoir. Elle peut être trouble au retour :", "laissez-la couler quelques minutes."], taille=16, pas=24) + 14
+    lien_site(s, y)
+    s.navpill()
+    return s
+
+
+def agenda_lot8(th):
+    """« Nouveau » ne remplace plus le chevron : toutes les lignes ont l'air de se toucher."""
+    s = S(th); c = s.c
+    s.statusbar(); titre_onglet(s, "Agenda")
+    s.add(t(20, 118, "Les événements de tes communes, par date.", 13, c.muted))
+    ev = [("Cette semaine", [("19", "déc.", "Concert de Noël", "Samedi · église, Fillols", True),
+                             ("20", "déc.", "Marché de Noël", "Dimanche · Prades", False)]),
+          ("La semaine prochaine", [("26", "déc.", "Rifla del curs de català", "Samedi · Fillols", True)]),
+          ("Plus tard", [("9", "janv.", "Vœux de l'équipe municipale", "Samedi · Fillols", False),
+                         ("20", "janv.", "Conseil municipal", "Mercredi · Fillols", False)])]
+    y = groupes_evenements(s, 148, ev, chevron=True)
+    lignes_carte(s, y - 14, [(HORLOGE, "Voir les événements passés", "ceux des 3 derniers mois", None, True)], 64)
+    onglets(s, 1)
+    return s
+
+
+def documents_lot8(th):
+    """Une coche à la place du chevron : le PDF est déjà sur le téléphone. La phrase d'aide monte en haut de la liste."""
+    s = S(th); c = s.c
+    s.statusbar(); titre_onglet(s, "Documents")
+    champ_recherche(s, 112)
+    puces_types(s, 172, 0)
+    s.add(t(26, 232, "57 documents", 12.5, c.muted))
+    s.add(t(26, 256, "Un toucher télécharge le PDF. Coché : déjà téléchargé.", 12.5, c.muted))
+    documents_annees(s, 290, [
+        ("Nouveau · 2", [("La Fulla n° 32", "Fillols", True, True),
+                         ("Pv conseil du 18 nov. 2025", "Fillols · 18 nov. 2025", True)]),
+        ("2026", [("Pv conseil du 15 décembre 2026", "Fillols · 15 déc.", False, True),
+                  ("Programme des vacances de Noël", "CC Conflent Canigó · 12 déc."),
+                  ("Pv conseil du 09 juin 2026", "Fillols · 9 juin"),
+                  ("Pv conseil du 21 avril 2026", "Fillols · 21 avril")])], lot8=True)
+    s.rect(0, 800, W, 12, 0, c.bg)
+    onglets(s, 2)
+    return s
+
+
+def commune_mot(th):
+    """Notifications coupées : toucher un interrupteur grisé fait venir un mot en bas, avec « Allumer »."""
+    return ecran_commune(th, "Mairie de Fillols", "fillols.fr", "auborddulit.github.io/flux-conflent/fillols.xml", notifs=False,
+                         rubriques=RUBRIQUES_FILLOLS, defile=420, mot=("Notifications coupées pour Fillols.", "Allumer"))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -1906,7 +2015,11 @@ def main():
               ("80-documents-puce-commune", documents_commune),
               ("81-documents-une-commune", lambda th: documents_commune(th, "Prades")),
               ("82-fil-sites-muets", fil_muets),
-              ("83-fil-sites-muets-deplie", lambda th: fil_muets(th, True))]
+              ("83-fil-sites-muets-deplie", lambda th: fil_muets(th, True)),
+              ("84-fil-annonces-lues", fil_lues), ("85-annonce-chevron", annonce_lot8),
+              ("86-agenda-nouveau-chevron", agenda_lot8), ("87-documents-pdf-garde", documents_lot8),
+              ("88-ta-commune-accueil", lambda th: ta_commune(th, lot8=True)),
+              ("89-commune-notifications-coupees", commune_mot)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
