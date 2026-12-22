@@ -68,6 +68,8 @@ object Icones {
     /** Un chevron vers le bas (la puce « Commune » ouvre une liste, un bandeau se déplie) et vers le haut (il se replie). */
     val Bas: ImageVector by lazy { icone("Bas", "M6.5 9.5l5.5 5.5 5.5-5.5") }
     val Haut: ImageVector by lazy { icone("Haut", "M6.5 14.5l5.5-5.5 5.5 5.5") }
+    /** Une flèche qui descend sur une ligne : une nouvelle version de l'appli à télécharger. */
+    val Telecharger: ImageVector by lazy { icone("Telecharger", "M12 4v10.5M7.5 10.5L12 15l4.5-4.5M5 19.5h14") }
     /** Une flèche qui sort d'un cadre : le lien ouvre le navigateur. */
     val Externe: ImageVector by lazy { icone("Externe", "M14 5h5v5M19 5l-8 8M11 7H6v11h11v-5") }
     /** Deux flèches qui s'écartent : l'image s'ouvre en grand. */

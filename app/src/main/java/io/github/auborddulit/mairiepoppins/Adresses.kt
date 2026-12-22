@@ -9,6 +9,16 @@ object Adresses {
     const val CATALOGUE = "https://auborddulit.github.io/flux-conflent/catalogue.json"
 
     const val CODE_SOURCE = "https://github.com/auborddulit/mairie-poppins"
+
+    /**
+     * Les versions publiées de l'appli (API ouverte de GitHub, sans compte) : les dix dernières. Pas « releases/latest » :
+     * la fabrication y met une étiquette mobile, « latest », qui ne dit pas son numéro.
+     */
+    const val VERSIONS = "https://api.github.com/repos/auborddulit/mairie-poppins/releases?per_page=10"
+
+    /** Le début de l'adresse de tout fichier publié avec une version : l'appli n'en télécharge aucun ailleurs. */
+    const val FICHIERS_DES_VERSIONS = "$CODE_SOURCE/releases/download/"
+
     const val LICENCE = "$CODE_SOURCE/blob/main/LICENSE"
     const val JOURNAL = "$CODE_SOURCE/blob/main/CHANGELOG.md"
 

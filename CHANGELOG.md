@@ -81,7 +81,9 @@
 - Notifications coupées : toucher un interrupteur grisé propose de les rallumer.
 - Un fondu très court entre deux écrans, et rien n'est coupé avec de très grands textes.
 - Alertes : une vigilance orange ou rouge s'affiche en haut de l'écran dès qu'elle arrive ; le jaune reste discret.
-
+- L'appli dit quand une nouvelle version d'elle-même est sortie : une carte dans le Fil, avec ce qui change, puis « Mettre à jour », « Plus tard » ou « Ignorer cette version ».
+- La mise à jour se télécharge depuis GitHub seulement avec ton accord ; elle est contrôlée avant d'être installée.
+- Réglages, « L'appli » : « Rechercher » une mise à jour, et un interrupteur pour la recherche automatique (éteint d'office si l'appli vient d'Obtainium ou d'un magasin).
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -162,3 +164,6 @@
 - Notifications off: tapping a greyed switch offers to turn them back on.
 - A very short fade between two screens, and nothing is cut off with very large text.
 - Alerts: an orange or red warning pops up at the top of the screen as soon as it arrives; yellow stays discreet.
+- The app tells you when a new version of itself is out: a card in the Feed, with what changes, then “Update”, “Later” or “Skip this version”.
+- The update is downloaded from GitHub only with your consent, and checked before it is installed.
+- Settings, “The app”: “Check” for an update, and a switch for the automatic check (off from the start if the app comes from Obtainium or a store).

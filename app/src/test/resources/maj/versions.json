@@ -1,0 +1,304 @@
+[
+  {
+    "url": "https://api.github.com/repos/auborddulit/mairie-poppins/releases/1",
+    "id": 1,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 2
+    },
+    "tag_name": "v0.1.101",
+    "target_commitish": "17bde30",
+    "name": "Brouillon",
+    "draft": true,
+    "immutable": false,
+    "prerelease": false,
+    "created_at": "2026-12-22T13:10:10Z",
+    "published_at": null,
+    "assets": [
+      {
+        "id": 1,
+        "name": "MairiePoppins.apk",
+        "label": "",
+        "content_type": "application/vnd.android.package-archive",
+        "state": "uploaded",
+        "size": 2376890,
+        "digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "download_count": 3,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.101/MairiePoppins.apk"
+      },
+      {
+        "id": 2,
+        "name": "MairiePoppins.apk.sha256",
+        "label": "",
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 84,
+        "digest": null,
+        "download_count": 0,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.101/MairiePoppins.apk.sha256"
+      }
+    ],
+    "tarball_url": "https://api.github.com/x",
+    "body": null
+  },
+  {
+    "url": "https://api.github.com/repos/auborddulit/mairie-poppins/releases/1",
+    "id": 1,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 2
+    },
+    "tag_name": "v0.1.100",
+    "target_commitish": "17bde30",
+    "name": "Essai",
+    "draft": false,
+    "immutable": false,
+    "prerelease": true,
+    "created_at": "2026-12-22T13:10:10Z",
+    "published_at": "2026-12-22T13:18:58Z",
+    "assets": [
+      {
+        "id": 1,
+        "name": "MairiePoppins.apk",
+        "label": "",
+        "content_type": "application/vnd.android.package-archive",
+        "state": "uploaded",
+        "size": 2376890,
+        "digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "download_count": 3,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.100/MairiePoppins.apk"
+      },
+      {
+        "id": 2,
+        "name": "MairiePoppins.apk.sha256",
+        "label": "",
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 84,
+        "digest": null,
+        "download_count": 0,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.100/MairiePoppins.apk.sha256"
+      }
+    ],
+    "tarball_url": "https://api.github.com/x",
+    "body": null
+  },
+  {
+    "url": "https://api.github.com/repos/auborddulit/mairie-poppins/releases/1",
+    "id": 1,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 2
+    },
+    "tag_name": "v0.1.99",
+    "target_commitish": "17bde30",
+    "name": "Sans APK",
+    "draft": false,
+    "immutable": false,
+    "prerelease": false,
+    "created_at": "2026-12-22T13:10:10Z",
+    "published_at": "2026-12-22T13:18:58Z",
+    "assets": [],
+    "tarball_url": "https://api.github.com/x",
+    "body": null
+  },
+  {
+    "url": "https://api.github.com/repos/auborddulit/mairie-poppins/releases/1",
+    "id": 1,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 2
+    },
+    "tag_name": "v0.1.98",
+    "target_commitish": "17bde30",
+    "name": "Sans empreinte",
+    "draft": false,
+    "immutable": false,
+    "prerelease": false,
+    "created_at": "2026-12-22T13:10:10Z",
+    "published_at": "2026-12-22T13:18:58Z",
+    "assets": [
+      {
+        "id": 1,
+        "name": "MairiePoppins.apk",
+        "label": "",
+        "content_type": "application/vnd.android.package-archive",
+        "state": "uploaded",
+        "size": 2376890,
+        "digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "download_count": 3,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.98/MairiePoppins.apk"
+      }
+    ],
+    "tarball_url": "https://api.github.com/x",
+    "body": null
+  },
+  {
+    "url": "https://api.github.com/repos/auborddulit/mairie-poppins/releases/1",
+    "id": 1,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 2
+    },
+    "tag_name": "v0.1.9",
+    "target_commitish": "17bde30",
+    "name": "Mairie Poppins 0.1.9",
+    "draft": false,
+    "immutable": false,
+    "prerelease": false,
+    "created_at": "2026-12-22T13:10:10Z",
+    "published_at": "2026-12-22T13:18:58Z",
+    "assets": [
+      {
+        "id": 1,
+        "name": "MairiePoppins.apk",
+        "label": "",
+        "content_type": "application/vnd.android.package-archive",
+        "state": "uploaded",
+        "size": 2376890,
+        "digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "download_count": 3,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.9/MairiePoppins.apk"
+      },
+      {
+        "id": 2,
+        "name": "MairiePoppins.apk.sha256",
+        "label": "",
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 84,
+        "digest": null,
+        "download_count": 0,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.9/MairiePoppins.apk.sha256"
+      }
+    ],
+    "tarball_url": "https://api.github.com/x",
+    "body": "## 0.1 — 2026-12-18\r\n### Français\r\n- Ligne déjà connue.\r\n- Nouvelle ligne.\r\n### English\r\n- Known line.\r\n- New line.\r\n\r\n### Changements\r\n- Un commit\r\n\r\nInstaller : touche MairiePoppins.apk ci-dessous depuis le téléphone."
+  },
+  {
+    "url": "https://api.github.com/repos/auborddulit/mairie-poppins/releases/1",
+    "id": 1,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 2
+    },
+    "tag_name": "latest",
+    "target_commitish": "17bde30",
+    "name": "Mairie Poppins — dernière version (0.1.64)",
+    "draft": false,
+    "immutable": false,
+    "prerelease": false,
+    "created_at": "2026-12-22T13:10:10Z",
+    "published_at": "2026-12-22T13:18:58Z",
+    "assets": [
+      {
+        "id": 1,
+        "name": "MairiePoppins.apk",
+        "label": "",
+        "content_type": "application/vnd.android.package-archive",
+        "state": "uploaded",
+        "size": 2376890,
+        "digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "download_count": 3,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/latest/MairiePoppins.apk"
+      },
+      {
+        "id": 2,
+        "name": "MairiePoppins.apk.sha256",
+        "label": "",
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 84,
+        "digest": null,
+        "download_count": 0,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/latest/MairiePoppins.apk.sha256"
+      }
+    ],
+    "tarball_url": "https://api.github.com/x",
+    "body": "## 0.1 — 2026-12-18\r\n### Français\r\n- Ligne déjà connue.\r\n- Nouvelle ligne.\r\n### English\r\n- Known line.\r\n- New line.\r\n\r\n### Changements\r\n- Un commit\r\n\r\nInstaller : touche MairiePoppins.apk ci-dessous depuis le téléphone."
+  },
+  {
+    "url": "https://api.github.com/repos/auborddulit/mairie-poppins/releases/1",
+    "id": 1,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 2
+    },
+    "tag_name": "v0.1.64",
+    "target_commitish": "17bde30",
+    "name": "Mairie Poppins 0.1.64",
+    "draft": false,
+    "immutable": false,
+    "prerelease": false,
+    "created_at": "2026-12-22T13:10:10Z",
+    "published_at": "2026-12-22T13:18:58Z",
+    "assets": [
+      {
+        "id": 1,
+        "name": "MairiePoppins.apk",
+        "label": "",
+        "content_type": "application/vnd.android.package-archive",
+        "state": "uploaded",
+        "size": 2376890,
+        "digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "download_count": 3,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.64/MairiePoppins.apk"
+      },
+      {
+        "id": 2,
+        "name": "MairiePoppins.apk.sha256",
+        "label": "",
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 84,
+        "digest": null,
+        "download_count": 0,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.64/MairiePoppins.apk.sha256"
+      }
+    ],
+    "tarball_url": "https://api.github.com/x",
+    "body": "## 0.1 — 2026-12-18\r\n### Français\r\n- Ligne déjà connue.\r\n- Nouvelle ligne.\r\n### English\r\n- Known line.\r\n- New line.\r\n\r\n### Changements\r\n- Un commit\r\n\r\nInstaller : touche MairiePoppins.apk ci-dessous depuis le téléphone."
+  },
+  {
+    "url": "https://api.github.com/repos/auborddulit/mairie-poppins/releases/1",
+    "id": 1,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 2
+    },
+    "tag_name": "v0.1.62",
+    "target_commitish": "17bde30",
+    "name": "Mairie Poppins 0.1.62",
+    "draft": false,
+    "immutable": false,
+    "prerelease": false,
+    "created_at": "2026-12-22T13:10:10Z",
+    "published_at": "2026-12-22T13:18:58Z",
+    "assets": [
+      {
+        "id": 1,
+        "name": "MairiePoppins.apk",
+        "label": "",
+        "content_type": "application/vnd.android.package-archive",
+        "state": "uploaded",
+        "size": 2376890,
+        "digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "download_count": 3,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.62/MairiePoppins.apk"
+      },
+      {
+        "id": 2,
+        "name": "MairiePoppins.apk.sha256",
+        "label": "",
+        "content_type": "application/octet-stream",
+        "state": "uploaded",
+        "size": 84,
+        "digest": null,
+        "download_count": 0,
+        "browser_download_url": "https://github.com/auborddulit/mairie-poppins/releases/download/v0.1.62/MairiePoppins.apk.sha256"
+      }
+    ],
+    "tarball_url": "https://api.github.com/x",
+    "body": null
+  }
+]

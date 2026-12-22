@@ -1957,6 +1957,144 @@ def notification_forte(th):
     return s
 
 
+# ----- Mise à jour intégrée : une nouvelle version de l'appli
+
+VERSION = '<path d="M12 4v10.5M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>'
+NOUVEAUTES = [["Les événements de l'agenda ont leur heure,", "quand la mairie la donne."],
+              ["Une nouvelle version de l'appli s'annonce", "dans ton Fil."],
+              ["Correction : le PDF d'un arrêté s'ouvre du", "premier coup."]]
+
+
+def carte_version(s, y):
+    """Une carte de service du Fil, au gabarit de celle des notifications."""
+    c = s.c
+    s.rect(16, y, 380, 118, 16, c.card)
+    s.add(f'<circle cx="50" cy="{y + 36}" r="18" fill="{c.soft}"/>')
+    dessin(s, VERSION, 39, y + 25, c.softText, 22, 1.8)
+    s.add(t(80, y + 32, "Nouvelle version de l'appli", 15, c.text, 500))
+    s.add(t(80, y + 51, "0.1.64 · tu as la 0.1.62", 13, c.muted))
+    s.add(t(262, y + 94, "Plus tard", 14, c.accent, 500, "middle"))
+    s.rect(310, y + 71, 70, 36, 18, c.accent)
+    s.add(t(345, y + 94, "Voir", 14, c.on, 500, "middle"))
+    return y + 130
+
+
+def fil_version(th):
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118, alertes=True)
+    y = carte_alertes(s, 168, [ALERTE_METEO])
+    y = carte_version(s, y)
+    y = carte(s, y, "Mairie de Fillols", "Aujourd'hui, 11 h 20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+              ["Travaux sur le réseau, route du Col."], nouveau=True)
+    y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"], mairie=False)
+    y = carte(s, y, "Mairie de Catllar", "16 déc.", ["Marché de Noël sur la place,", "dimanche 20 décembre"])
+    s.rect(0, 800, W, 12, 0, c.bg)
+    onglets(s, 0)
+    return s
+
+
+def nouvelle_version(th, etat="proposee"):
+    """L'écran « Nouvelle version » : ce qui change, puis ce qu'on peut faire. Rien n'est téléchargé sans « Mettre à jour »."""
+    s = S(th); c = s.c
+    s.statusbar(); s.sub_header("Nouvelle version")
+    s.mp(20, 118, 52, c.text, 1.1)
+    s.add(t(88, 141, "Mairie Poppins 0.1.64", 18, c.text, 500))
+    s.add(t(88, 162, "22 décembre · 2,4 Mo · tu as la 0.1.62", 13, c.muted))
+    y = 208
+    s.section(y, "Ce qui change")
+    y += 12
+    h = 24 + sum(22 * len(n) + 10 for n in NOUVEAUTES)
+    s.rect(16, y, 380, h, 16, c.card)
+    yy = y + 32
+    for n in NOUVEAUTES:
+        s.add(f'<circle cx="38" cy="{yy - 5}" r="2.5" fill="{c.accent}"/>')
+        for l in n:
+            s.add(t(52, yy, l, 15, c.text)); yy += 22
+        yy += 10
+    y += h + 24
+    if etat == "proposee":
+        s.add(t(26, y, "L'appli se télécharge sur GitHub, puis elle est contrôlée", 12.5, c.muted))
+        s.add(t(26, y + 18, "avant l'installation. Tes communes et tes réglages restent.", 12.5, c.muted))
+        bouton_principal(s, 724, "Mettre à jour")
+        s.rect(16, 792, 184, 48, 16, None, c.line, 1)
+        s.add(t(108, 821, "Plus tard", 14.5, c.text, 500, "middle"))
+        s.rect(212, 792, 184, 48, 16, None, c.line, 1)
+        s.add(t(304, 821, "Ignorer cette version", 14.5, c.text, 500, "middle"))
+    elif etat == "telechargement":
+        s.rect(16, y, 380, 86, 16, c.card)
+        s.add(t(32, y + 32, "Téléchargement…", 15.5, c.text, 500))
+        s.add(t(380, y + 32, "1,1 sur 2,4 Mo", 13, c.muted, 400, "end"))
+        s.rect(32, y + 54, 348, 6, 3, c.line)
+        s.rect(32, y + 54, 160, 6, 3, c.accent)
+        s.add(t(26, y + 110, "À la fin, l'appli se ferme pour s'installer :", 12.5, c.muted))
+        s.add(t(26, y + 128, "rouvre-la ensuite.", 12.5, c.muted))
+        s.rect(16, 784, 380, 56, 16, None, c.line, 1)
+        s.add(t(206, 817, "Annuler", 16, c.text, 500, "middle"))
+    elif etat == "autorisation":
+        s.rect(16, y, 380, 128, 16, c.soft)
+        s.add(t(32, y + 32, "Android a besoin de ton accord", 15, c.softText, 500))
+        s.add(t(32, y + 58, "Dans l'écran qui s'ouvre, autorise Mairie Poppins à", 13.5, c.softText))
+        s.add(t(32, y + 77, "installer des applis, puis reviens ici.", 13.5, c.softText))
+        s.add(t(32, y + 104, "Elle ne s'en sert que pour se mettre à jour.", 13.5, c.softText))
+        bouton_principal(s, 724, "Ouvrir les réglages du téléphone")
+        s.rect(16, 792, 380, 48, 16, None, c.line, 1)
+        s.add(t(206, 821, "Plus tard", 14.5, c.text, 500, "middle"))
+    elif etat == "refusee":
+        s.rect(16, y, 380, 108, 16, c.card)
+        dessin(s, ALERTE, 32, y + 18, c.err)
+        s.add(t(68, y + 35, "Installation arrêtée", 15, c.text, 500))
+        s.add(t(68, y + 60, "Le fichier reçu n'est pas celui attendu.", 13.5, c.muted))
+        s.add(t(68, y + 79, "Il est effacé, et ton appli n'a pas changé.", 13.5, c.muted))
+        bouton_principal(s, 724, "Réessayer")
+        s.rect(16, 792, 380, 48, 16, None, c.line, 1)
+        s.add(t(206, 821, "Plus tard", 14.5, c.text, 500, "middle"))
+    s.navpill()
+    return s
+
+
+def reglages_version(th, obtainium=False):
+    """Le bas de Réglages (la page a défilé) : la section « L'appli » avec ses mises à jour."""
+    s = S(th); c = s.c
+    y = 122
+    s.section(y, "Apparence")
+    s.rect(16, y + 12, 380, 234, 16, c.card)
+    s.add(t(32, y + 44, "Thème", 16, c.text, 500))
+    s.segmented(32, y + 56, 348, ["Système", "Clair", "Sombre"], 0)
+    s.add(t(32, y + 118, "« Système » suit le mode clair ou sombre du téléphone.", 12.5, c.muted))
+    s.add(t(32, y + 150, "Couleur d'accent", 16, c.text, 500))
+    s.swatches(32, y + 182, 3)
+    s.add(t(32, y + 232, "Prune", 12.5, c.muted))
+    y = 394
+    s.section(y, "Langue")
+    s.rect(16, y + 12, 380, 92, 16, c.card)
+    s.segmented(32, y + 24, 348, ["Système", "Français", "English"], 0)
+    s.add(t(32, y + 88, "« Système » suit la langue du téléphone.", 12.5, c.muted))
+    y = 526
+    s.section(y, "L'appli")
+    y += 12
+    s.rect(16, y, 380, 200, 16, c.card)
+    s.add(t(32, y + 32, "Mise à jour de l'appli", 16, c.text))
+    s.add(t(32, y + 52, "Pas encore cherchée" if obtainium else "Tu as la dernière version", 13, c.muted))
+    s.add(t(380, y + 42, "Rechercher", 15, c.accent, 500, "end"))
+    s.sep(y + 72)
+    s.add(t(32, y + 104, "Recherche automatique", 16, c.text))
+    s.add(t(32, y + 124, "À l'ouverture, une fois par jour au plus", 13, c.muted))
+    s.switch(328, y + 92, not obtainium)
+    s.sep(y + 144)
+    s.row(y + 144, 56, "À propos")
+    y += 222
+    aide = (["Installée avec Obtainium, qui s'occupe déjà des mises à jour."] if obtainium
+            else ["Les nouvelles versions viennent de GitHub. Rien n'est", "téléchargé sans ton accord."])
+    for l in aide:
+        s.add(t(26, y, l, 12.5, c.muted)); y += 18
+    s.add(t(206, 838, "Mairie Poppins 0.1.62 · AGPL-3.0", 12, c.muted, 400, "middle"))
+    s.rect(0, 0, W, 108, 0, c.bg)
+    s.statusbar(); s.sub_header("Réglages")
+    s.navpill()
+    return s
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     ecrans = [("05-accueil-vide", accueil_vide), ("06-accueil-menu", accueil_menu), ("07-reglages-etape1", reglages),
@@ -2040,7 +2178,14 @@ def main():
               ("88-ta-commune-accueil", lambda th: ta_commune(th, lot8=True)),
               ("89-commune-notifications-coupees", commune_mot),
               ("90-alerte-notification-forte", lambda th: source_meteo(th, forte=True)),
-              ("91-notification-en-haut", notification_forte)]
+              ("91-notification-en-haut", notification_forte),
+              ("92-fil-nouvelle-version", fil_version),
+              ("93-nouvelle-version", nouvelle_version),
+              ("94-nouvelle-version-telechargement", lambda th: nouvelle_version(th, "telechargement")),
+              ("95-nouvelle-version-autorisation", lambda th: nouvelle_version(th, "autorisation")),
+              ("96-nouvelle-version-refusee", lambda th: nouvelle_version(th, "refusee")),
+              ("97-reglages-version", reglages_version),
+              ("98-reglages-version-obtainium", lambda th: reglages_version(th, True))]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())

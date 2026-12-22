@@ -69,7 +69,7 @@ import io.github.auborddulit.kit.base.R as KitR
  * Notifications), puis Apparence, Langue, L'appli, et la version.
  */
 @Composable
-fun EcranReglages(reglages: Reglages, onRetour: () -> Unit, onAPropos: () -> Unit, onSources: () -> Unit) {
+fun EcranReglages(reglages: Reglages, onRetour: () -> Unit, onAPropos: () -> Unit, onSources: () -> Unit, onNouvelleVersion: () -> Unit = {}) {
     val c = Kit.couleurs
     val contexte = LocalContext.current
     var langue by remember { mutableStateOf(langueActuelle()) }
@@ -144,8 +144,10 @@ fun EcranReglages(reglages: Reglages, onRetour: () -> Unit, onAPropos: () -> Uni
 
             TitreSection(stringResource(KitR.string.kit_section_l_appli))
             Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                LignesMiseAJour(onNouvelleVersion)
                 LigneReglage(stringResource(KitR.string.kit_a_propos), onClick = onAPropos)
             }
+            AideMiseAJour()
 
             PiedDeVersion(stringResource(R.string.pied_de_version, BuildConfig.VERSION_NAME))
         }

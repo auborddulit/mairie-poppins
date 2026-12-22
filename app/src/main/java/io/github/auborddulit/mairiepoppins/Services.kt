@@ -12,6 +12,7 @@ import io.github.auborddulit.mairiepoppins.flux.Telechargeur
 import io.github.auborddulit.mairiepoppins.flux.Verificateur
 import io.github.auborddulit.mairiepoppins.flux.Vignettes
 import io.github.auborddulit.mairiepoppins.flux.userAgent
+import io.github.auborddulit.mairiepoppins.maj.MiseAJour
 import java.io.File
 
 /**
@@ -31,6 +32,8 @@ class Services private constructor(context: Context) {
     val pageOrigine = PageOrigine(telechargeur)
     val verificateur = Verificateur(depot, telechargeur, { Xml.newPullParser() }, reglages::adresseFlux)
     val annuaire = Annuaire(File(context.filesDir, "infos.json"), telechargeur)
+
+    val miseAJour = MiseAJour(context, telechargeur)
 
     companion object {
         @Volatile
