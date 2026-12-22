@@ -7,7 +7,7 @@ class PageTest {
     @Test
     fun pileGardeeEnTexte() {
         listOf(Page(Ecran.ACCUEIL), Page(Ecran.ANNONCE, "catllar:https://catllar.fr/?p=1|2"), Page(Ecran.A_PROPOS), Page(Ecran.SOURCE, "fillols"),
-            Page(Ecran.ADRESSE_FLUX, "cc-conflent-canigo")).forEach {
+            Page(Ecran.ADRESSE_FLUX, "cc-conflent-canigo"), Page(Ecran.IMAGE, "https://exemple.fr/affiche.jpg?l=720|h=1018")).forEach {
             assertEquals(it, Page.depuisTexte(it.enTexte()))
         }
     }

@@ -2,6 +2,7 @@ package io.github.auborddulit.mairiepoppins.flux
 
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Ce que les flux de flux-conflent disent eux-mêmes d'une entrée (docs/demandes-flux-conflent.md, § 2), avec des
@@ -31,6 +32,15 @@ data class Reperes(
     /** Le dernier jour de l'événement : le premier s'il n'y en a pas d'autre (ou s'il est avant le premier). */
     val jourDeFin: LocalDate? get() = jourDeDebut?.let { d -> jour(fin)?.takeIf { it >= d } ?: d }
 
+    /**
+     * L'heure de début, quand le flux la donne (« 2026-12-20T18:00:00+01:00 » → 18 h) ; null pour un jour seul.
+     * C'est l'heure telle qu'écrite, celle du Conflent, quel que soit le fuseau du téléphone.
+     */
+    val heureDeDebut: LocalTime? get() = jourDeDebut?.let { heure(debut) }
+
+    /** L'heure de fin, quand le flux la donne. */
+    val heureDeFin: LocalTime? get() = jourDeDebut?.let { heure(fin) }
+
     /** La date de la séance ou de l'acte, à l'année, au mois ou au jour près. */
     val dateDuDocument: DateDuTitre? get() = date?.let(::dateIso)
 
@@ -44,6 +54,12 @@ data class Reperes(
         /** « 2026-12-20 » ou « 2026-12-20T18:00:00+01:00 » → le 20 décembre 2026. */
         private fun jour(texte: String?): LocalDate? =
             texte?.trim()?.takeIf { it.length >= 10 }?.let { runCatching { LocalDate.parse(it.substring(0, 10)) }.getOrNull() }
+
+        /** « 2026-12-20T18:00:00+01:00 » ou « 2026-12-20T18:00 » → 18 h ; null sans heure, ou si elle est mal écrite. */
+        private fun heure(texte: String?): LocalTime? {
+            val t = texte?.trim()?.takeIf { it.length >= 16 && it[10] == 'T' } ?: return null
+            return runCatching { LocalTime.parse(t.substring(11, 16)) }.getOrNull()
+        }
 
         /** Une date sans heure, à l'année, au mois ou au jour près (et non une date de publication avec l'heure). */
         fun estDateSeule(texte: String): Boolean = ISO.matches(texte.trim())

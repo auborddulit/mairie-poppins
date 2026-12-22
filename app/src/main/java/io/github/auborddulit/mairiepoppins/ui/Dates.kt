@@ -6,6 +6,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import io.github.auborddulit.mairiepoppins.R
 import java.time.Instant
+import java.time.LocalTime
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -33,9 +35,12 @@ internal fun langue(): Locale = LocalConfiguration.current.locales[0] ?: locale(
 
 /** En français, « 11 h 20 » et « 18 h » (typographie française) ; ailleurs, l'heure à la façon de la langue. */
 @Composable
-fun heure(ms: Long): String {
+fun heure(ms: Long): String = heure(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()).toLocalTime())
+
+/** La même, pour une heure déjà lue (celle d'un événement). */
+@Composable
+fun heure(t: LocalTime): String {
     val l = langue()
-    val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
     if (!heureALaFrancaise(l)) return DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(l).format(t)
     return if (t.minute == 0) stringResource(R.string.horaires_heure_pile, t.hour) else stringResource(R.string.horaires_heure_minutes, t.hour, t.minute)
 }
@@ -102,6 +107,22 @@ fun annoncesDeLaVerification(ms: Long, maintenant: Long): String = when (jour(ms
     Jour.HIER -> stringResource(R.string.annonces_verif_hier, heure(ms))
     Jour.CETTE_ANNEE -> stringResource(R.string.annonces_verif_le, jourEtMois(ms, false), heure(ms))
     Jour.AVANT -> stringResource(R.string.annonces_verif_le, jourEtMois(ms, true), heure(ms))
+}
+
+/** Le jour d'un événement, en tête de sa carte : « Samedi 26 décembre » (avec l'année si ce n'est pas celle-ci). */
+@Composable
+fun jourLong(d: LocalDate, aujourdhui: LocalDate): String {
+    val l = langue()
+    val motif = DateFormat.getBestDateTimePattern(l, if (d.year == aujourdhui.year) "EEEEdMMMM" else "EEEEdMMMMy")
+    return DateTimeFormatter.ofPattern(motif, l).format(d).replaceFirstChar { it.titlecase(l) }
+}
+
+/** « 15 décembre » (avec l'année si ce n'est pas celle-ci) : les jours d'un événement qui en dure plusieurs. */
+@Composable
+fun jourEtMoisEntier(d: LocalDate, aujourdhui: LocalDate): String {
+    val l = langue()
+    val motif = DateFormat.getBestDateTimePattern(l, if (d.year == aujourdhui.year) "dMMMM" else "dMMMMy")
+    return DateTimeFormatter.ofPattern(motif, l).format(d)
 }
 
 /** Date de l'écran Annonce : « mardi 15 décembre » (ou « mardi 15 décembre 2025 » pour une autre année). */

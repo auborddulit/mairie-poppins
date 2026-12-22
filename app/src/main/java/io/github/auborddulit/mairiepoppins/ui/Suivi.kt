@@ -1,6 +1,7 @@
 package io.github.auborddulit.mairiepoppins.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -63,14 +65,31 @@ internal fun Pilule(texte: String, icone: ImageVector, style: StylePilule, allum
         Modifier.heightIn(min = 48.dp).clip(CircleShape).toggleable(value = allume, role = Role.Switch, onValueChange = onChange),
         contentAlignment = Alignment.Center,
     ) {
-        Row(
-            Modifier.heightIn(min = 40.dp).clip(CircleShape).then(fond).padding(start = 14.dp, end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(icone, contentDescription = null, modifier = Modifier.size(18.dp), tint = encre)
-            Spacer(Modifier.width(6.dp))
-            Text(texte, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium, color = encre, maxLines = 1)
-        }
+        CorpsDePilule(texte, icone, encre, fond)
+    }
+}
+
+/** La même pilule, pleine, pour une action qu'on fait une fois (« Ajouter à mon agenda »). */
+@Composable
+internal fun BoutonPilule(texte: String, icone: ImageVector, onClick: () -> Unit) {
+    val c = Kit.couleurs
+    Box(
+        Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        CorpsDePilule(texte, icone, c.surAccent, Modifier.background(c.accent))
+    }
+}
+
+@Composable
+private fun CorpsDePilule(texte: String, icone: ImageVector, encre: Color, fond: Modifier) {
+    Row(
+        Modifier.heightIn(min = 40.dp).clip(CircleShape).then(fond).padding(start = 14.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icone, contentDescription = null, modifier = Modifier.size(18.dp), tint = encre)
+        Spacer(Modifier.width(6.dp))
+        Text(texte, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium, color = encre, maxLines = 1)
     }
 }
 
