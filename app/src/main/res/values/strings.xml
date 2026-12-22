@@ -305,6 +305,8 @@
     <string name="me_prevenir_pour">Notify me about</string>
     <string name="me_prevenir_pour_aide">Nothing already published is notified. “Notifications”, at the top, turns everything off at once.</string>
     <string name="me_prevenir_pour_coupee">Notifications off: to turn them back on, tap “No notifications” at the top of the screen.</string>
+    <string name="notifications_coupees_pour">Notifications are off for %1$s.</string>
+    <string name="allumer">Turn on</string>
     <string name="rubrique_annonces">Announcements</string>
     <string name="rubrique_annonces_detail">outages, roadworks, closures, notices</string>
     <string name="rubrique_agenda">Events</string>
@@ -358,7 +360,8 @@
     <string name="onglet_du_nouveau">new items</string>
     <string name="documents_onglet_aucun">No documents for now.</string>
     <string name="document_detail">%1$s · %2$s</string>
-    <string name="pdf_au_toucher">A PDF is downloaded when you tap it.</string>
+    <string name="pdf_au_toucher">A tap downloads the PDF. Ticked: already downloaded.</string>
+    <string name="pdf_garde">Already downloaded</string>
 
     <!-- Onglet Documents : recherche, types, années -->
     <string name="filtre_tous">All</string>
@@ -388,7 +391,7 @@
     </plurals>
     <string name="sources_aucune">No results for “%1$s”</string>
     <string name="ta_commune_titre">Your commune?</string>
-    <string name="ta_commune_texte">The app will follow its town hall, the CC Conflent Canigó and the alerts. You can pick several.</string>
+    <string name="ta_commune_texte">Notices from your town hall, from the CC Conflent Canigó and alerts, all in one place. You can pick several communes. Unofficial app, no account.</string>
     <string name="ta_commune_chercher">Search for a commune</string>
     <plurals name="communes_nombre">
         <item quantity="one">%d commune</item>
@@ -397,7 +400,7 @@
     <string name="ta_commune_aucune">No communes for “%1$s”</string>
     <string name="ta_commune_hors_ligne">No network</string>
     <string name="ta_commune_hors_ligne_texte">The list of communes is incomplete.</string>
-    <string name="ta_commune_aucune_choisie">Pick at least one commune</string>
+    <string name="ta_commune_aucune_choisie">No commune picked</string>
     <string name="ta_commune_choisie">Picked: %1$s</string>
     <string name="ta_commune_choisies">Picked: %1$s</string>
     <string name="ta_commune_suivre">Follow this commune</string>

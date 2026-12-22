@@ -3,6 +3,8 @@ package io.github.auborddulit.mairiepoppins.flux
 import java.io.File
 import java.net.URLDecoder
 import java.security.MessageDigest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Les PDF joints aux annonces : jamais téléchargés d'avance. Un toucher les télécharge dans le
@@ -11,17 +13,40 @@ import java.security.MessageDigest
 class Pdfs(private val dossier: File, private val telechargeur: Telechargeur) {
     fun fichier(adresse: String): File = File(dossier, empreinte(adresse) + ".pdf")
 
+    private val _gardes = MutableStateFlow<Set<String>>(emptySet())
+
+    /**
+     * Les noms des fichiers déjà sur le téléphone : ces PDF s'ouvrent sans réseau, une coche le dit dans les listes
+     * (lot 8). Vide tant que [relire] n'a pas regardé le dossier.
+     */
+    val gardes: StateFlow<Set<String>> = _gardes
+
+    /** Regarde le dossier : ne compte que les PDF entiers, téléchargés depuis moins d'une semaine. */
+    fun relire(maintenant: Long = System.currentTimeMillis()) {
+        _gardes.value = dossier.listFiles()
+            ?.filter { it.name.endsWith(".pdf") && it.length() > 0 && maintenant - it.lastModified() <= GARDE }
+            ?.map { it.name }?.toSet().orEmpty()
+    }
+
+    /** Ce PDF est-il parmi [gardes] ? */
+    fun estGarde(adresse: String, gardes: Set<String>): Boolean = gardes.isNotEmpty() && fichier(adresse).name in gardes
+
     /** Télécharge le PDF (s'il n'est pas déjà là) ; null si c'est impossible ou si ce n'est pas un PDF. */
     fun telecharger(adresse: String, maintenant: Long = System.currentTimeMillis()): File? {
         dossier.mkdirs()
         nettoyer(maintenant)
         val f = fichier(adresse)
-        if (f.exists() && f.length() > 0) return f
-        val r = telechargeur.telecharger(adresse, tailleMax = TAILLE_MAX, accepte = "application/pdf, */*;q=0.5") as? Reponse.Recue ?: return null
-        if (!estUnPdf(r.octets)) return null
+        if (f.exists() && f.length() > 0) return f.also { relire(maintenant) }
+        val r = telechargeur.telecharger(adresse, tailleMax = TAILLE_MAX, accepte = "application/pdf, */*;q=0.5") as? Reponse.Recue
+        if (r == null || !estUnPdf(r.octets)) {
+            relire(maintenant)
+            return null
+        }
         val temporaire = File(dossier, f.name + ".tmp")
         temporaire.writeBytes(r.octets)
-        return if (temporaire.renameTo(f)) f else null
+        val recu = temporaire.renameTo(f)
+        relire(maintenant)
+        return if (recu) f else null
     }
 
     /** Efface les PDF ouverts il y a plus d'une semaine. */

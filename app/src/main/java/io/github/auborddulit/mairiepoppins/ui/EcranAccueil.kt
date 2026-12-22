@@ -98,6 +98,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import io.github.auborddulit.mairiepoppins.flux.Memoire
 import io.github.auborddulit.kit.Separateur
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 
 /**
  * Accueil (maquettes 11 à 15) : l'en-tête du kit, les puces de filtre, puis les annonces de la plus
@@ -228,7 +230,7 @@ private fun ColumnScope.ListeAnnonces(
                     Bandeau(
                         Icones.HorsLigne, stringResource(R.string.pas_de_connexion),
                         memoire.derniereVerification?.let { annoncesDeLaVerification(it, maintenant) },
-                        onReessayer = modele::verifier,
+                        onReessayer = modele::verifier, annonce = true,
                     )
                 }
                 CarteDeService.NOTIFICATIONS -> item(key = "notifications") { CarteNotifications(onAutoriser, onPlusTard) }
@@ -462,8 +464,9 @@ private fun CarteAnnonce(
         Spacer(Modifier.height(12.dp))
         Row {
             Column(Modifier.weight(1f)) {
+                // Une annonce déjà lue a un titre un peu moins noir (maquette 84) : ce qui reste à lire se repère d'un coup d'œil.
                 Text(
-                    a.titre, style = MaterialTheme.typography.titleMedium, color = c.texte,
+                    a.titre, style = MaterialTheme.typography.titleMedium, color = if (a.lue) c.texteSecondaire else c.texte,
                     maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
                 if (a.extrait.isNotEmpty()) {
@@ -575,7 +578,7 @@ private fun CarteSansMairie(onChoisir: () -> Unit) {
 /** Bandeau en haut de la liste : pas de connexion, un site qui ne répond pas (ou, dans Réglages, notifications bloquées). */
 @Composable
 internal fun Bandeau(
-    icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?, action: String? = null,
+    icone: ImageVector, titre: String, texte: String?, onReessayer: (() -> Unit)?, action: String? = null, annonce: Boolean = false,
 ) {
     val c = Kit.couleurs
     Row(
@@ -584,7 +587,8 @@ internal fun Bandeau(
     ) {
         Icon(icone, contentDescription = null, tint = c.texte)
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
+        // [annonce] : le lecteur d'écran dit le bandeau dès qu'il apparaît (« Pas de connexion »), sans attendre qu'on le trouve.
+        Column(if (annonce) Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite } else Modifier.weight(1f)) {
             Text(titre, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = c.texte)
             if (texte != null) Text(texte, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
         }
@@ -661,7 +665,8 @@ private fun ColumnScope.PremiereHorsLigne(onReessayer: () -> Unit) {
         Spacer(Modifier.height(16.dp))
         TexteCentral(stringResource(R.string.pas_de_connexion), stringResource(R.string.premiere_hors_ligne_texte))
         Spacer(Modifier.height(20.dp))
-        BoutonSecondaire(stringResource(R.string.reessayer), onReessayer, Modifier.width(180.dp))
+        // Une largeur minimale : avec de grands textes, le bouton s'élargit au lieu de couper son mot (lot 8).
+        BoutonSecondaire(stringResource(R.string.reessayer), onReessayer, Modifier.widthIn(min = 180.dp))
     }
 }
 

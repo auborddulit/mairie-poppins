@@ -53,6 +53,10 @@ import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.mairiepoppins.R
 import io.github.auborddulit.mairiepoppins.Reglages
 import io.github.auborddulit.mairiepoppins.flux.Sources
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.heightIn
 
 /**
  * « Adresse du flux » d'une source (maquettes 24 à 26) : on écrit une adresse, l'appli la teste,
@@ -151,7 +155,8 @@ private fun Echec(etat: EtatTest) {
 private fun TestEnCours() {
     val c = Kit.couleurs
     Row(
-        Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(c.accent),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).background(c.accent)
+            .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
     ) {
         CircularProgressIndicator(Modifier.size(18.dp), color = c.surAccent, trackColor = c.accent, strokeWidth = 2.5.dp)

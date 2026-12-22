@@ -40,4 +40,30 @@ class PdfsTest {
         assertNull("une page d'erreur n'est pas un PDF", pdfs.telecharger(s.adresse("/page.pdf")))
         assertNull(pdfs.telecharger(s.adresse("/absent.pdf")))
     }
+
+    @Test
+    fun `un PDF téléchargé est marqué gardé pendant une semaine`() = ServeurDEssai().use { s ->
+        s.reponses["/a.pdf"] = { ServeurDEssai.Reponse(200, "%PDF-1.4 essai".toByteArray()) }
+        s.reponses["/page.pdf"] = { ServeurDEssai.Reponse(200, "<html>erreur</html>".toByteArray()) }
+        val pdfs = Pdfs(dossier.root, Telechargeur(userAgent("0.1.1"), 5_000))
+        val a = s.adresse("/a.pdf")
+        val autre = s.adresse("/b.pdf")
+        // Rien n'est gardé tant que rien n'a été téléchargé.
+        pdfs.relire()
+        assertFalse(pdfs.estGarde(a, pdfs.gardes.value))
+        pdfs.telecharger(a)
+        assertTrue("la coche vient dès la fin du téléchargement", pdfs.estGarde(a, pdfs.gardes.value))
+        assertFalse(pdfs.estGarde(autre, pdfs.gardes.value))
+        // Ce qui n'est pas un PDF n'est pas gardé.
+        pdfs.telecharger(s.adresse("/page.pdf"))
+        assertFalse(pdfs.estGarde(s.adresse("/page.pdf"), pdfs.gardes.value))
+        // Une autre copie de l'appli (un autre écran) retrouve la coche en relisant le dossier.
+        val relu = Pdfs(dossier.root, Telechargeur(userAgent("0.1.1"), 5_000))
+        assertFalse("pas avant d'avoir regardé le dossier", relu.estGarde(a, relu.gardes.value))
+        relu.relire()
+        assertTrue(relu.estGarde(a, relu.gardes.value))
+        // Après une semaine, le PDF sera effacé au prochain téléchargement : plus de coche.
+        relu.relire(System.currentTimeMillis() + 8L * 24 * 3600 * 1000)
+        assertFalse(relu.estGarde(a, relu.gardes.value))
+    }
 }

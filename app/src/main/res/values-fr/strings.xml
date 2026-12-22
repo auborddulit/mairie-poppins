@@ -285,6 +285,8 @@
     <string name="me_prevenir_pour">Me prévenir pour</string>
     <string name="me_prevenir_pour_aide">Rien n\'est notifié pour ce qui était déjà publié. «\u00A0Notifications\u00A0», en haut, coupe tout d\'un coup.</string>
     <string name="me_prevenir_pour_coupee">Notifications coupées\u00A0: pour les remettre, touche «\u00A0Sans notifications\u00A0», en haut de l\'écran.</string>
+    <string name="notifications_coupees_pour">Notifications coupées pour %1$s.</string>
+    <string name="allumer">Allumer</string>
     <string name="rubrique_annonces">Les annonces</string>
     <string name="rubrique_annonces_detail">coupures, travaux, fermetures, avis</string>
     <string name="rubrique_agenda">L\'agenda</string>
@@ -337,7 +339,8 @@
     <string name="onglet_du_nouveau">du nouveau</string>
     <string name="documents_onglet_aucun">Aucun document pour l\'instant.</string>
     <string name="document_detail">%1$s · %2$s</string>
-    <string name="pdf_au_toucher">Un PDF se télécharge au toucher.</string>
+    <string name="pdf_au_toucher">Un toucher télécharge le PDF. Coché\u00A0: déjà téléchargé.</string>
+    <string name="pdf_garde">Déjà téléchargé</string>
 
     <!-- Onglet Documents : recherche, types, années -->
     <string name="filtre_tous">Tous</string>
@@ -369,7 +372,7 @@
     </plurals>
     <string name="sources_aucune">Aucun résultat pour «\u00A0%1$s\u00A0»</string>
     <string name="ta_commune_titre">Ta commune\u00A0?</string>
-    <string name="ta_commune_texte">L\'appli suivra sa mairie, la CC Conflent Canigó et les alertes. Tu peux en choisir plusieurs.</string>
+    <string name="ta_commune_texte">Les annonces de ta mairie, de la CC Conflent Canigó et les alertes, au même endroit. Tu peux choisir plusieurs communes. Appli non officielle, sans compte.</string>
     <string name="ta_commune_chercher">Chercher une commune</string>
     <plurals name="communes_nombre">
         <item quantity="one">%d commune</item>
@@ -379,7 +382,7 @@
     <string name="ta_commune_aucune">Aucune commune pour «\u00A0%1$s\u00A0»</string>
     <string name="ta_commune_hors_ligne">Pas de réseau</string>
     <string name="ta_commune_hors_ligne_texte">La liste des communes est incomplète.</string>
-    <string name="ta_commune_aucune_choisie">Choisis au moins une commune</string>
+    <string name="ta_commune_aucune_choisie">Aucune commune choisie</string>
     <string name="ta_commune_choisie">Choisie\u00A0: %1$s</string>
     <string name="ta_commune_choisies">Choisies\u00A0: %1$s</string>
     <string name="ta_commune_suivre">Suivre cette commune</string>

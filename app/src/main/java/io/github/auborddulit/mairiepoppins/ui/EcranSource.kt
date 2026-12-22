@@ -47,8 +47,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,6 +73,8 @@ import io.github.auborddulit.mairiepoppins.flux.TypeAlerte
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import kotlinx.coroutines.launch
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 
 /** Combien de documents l'écran d'une source montre avant « Voir les N documents ». */
 private const val DOCUMENTS_EN_TETE = 3
@@ -103,6 +103,7 @@ fun EcranSource(
     val modele = modeleSource(id)
     val etat by modele.etat.collectAsState()
     val pdfEnCours by modele.pdf.enCours.collectAsState()
+    val pdfGardes by modele.pdf.gardes.collectAsState()
     val c = Kit.couleurs
     val bandeau = remember { SnackbarHostState() }
     val ouvrir = rememberOuvreurDeLiens(bandeau)
@@ -148,7 +149,7 @@ fun EcranSource(
                         Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                             etat.documents.take(DOCUMENTS_EN_TETE).forEachIndexed { i, d ->
                                 if (i > 0) Separateur()
-                                LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir, d.estNouveau(reglages.visiteDocuments))
+                                LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir, d.estNouveau(reglages.visiteDocuments), modele.pdf.estGarde(d.adresse, pdfGardes))
                             }
                             if (etat.documents.size > DOCUMENTS_EN_TETE) {
                                 Separateur()
@@ -158,7 +159,7 @@ fun EcranSource(
                     }
                 }
 
-                if (!alerte && source.rubriques.size > 1 && reglages.suivie(source)) MePrevenirPour(source, reglages)
+                if (!alerte && source.rubriques.size > 1 && reglages.suivie(source)) MePrevenirPour(source, reglages, bandeau)
 
                 // « Avancé » : un réglage de dépannage. Une source qui ne publie que des documents n'a pas de flux à changer.
                 reglages.adresseFlux(source)?.let { adresse ->
@@ -185,6 +186,7 @@ fun EcranDocuments(id: String, reglages: Reglages, onRetour: () -> Unit) {
     val modele = modeleSource(id)
     val etat by modele.etat.collectAsState()
     val pdfEnCours by modele.pdf.enCours.collectAsState()
+    val pdfGardes by modele.pdf.gardes.collectAsState()
     val c = Kit.couleurs
     val bandeau = remember { SnackbarHostState() }
     val ouvrir = rememberOuvreurDeLiens(bandeau)
@@ -207,7 +209,7 @@ fun EcranDocuments(id: String, reglages: Reglages, onRetour: () -> Unit) {
                     Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                         nouveaux.sortedByDescending { it.nouveauLe }.forEachIndexed { i, d ->
                             if (i > 0) Separateur()
-                            LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir, nouveau = true)
+                            LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir, nouveau = true, garde = modele.pdf.estGarde(d.adresse, pdfGardes))
                         }
                     }
                     if (autres.isNotEmpty()) TitreSection(stringResource(R.string.documents_tous))
@@ -216,7 +218,7 @@ fun EcranDocuments(id: String, reglages: Reglages, onRetour: () -> Unit) {
                     Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
                         autres.forEachIndexed { i, d ->
                             if (i > 0) Separateur()
-                            LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir)
+                            LigneDocument(d, maintenant, pdfEnCours, modele.pdf::ouvrir, garde = modele.pdf.estGarde(d.adresse, pdfGardes))
                         }
                     }
                 }
@@ -228,8 +230,10 @@ fun EcranDocuments(id: String, reglages: Reglages, onRetour: () -> Unit) {
 }
 
 @Composable
-private fun LigneDocument(d: Document, maintenant: Long, enCours: String?, onOuvrir: (String) -> Unit, nouveau: Boolean = false) {
-    LignePdf(d.titre, stringResource(R.string.pdf_date, dateCourte(d.date, maintenant)), enCours == d.adresse, enCours == null, nouveau) { onOuvrir(d.adresse) }
+private fun LigneDocument(
+    d: Document, maintenant: Long, enCours: String?, onOuvrir: (String) -> Unit, nouveau: Boolean = false, garde: Boolean = false,
+) {
+    LignePdf(d.titre, stringResource(R.string.pdf_date, dateCourte(d.date, maintenant)), enCours == d.adresse, enCours == null, nouveau, garde) { onOuvrir(d.adresse) }
 }
 
 /** Les infos pratiques, ou ce qui les remplace : lecture en cours, pas de connexion, annuaire muet, pas de fiche. */
@@ -382,11 +386,23 @@ internal fun rememberOuvreurDeLiens(bandeau: SnackbarHostState): OuvreurDeLiens 
 
 /**
  * « Me prévenir pour » (maquettes 46 et 47) : un interrupteur par rubrique de la source. « Notifications », en haut de
- * l'écran, les coupe tous d'un coup : ils restent alors grisés et ne répondent plus, avec leur choix gardé pour plus tard.
+ * l'écran, les coupe tous d'un coup : ils restent alors grisés, avec leur choix gardé pour plus tard. En toucher un
+ * fait venir un mot en bas de l'écran, avec « Allumer » (maquette 89) : rien ne change sans ce geste.
  */
 @Composable
-private fun MePrevenirPour(source: Source, reglages: Reglages) {
+private fun MePrevenirPour(source: Source, reglages: Reglages, bandeau: SnackbarHostState) {
     val cloche = reglages.notifiee(source)
+    val portee = rememberCoroutineScope()
+    val coupees = stringResource(R.string.notifications_coupees_pour, source.nomCourt.texte())
+    val allumer = stringResource(R.string.allumer)
+    fun direCoupees() {
+        portee.launch {
+            // Un seul mot à la fois, même après plusieurs touchers.
+            bandeau.currentSnackbarData?.dismiss()
+            val r = bandeau.showSnackbar(coupees, actionLabel = allumer, duration = SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) reglages.changerCloche(source, true)
+        }
+    }
     TitreSection(stringResource(R.string.me_prevenir_pour))
     Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
         source.rubriques.forEachIndexed { i, r ->
@@ -394,8 +410,8 @@ private fun MePrevenirPour(source: Source, reglages: Reglages) {
             val sousTitre = if (r == Rubrique.BULLETIN && source.bulletin != null) stringResource(source.bulletin) else stringResource(sousTitreRubrique(r))
             LigneInterrupteur(
                 stringResource(titreRubrique(r)), reglages.prevenirPour(source, r),
-                { if (cloche) reglages.changerPrevenirPour(source, r, it) },
-                modifier = if (cloche) Modifier else Modifier.alpha(GRISE).semantics { disabled() },
+                { if (cloche) reglages.changerPrevenirPour(source, r, it) else direCoupees() },
+                modifier = if (cloche) Modifier else Modifier.alpha(GRISE),
                 sousTitre = sousTitre,
             )
         }

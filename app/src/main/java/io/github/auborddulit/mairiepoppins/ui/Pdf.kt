@@ -47,6 +47,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 
 /** Ce que l'écran doit faire une fois : ouvrir un PDF téléchargé, ou dire que c'est raté. */
 sealed interface EvenementPdf {
@@ -62,6 +65,15 @@ class OuvreurPdf(private val portee: CoroutineScope, private val pdfs: Pdfs) {
     val enCours: StateFlow<String?> = _enCours
     private val _evenements = Channel<EvenementPdf>(Channel.BUFFERED)
     val evenements: Flow<EvenementPdf> = _evenements.receiveAsFlow()
+
+    /** Les PDF déjà sur le téléphone (une coche au bout de leur ligne) : la même liste pour tous les écrans. */
+    val gardes: StateFlow<Set<String>> = pdfs.gardes
+
+    init {
+        portee.launch { withContext(Dispatchers.IO) { runCatching { pdfs.relire() } } }
+    }
+
+    fun estGarde(adresse: String, gardes: Set<String>): Boolean = pdfs.estGarde(adresse, gardes)
 
     fun ouvrir(adresse: String) {
         if (_enCours.value != null) return
@@ -112,10 +124,13 @@ fun SuiviPdf(ouvreur: OuvreurPdf, bandeau: SnackbarHostState, onNavigateur: (Str
 
 /**
  * Une ligne de PDF dans une carte : l'icône, le titre, une ligne de détail, puis un chevron (ou la roue qui tourne).
- * [nouveau] : arrivé depuis la visite d'avant de l'onglet Documents, « Nouveau » prend la place du chevron.
+ * [nouveau] : arrivé depuis la visite d'avant de l'onglet Documents, « Nouveau » vient avant le chevron.
+ * [garde] : le PDF est déjà sur le téléphone, une coche remplace le chevron (maquette 87).
  */
 @Composable
-fun LignePdf(titre: String, detail: String?, enCours: Boolean, actif: Boolean, nouveau: Boolean = false, onClick: () -> Unit) {
+fun LignePdf(
+    titre: String, detail: String?, enCours: Boolean, actif: Boolean, nouveau: Boolean = false, garde: Boolean = false, onClick: () -> Unit,
+) {
     val c = Kit.couleurs
     Row(
         Modifier.fillMaxWidth().clickable(enabled = actif, onClick = onClick).heightIn(min = 60.dp)
@@ -126,16 +141,26 @@ fun LignePdf(titre: String, detail: String?, enCours: Boolean, actif: Boolean, n
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(titre, style = MaterialTheme.typography.bodyLarge, fontSize = 15.5.sp, color = c.texte)
-            val ligne = if (enCours) stringResource(R.string.pdf_telechargement) else detail
-            if (ligne != null) Text(ligne, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
+            // « Téléchargement… » est annoncé par le lecteur d'écran dès qu'il apparaît.
+            if (enCours) {
+                Text(
+                    stringResource(R.string.pdf_telechargement), style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            } else if (detail != null) {
+                Text(detail, style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire)
+            }
         }
         if (enCours) {
             CircularProgressIndicator(Modifier.size(18.dp), color = c.accent, trackColor = c.accentDoux, strokeWidth = 2.5.dp)
-        } else if (nouveau) {
-            Spacer(Modifier.width(8.dp))
-            Pastille(stringResource(R.string.nouveau))
         } else {
-            Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue)
+            if (nouveau) {
+                Spacer(Modifier.width(8.dp))
+                Pastille(stringResource(R.string.nouveau))
+                Spacer(Modifier.width(4.dp))
+            }
+            if (garde) Icon(KitIcones.Fait, contentDescription = stringResource(R.string.pdf_garde), tint = c.accent)
+            else Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue)
         }
     }
 }

@@ -120,6 +120,7 @@ fun enTeteEtParAnnee(trouves: List<DocumentDe>, visite: Visite, recherche: Strin
 fun EcranDocumentsSuivis(reglages: Reglages, onReglages: () -> Unit, modele: AccueilModele = viewModel()) {
     val etat by modele.etat.collectAsState()
     val pdfEnCours by modele.pdf.enCours.collectAsState()
+    val pdfGardes by modele.pdf.gardes.collectAsState()
     val c = Kit.couleurs
     val bandeau = remember { SnackbarHostState() }
     val ouvrir = rememberOuvreurDeLiens(bandeau)
@@ -176,6 +177,8 @@ fun EcranDocumentsSuivis(reglages: Reglages, onReglages: () -> Unit, modele: Acc
                         if (trouves.isEmpty()) {
                             item { AucunResultat(recherche, type) }
                         } else {
+                            // La phrase d'aide est en haut de la liste (maquette 87) : on la lit avant de toucher un document.
+                            item { Aide(stringResource(R.string.pdf_au_toucher), Modifier.padding(start = 10.dp, end = 10.dp, bottom = 4.dp)) }
                             groupes.forEach { (titre, liste) ->
                                 item { TitreSection(titre) }
                                 itemsIndexed(liste) { i, d ->
@@ -188,11 +191,11 @@ fun EcranDocumentsSuivis(reglages: Reglages, onReglages: () -> Unit, modele: Acc
                                         LignePdf(
                                             d.document.titre, if (jour != null) stringResource(R.string.document_detail, nom, jour) else nom,
                                             pdfEnCours == d.document.adresse, pdfEnCours == null, nouveau = d.document.estNouveau(visite),
+                                            garde = modele.pdf.estGarde(d.document.adresse, pdfGardes),
                                         ) { modele.pdf.ouvrir(d.document.adresse) }
                                     }
                                 }
                             }
-                            item { Aide(stringResource(R.string.pdf_au_toucher), Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp)) }
                         }
                     }
                 }
