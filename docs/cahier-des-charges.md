@@ -115,7 +115,7 @@ Maquettes : `docs/maquettes/` (clair et sombre).
 - **Fondu** entre deux écrans et entre deux onglets : très court (moins d'un cinquième de seconde), rien au lancement, rien si le téléphone a ses animations retirées.
 - **Grands textes** : pas de taille fixe pour ce qui porte du texte (pavé de date de l'Agenda, bouton « Réessayer », bouton du test d'adresse) : une taille minimale, qui grandit avec le texte. Le bouton principal et le choix Système / Clair / Sombre viennent du kit : à voir dans le kit si quelque chose y est coupé.
 - **Lecteur d'écran** : « Téléchargement… », « Test en cours… » et le bandeau « Pas de connexion » sont annoncés dès qu'ils apparaissent ; la coche se lit « Déjà téléchargé ».
-- **Pas dans ce lot** : des notifications plus fortes pour les alertes (Android ne laisse pas changer la force d'un réglage déjà créé : à penser à part).
+- **Pas dans ce lot** : des notifications plus fortes pour les alertes (faites juste après : voir § 4, « Alertes plus fortes »).
 
 ## 4. Les notifications
 
@@ -127,6 +127,11 @@ Maquettes : `docs/maquettes/` (clair et sombre).
 - Au premier lancement, rien n'est notifié pour les annonces déjà publiées : seules les suivantes le sont. Elles ne sont pas non plus marquées « Nouveau ».
 - **Un premier suivi en douceur** (P9 de l'analyse) : quand on se met à suivre une source, ce qu'elle avait déjà publié n'est ni notifié ni marqué « Nouveau », et seules ses annonces des 30 derniers jours vont dans le Fil ; le reste est sur l'écran de la source et dans l'onglet Documents. Les documents qu'un flux mêle à ses annonces (rubrique « documents », avec un PDF) ne vont pas dans le Fil : ils sont dans l'onglet Documents.
 - Une vigilance Météo-France ou crues n'est notifiée que lorsque le niveau passe au jaune ou plus, ou change. Pour les feux de forêt, chaque entrée du flux (danger modéré ou plus, massif en orange ou en rouge) est une annonce, notifiée si la cloche est active.
+
+**Alertes plus fortes** (choix du 22 décembre 2026 ; `90-alerte-notification-forte`, `91-notification-en-haut`) : une alerte **orange ou rouge** (météo, crues ; pour les feux, massif en orange ou rouge, danger élevé ou très élevé) arrive « en fort » : sa notification s'affiche en haut de l'écran, avec le son. C'est le même seuil que le bord coloré de la carte « Alertes en cours ». Le jaune, la fin d'une vigilance et tout ce qui vient d'une mairie restent discrets, comme avant.
+
+- **Écart voulu avec « un canal Android par source »** : chaque alerte suivie a un second réglage dans le téléphone, « Vigilance météo · orange et rouge ». Android ne laisse pas une appli renforcer un réglage déjà créé ; le premier garde ainsi ce qu'on y a réglé, et chacun se règle à part.
+- Sur l'écran d'une alerte, sous « Notifications », quand elles sont allumées : « Orange ou rouge : la notification s'affiche en haut de l'écran. » et le lien « Régler dans le téléphone », qui ouvre ce réglage d'Android.
 
 ## 4 bis. Les mots de l'appli
 

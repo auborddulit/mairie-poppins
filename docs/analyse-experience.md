@@ -156,7 +156,7 @@ Proposition :
 
 - **[Moyen]** **« Plus tard » ne revient jamais.** La carte disparaît pour toujours. Le mot promet un rappel. Soit « Non merci », soit la reproposer une fois, une semaine après.
 - **[Moyen]** La notification d'un document (voir A6).
-- **[Moyen]** Une alerte orange et une délibération arrivent **avec la même force** (même réglage Android pour tous les canaux). Les alertes mériteraient un canal « important ».
+- **[Moyen]** Une alerte orange et une délibération arrivent **avec la même force** (même réglage Android pour tous les canaux). Les alertes mériteraient un canal « important ». *(Fait le 22 décembre 2026, après le lot 8 : l'orange et le rouge ont leur propre réglage, en fort.)*
 - **[Petit]** Trois façons d'actualiser (ouverture de l'appli, tirer le Fil, « Vérifier » dans Réglages), dont une seule envoie des notifications. C'est voulu, mais « Vérifier » dans la partie Notifications des Réglages gagnerait à s'appeler « Essayer maintenant ».
 
 ### B5. Les alertes — le point le plus sensible
