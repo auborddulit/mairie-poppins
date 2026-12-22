@@ -228,9 +228,10 @@ def dessin(s, chemins, x, y, color, size=24, sw=1.8):
           f'stroke-linecap="round" stroke-linejoin="round">{chemins}</g>')
 
 
-def puces(s, y, choisie=0, alertes=False):
+def puces(s, y, choisie=0, alertes=False, x0=16):
+    """Les puces du Fil ; la dernière, « + Commune », ouvre « Communes et alertes » ([x0] négatif : rangée défilée)."""
     c = s.c
-    x = 16
+    x = x0
     liste = [("Tout", None)] + ([("Alertes", ALERTE)] if alertes else []) + [("Fillols", MAIRIE), ("Catllar", MAIRIE), ("Conflent Canigó", MONTAGNE)]
     for i, (nom, ic) in enumerate(liste):
         w = len(nom) * 8 + (40 if ic or i == choisie else 28) + 6
@@ -244,6 +245,11 @@ def puces(s, y, choisie=0, alertes=False):
                 dessin(s, ic, x + 10, y + 8, c.text, 18, 1.6)
             s.add(t(x + (34 if ic else 14), y + 22, nom, 14, c.text))
         x += w + 8
+    # Une action, pas un filtre : en couleur d'accent.
+    w = len("Commune") * 8 + 46
+    s.rect(x + 0.5, y + 0.5, w - 1, 33, 10, None, c.accent, 1)
+    dessin(s, PLUS, x + 10, y + 8, c.accent, 18, 1.8)
+    s.add(t(x + 34, y + 22, "Commune", 14, c.accent, 500))
 
 
 def carte(s, y, source, date, titre, extrait=(), nouveau=False, vignette=False, mairie=True, icone=None):
@@ -487,6 +493,54 @@ def entete_titre(s, titre, cloche_active=None):
         cloche(s, 364, 76, cloche_active)
 
 
+PLUS = '<path d="M12 5.5v13M5.5 12h13"/>'
+GLOBE = '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/>'
+
+
+def pilule(s, x, y, label, genre, ic=None, h=40):
+    """Un bouton en pilule : « plein » (accent), « doux » (allumé) ou « contour » (éteint). Renvoie sa largeur."""
+    c = s.c
+    w = len(label) * 7.6 + (48 if ic else 32)
+    if genre == "plein":
+        s.rect(x, y, w, h, h / 2, c.accent); coul = c.on
+    elif genre == "doux":
+        s.rect(x, y, w, h, h / 2, c.soft); coul = c.softText
+    else:
+        s.rect(x + 0.5, y + 0.5, w - 1, h - 1, h / 2, None, c.faded, 1); coul = c.text
+    tx = x + 16
+    if ic:
+        dessin(s, ic, x + 14, y + h / 2 - 9, coul, 18, 1.8); tx = x + 38
+    s.add(t(tx, y + h / 2 + 5, label, 14, coul, 500))
+    return w
+
+
+def rangee_suivi(s, y, suivi=True, notifs=True):
+    """En haut de l'écran d'une commune ou d'une alerte (lot 4) : « Suivre » d'abord, les notifications en option."""
+    c = s.c
+    if not suivi:
+        w = pilule(s, 16, y, "Suivre", "plein", PLUS)
+        s.add(t(16 + w + 14, y + 16, "Ses annonces dans ton Fil,", 12.5, c.muted))
+        s.add(t(16 + w + 14, y + 33, "avec une notification à chaque nouvelle.", 12.5, c.muted))
+    else:
+        w = pilule(s, 16, y, "Dans ton Fil", "doux", COCHE)
+        if notifs:
+            pilule(s, 16 + w + 8, y, "Notifications", "doux", CLOCHE)
+        else:
+            pilule(s, 16 + w + 8, y, "Sans notifications", "contour", CLOCHE_COUPEE)
+
+
+def avance(s, y, adresse):
+    """« Avancé » : l'adresse du flux, réglage de dépannage, en bas de l'écran."""
+    c = s.c
+    s.section(y, "Avancé")
+    y += 12
+    s.rect(16, y, 380, 68, 16, c.card)
+    s.add(t(32, y + 30, "Adresse du flux", 16, c.text))
+    s.add(t(32, y + 50, adresse, 13, c.muted))
+    dessin(s, CHEVRON, 360, y + 22, c.faded)
+    return y + 68
+
+
 def lignes_carte(s, y, lignes, h=64):
     """lignes : (icône, titre, sous-titre, action, chevron). Renvoie le bas de la carte."""
     c = s.c
@@ -548,33 +602,82 @@ def reglages_sources(th):
     return s
 
 
-def source_fillols(th):
+INFOS_FILLOLS = [(HORLOGE, "Lundi et jeudi, 9 h – 12 h", None, None, False),
+                 (TELEPHONE, "04 68 00 00 00", None, "Appeler", False),
+                 (COURRIEL, "mairie@exemple.fr", None, "Écrire", False),
+                 (LIEU, "1 place de la Mairie", None, "Carte", False)]
+DOCUMENTS_FILLOLS = [(FICHIER, "Pv conseil municipal du 09 juin 2026", "PDF · Conseil municipal", None, True),
+                     (FICHIER, "Affiche loto", "PDF · 12 déc.", None, True),
+                     (FICHIER, "La Fulla n° 12", "PDF · Bulletin", None, True),
+                     (None, "Voir les 56 documents", None, None, True)]
+RUBRIQUES_FILLOLS = [("Les annonces", "coupures, travaux, fermetures, avis", True),
+                     ("L'agenda", "fêtes, concerts, sorties", True),
+                     ("Le conseil municipal", "convocations et procès-verbaux", True),
+                     ("Les arrêtés et délibérations", "décisions officielles de la mairie", False),
+                     ("Le bulletin", "La Fulla", True)]
+
+
+def ecran_commune(th, nom, site, adresse, suivi=True, notifs=True, infos=INFOS_FILLOLS, documents=DOCUMENTS_FILLOLS,
+                  rubriques=None, defile=0):
+    """Écran d'une commune (lot 4) : « Suivre » et les notifications en haut, puis ce qu'on vient chercher (infos
+    pratiques, site officiel, documents), puis « Me prévenir pour » et « Avancé ». [defile] : la page remontée d'autant."""
     s = S(th); c = s.c
-    s.statusbar(); entete_titre(s, "Mairie de Fillols", True)
-    s.section(128, "Infos pratiques")
-    y = lignes_carte(s, 140, [(HORLOGE, "Lundi et jeudi, 9 h – 12 h", None, None, False),
-                              (TELEPHONE, "04 68 00 00 00", None, "Appeler", False),
-                              (COURRIEL, "mairie@exemple.fr", None, "Écrire", False),
-                              (LIEU, "1 place de la Mairie", None, "Carte", False)], 52)
-    s.add(t(26, y + 20, "Source : annuaire du service public · vérifié le 14 déc.", 12.5, c.muted))
-    y += 52
-    s.section(y, "Documents publiés")
-    y = lignes_carte(s, y + 12, [(FICHIER, "Compte rendu du conseil du 6 octobre", "PDF · 9 oct.", None, True),
-                                 (FICHIER, "Affiche loto", "PDF · 12 déc.", None, True),
-                                 (FICHIER, "Bulletin municipal n° 12", "PDF · 2 juil.", None, True),
-                                 (None, "Voir les 56 documents", None, None, True)], 60)
-    y += 32
-    s.section(y, "Suivi")
+    y = 112 - defile
+    rangee_suivi(s, y, suivi, notifs)
+    y += 68
+    s.section(y, "Infos pratiques")
     y += 12
-    s.rect(16, y, 380, 132, 16, c.card)
-    s.add(t(32, y + 38, "Suivre", 16, c.text))
-    s.switch(328, y + 16, True)
-    s.sep(y + 64)
-    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
-    s.add(t(32, y + 114, "auborddulit.github.io/flux-conflent/fillols.xml", 13, c.muted))
-    dessin(s, CHEVRON, 360, y + 86, c.faded)
+    if infos:
+        y = lignes_carte(s, y, infos, 52)
+        s.add(t(26, y + 20, "Source : annuaire du service public · mis à jour le 14 déc.", 12.5, c.muted))
+        y += 36
+    else:
+        y = bandeau(s, y, HORS_LIGNE, ["Pas de connexion", "Les infos pratiques viennent de", "l'annuaire du service public."])
+    y = lignes_carte(s, y, [(GLOBE, "Voir le site officiel", site, None, True)], 64)
+    y += 32
+    if documents:
+        s.section(y, "Documents publiés")
+        y = lignes_carte(s, y + 12, documents, 60) + 32
+    if rubriques and suivi:
+        s.section(y, "Me prévenir pour")
+        y += 12; h = 68
+        s.rect(16, y, 380, h * len(rubriques), 16, c.card)
+        if not notifs:
+            s.add('<g opacity="0.38">')
+        for i, (titre, sous, on) in enumerate(rubriques):
+            yy = y + i * h
+            if i:
+                s.sep(yy)
+            s.add(t(32, yy + 30, titre, 16, c.text)); s.add(t(32, yy + 50, sous, 13, c.muted))
+            s.switch(328, yy + 18, on)
+        if not notifs:
+            s.add('</g>')
+        y += h * len(rubriques)
+        if notifs:
+            aide = ["Rien n'est notifié pour ce qui était déjà publié.", "« Notifications », en haut, coupe tout d'un coup."]
+        else:
+            aide = ["Notifications coupées : pour les remettre, touche", "« Sans notifications », en haut de l'écran."]
+        s.add(t(26, y + 22, aide[0], 12.5, c.muted)); s.add(t(26, y + 40, aide[1], 12.5, c.muted))
+        y += 72
+    avance(s, y, adresse)
+    s.rect(0, 0, W, 104, 0, c.bg)
+    s.statusbar(); entete_titre(s, nom)
+    s.rect(0, 880, W, 35, 0, c.bg)
     s.navpill()
     return s
+
+
+def source_fillols(th):
+    return ecran_commune(th, "Mairie de Fillols", "fillols.fr", "auborddulit.github.io/flux-conflent/fillols.xml", rubriques=RUBRIQUES_FILLOLS)
+
+
+def source_pas_suivie(th):
+    """Une commune qu'on ne suit pas encore : un seul bouton, qui dit ce qu'il fait."""
+    return ecran_commune(th, "Mairie de Codalet", "codalet.fr", "auborddulit.github.io/flux-conflent/codalet.xml",
+                         suivi=False, documents=None,
+                         infos=[(HORLOGE, "Mardi et vendredi, 14 h – 17 h", None, None, False),
+                                (TELEPHONE, "04 68 00 00 01", None, "Appeler", False),
+                                (LIEU, "2 rue de l'Église", None, "Carte", False)])
 
 
 def adresse_flux(th, etat="saisie"):
@@ -629,25 +732,8 @@ def documents(th):
 
 
 def source_cc_sans_infos(th):
-    s = S(th); c = s.c
-    s.statusbar(); entete_titre(s, "CC Conflent Canigó", False)
-    s.section(128, "Infos pratiques")
-    y = bandeau(s, 140, HORS_LIGNE, ["Pas de connexion", "Les infos pratiques viennent de", "l'annuaire du service public."])
-    s.section(y + 20, "Documents publiés")
-    s.add(t(26, y + 48, "Aucun PDF dans ses annonces pour l'instant.", 14, c.muted))
-    y += 104
-    s.section(y, "Suivi")
-    y += 12
-    s.rect(16, y, 380, 132, 16, c.card)
-    s.add(t(32, y + 38, "Suivre", 16, c.text))
-    s.switch(328, y + 16, False)
-    s.sep(y + 64)
-    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
-    s.add(t(32, y + 114, "www.conflentcanigo.fr/blog-feed.xml", 13, c.muted))
-    dessin(s, CHEVRON, 360, y + 86, c.faded)
-    s.add(t(26, y + 156, "Ni suivi ni notifications : l'appli ne lit plus rien ici.", 12.5, c.muted))
-    s.navpill()
-    return s
+    return ecran_commune(th, "CC Conflent Canigó", "conflentcanigo.fr", "www.conflentcanigo.fr/blog-feed.xml",
+                         notifs=False, infos=None, documents=None)
 
 
 def accueil_aucune_source(th):
@@ -917,9 +1003,10 @@ def ecran_alerte(th, titre, cloche_active, en_cours, aides, liens, source, chang
     derniers changements, cette source. Le contour du rond est à la couleur du niveau (jaune, orange, rouge), sinon gris."""
     s = S(th); c = s.c
     fraicheur = fraicheur or A_JOUR
-    s.statusbar(); entete_titre(s, titre, cloche_active)
-    s.section(128, "En ce moment")
-    y = 140
+    s.statusbar(); entete_titre(s, titre)
+    rangee_suivi(s, 112, True, cloche_active)
+    s.section(180, "En ce moment")
+    y = 192
     hauteur = sum(76 + 18 * (len(d) - 1) for _, _, d, _ in en_cours)
     s.rect(16, y, 380, hauteur, 16, c.card)
     for i, (ic, ti, detail, niveau) in enumerate(en_cours):
@@ -944,15 +1031,7 @@ def ecran_alerte(th, titre, cloche_active, en_cours, aides, liens, source, chang
         s.section(y, "Derniers changements")
         y = lignes_carte(s, y + 12, [(ic, a, b, None, True) for ic, a, b in changements], 60)
         y += 32
-    s.section(y, "Suivi")
-    y += 12
-    s.rect(16, y, 380, 132, 16, c.card)
-    s.add(t(32, y + 38, "Suivre", 16, c.text))
-    s.switch(328, y + 16, True)
-    s.sep(y + 64)
-    s.add(t(32, y + 94, "Adresse du flux", 16, c.text))
-    s.add(t(32, y + 114, adresse, 13, c.muted))
-    dessin(s, CHEVRON, 360, y + 86, c.faded)
+    avance(s, y, adresse)
     s.rect(0, 880, W, 35, 0, c.bg)
     s.navpill()
     return s
@@ -960,7 +1039,7 @@ def ecran_alerte(th, titre, cloche_active, en_cours, aides, liens, source, chang
 
 def source_crues(th, vigilance=True):
     return ecran_alerte(
-        th, "Crues de la Têt", vigilance,
+        th, "Crues de la Têt", True,
         [(VAGUE, "Vigilance crues jaune", ["depuis aujourd'hui à 10 h"], "jaune") if vigilance else
          (VAGUE, "Pas de vigilance (vert)", ["retour au vert le 2 nov. à 16 h"], None),
          (VAGUE, "Hauteur à Marquixanes", ["1,42 m le 18/12 à 9 h 55" if vigilance else "0,31 m le 02/11 à 15 h 55"], None)],
@@ -984,7 +1063,7 @@ def source_feux(th, saison=True):
         aides = [["Hors saison, de mi-septembre à mai, les sources", "ne publient rien."]]
         changements = []
     return ecran_alerte(
-        th, "Feux de forêt", saison, en_cours, aides,
+        th, "Feux de forêt", True, en_cours, aides,
         [("Carte d'accès aux massifs", "risque-prevention-incendie.fr"), ("Météo des forêts", "meteofrance.com")],
         ["Sources : Météo-France et préfecture, Licence Ouverte."],
         changements, "auborddulit.github.io/flux-conflent/feux-66.xml")
@@ -1008,7 +1087,7 @@ def source_meteo(th, vigilance=True, inconnu=False):
         en_cours = [(NUAGE, "Pas de vigilance", ["Ni aujourd'hui ni demain (vert)"], None)]
         changements = [ancien]
     return ecran_alerte(
-        th, "Vigilance météo", vigilance or inconnu, en_cours, [], [("Voir sur Météo-France", "vigilance.meteofrance.fr")],
+        th, "Vigilance météo", True, en_cours, [], [("Voir sur Météo-France", "vigilance.meteofrance.fr")],
         ["Source : Météo-France, Licence Ouverte 2.0."],
         changements, "auborddulit.github.io/flux-conflent/vigilance-66.xml", fraicheur)
 
@@ -1016,48 +1095,10 @@ def source_meteo(th, vigilance=True, inconnu=False):
 
 # ----- Rubriques et notifications
 
-RUBRIQUES_FILLOLS = [("Les annonces", "coupures, travaux, fermetures, avis", True),
-                     ("L'agenda", "fêtes, concerts, sorties", True),
-                     ("Le conseil municipal", "convocations et procès-verbaux", True),
-                     ("Les arrêtés et délibérations", "décisions officielles de la mairie", False),
-                     ("Le bulletin", "La Fulla", True)]
-
-
 def source_rubriques(th, cloche_active=True):
-    s = S(th); c = s.c
-    s.statusbar(); entete_titre(s, "Mairie de Fillols", cloche_active)
-    s.section(128, "Me prévenir pour")
-    y = 140; h = 68
-    s.rect(16, y, 380, h * len(RUBRIQUES_FILLOLS), 16, c.card)
-    if not cloche_active:
-        s.add('<g opacity="0.38">')
-    for i, (titre, sous, on) in enumerate(RUBRIQUES_FILLOLS):
-        yy = y + i * h
-        if i:
-            s.sep(yy)
-        s.add(t(32, yy + 30, titre, 16, c.text)); s.add(t(32, yy + 50, sous, 13, c.muted))
-        s.switch(328, yy + 18, on)
-    if not cloche_active:
-        s.add('</g>')
-    y += h * len(RUBRIQUES_FILLOLS)
-    if cloche_active:
-        aide = ["Rien n'est notifié pour ce qui était déjà publié.", "La cloche en haut coupe tout d'un coup."]
-    else:
-        aide = ["Notifications coupées : touche la cloche en haut", "pour les remettre."]
-    s.add(t(26, y + 22, aide[0], 12.5, c.muted)); s.add(t(26, y + 40, aide[1], 12.5, c.muted))
-    y += 72
-    s.section(y, "Infos pratiques")
-    y = lignes_carte(s, y + 12, [(HORLOGE, "Lundi et jeudi, 9 h – 12 h", None, None, False),
-                                 (TELEPHONE, "04 68 00 00 00", None, "Appeler", False),
-                                 (COURRIEL, "mairie@exemple.fr", None, "Écrire", False),
-                                 (LIEU, "1 place de la Mairie", None, "Carte", False)], 52)
-    s.add(t(26, y + 20, "Source : annuaire du service public · vérifié le 14 déc.", 12.5, c.muted))
-    y += 52
-    s.section(y, "Documents publiés")
-    lignes_carte(s, y + 12, [(FICHIER, "Pv conseil municipal du 09 juin 2026", "PDF · Conseil municipal", None, True),
-                             (FICHIER, "La Fulla n° 12", "PDF · Bulletin", None, True)], 60)
-    s.navpill()
-    return s
+    """Le bas de l'écran de Fillols : les documents, « Me prévenir pour », « Avancé »."""
+    return ecran_commune(th, "Mairie de Fillols", "fillols.fr", "auborddulit.github.io/flux-conflent/fillols.xml",
+                         notifs=cloche_active, rubriques=RUBRIQUES_FILLOLS, defile=470)
 
 
 def notifications_rubriques(th):
@@ -1364,18 +1405,26 @@ def fil_sans_commune(th):
     return s
 
 
-def ligne_source(s, yy, ic, nom, sous, on, h=60):
-    """Une ligne de l'écran Sources ; un nom trop long ([nom] en liste) tient sur deux lignes, et la ligne grandit."""
+def ligne_source(s, yy, ic, nom, sous, suivi, h=60):
+    """Une ligne de « Communes et alertes » (lot 4) : à droite, « Suivre », ou une coche si c'est déjà suivi ; les
+    notifications se règlent sur l'écran de la commune. Un nom trop long ([nom] en liste) tient sur deux lignes."""
     c = s.c
     noms = nom if isinstance(nom, list) else [nom]
-    dessin(s, ic, 32, yy + 18 + 10 * (len(noms) - 1), c.text)
+    hauteur_texte = 20 * len(noms) + (19 if sous else 0)
+    haut = yy + (h - hauteur_texte) / 2
+    dessin(s, ic, 32, yy + h / 2 - 12, c.text)
     for i, n in enumerate(noms):
-        s.add(t(68, yy + 27 + 20 * i, n, 16, c.text))
-    s.add(t(68, yy + 46 + 20 * (len(noms) - 1), sous, 13, c.muted))
+        s.add(t(68, haut + 16 + 20 * i, n, 16, c.text))
+    if sous:
+        s.add(t(68, haut + 16 + 20 * len(noms) - 1, sous, 13, c.muted))
     milieu = yy + h / 2
-    s.add(f'<g transform="translate(0,{milieu - 34}) translate(356,34) scale(0.9) translate(-356,-34)">')
-    cloche(s, 356, 34, on)
-    s.add('</g>')
+    if suivi:
+        s.add(f'<circle cx="358" cy="{milieu}" r="18" fill="{c.soft}"/>')
+        dessin(s, COCHE, 348, milieu - 10, c.softText, 20, 2)
+    else:
+        w = len("Suivre") * 7.6 + 30
+        s.rect(380 - w + 0.5, milieu - 17.5, w - 1, 35, 18, None, c.accent, 1)
+        s.add(t(380 - w / 2, milieu + 5, "Suivre", 14, c.accent, 500, "middle"))
 
 
 def groupes_sources(s, y, groupes, h=60):
@@ -1383,7 +1432,8 @@ def groupes_sources(s, y, groupes, h=60):
     for titre, lignes in groupes:
         s.section(y, titre)
         y += 12
-        hauteurs = [h + 20 * (len(l[1]) - 1 if isinstance(l[1], list) else 0) for l in lignes]
+        # Une ligne sans sous-titre est plus basse ; un nom sur deux lignes la fait grandir.
+        hauteurs = [(h if l[2] else h - 8) + 20 * (len(l[1]) - 1 if isinstance(l[1], list) else 0) - (4 if isinstance(l[1], list) and not l[2] else 0) for l in lignes]
         s.rect(16, y, 380, sum(hauteurs), 16, c.card)
         yy = y
         for i, (l, hl) in enumerate(zip(lignes, hauteurs)):
@@ -1395,10 +1445,15 @@ def groupes_sources(s, y, groupes, h=60):
     return y
 
 
-TERRITOIRE = [(LIEU, ["Parc naturel régional", "des Pyrénées catalanes"], "Pas dans ton Fil", False),
-              (LIEU, "Office de tourisme Conflent Canigó", "Pas dans ton Fil", False),
-              (LIEU, "Préfecture des Pyrénées-Orientales", "Pas dans ton Fil", False),
-              (LIEU, ["Département", "des Pyrénées-Orientales"], "Pas dans ton Fil", False)]
+TERRITOIRE = [(LIEU, ["Parc naturel régional", "des Pyrénées catalanes"], None, False),
+              (LIEU, ["Office de tourisme", "Conflent Canigó"], None, False),
+              (LIEU, ["Préfecture", "des Pyrénées-Orientales"], None, False),
+              (LIEU, ["Département", "des Pyrénées-Orientales"], None, False)]
+# « Ce que tu suis » en premier : alertes, communauté de communes et communes réunies, visibles dès l'ouverture.
+SUIVIS = [(NUAGE, "Vigilance météo", "Avec notifications", True), (FLAMME, "Feux de forêt", "Avec notifications", True),
+          (VAGUE, "Crues de la Têt", "Avec notifications", True), (MONTAGNE, "CC Conflent Canigó", "Avec notifications", True),
+          (MAIRIE, "Fillols", "Avec notifications", True), (MAIRIE, "Prades", "Sans notifications", True)]
+AUTRES = [(MAIRIE, n, None, False) for n in ["Arboussols", "Baillestavy", "Campôme", "Catllar", "Codalet", "Corneilla-de-Conflent"]]
 
 
 def sources_communes(th, recherche=None, defile=False):
@@ -1407,30 +1462,34 @@ def sources_communes(th, recherche=None, defile=False):
     if not defile:
         champ(s, 112, recherche, "Chercher une commune ou une alerte")
     if recherche:
-        s.add(t(26, 190, "2 résultats", 13, c.muted))
-        groupes_sources(s, 222, [("Mairies", [(MAIRIE, "Codalet", "Pas dans ton Fil", False),
-                                             (MAIRIE, "Corneilla-de-Conflent", "Pas dans ton Fil", False)])])
-    elif not defile:
-        groupes_sources(s, 190, [
-            ("Alertes", [(NUAGE, "Vigilance météo", "Dans ton Fil", True), (FLAMME, "Feux de forêt", "Dans ton Fil", True),
-                         (VAGUE, "Crues de la Têt", "Dans ton Fil", True)]),
-            ("Intercommunalité", [(MONTAGNE, "CC Conflent Canigó", "Dans ton Fil", True)]),
-            ("Territoire", TERRITOIRE),
-            ("Tes communes", [(MAIRIE, "Fillols", "Dans ton Fil", True), (MAIRIE, "Prades", "Dans ton Fil", False)])])
+        s.add(t(26, 190, "3 résultats", 13, c.muted))
+        groupes_sources(s, 222, [("Ce que tu suis", [(MONTAGNE, "CC Conflent Canigó", "Avec notifications", True)]),
+                                 ("Communes", [(MAIRIE, "Codalet", None, False),
+                                               (MAIRIE, "Corneilla-de-Conflent", None, False)])])
     else:
-        # Plus bas dans la liste : la fin du territoire, puis les communes.
-        groupes_sources(s, 190 - 330, [
-            ("Alertes", [(NUAGE, "Vigilance météo", "Dans ton Fil", True), (FLAMME, "Feux de forêt", "Dans ton Fil", True),
-                         (VAGUE, "Crues de la Têt", "Dans ton Fil", True)]),
-            ("Intercommunalité", [(MONTAGNE, "CC Conflent Canigó", "Dans ton Fil", True)]),
-            ("Territoire", TERRITOIRE),
-            ("Tes communes", [(MAIRIE, "Fillols", "Dans ton Fil", True), (MAIRIE, "Prades", "Dans ton Fil", False)]),
-            ("Autres communes · 20", [(MAIRIE, n, "Pas dans ton Fil", False) for n in ["Arboussols", "Baillestavy", "Campôme", "Catllar", "Codalet"]])])
-        s.rect(0, 0, W, 104, 0, c.bg)
-        s.statusbar(); entete_titre(s, "Communes et alertes")
-    s.rect(0, 880, W, 35, 0, c.bg)
+        groupes_sources(s, 190 - (470 if defile else 0), [("Ce que tu suis", SUIVIS), ("Territoire", TERRITOIRE),
+                                                          ("Autres communes · 20", AUTRES)])
+        if defile:
+            s.rect(0, 0, W, 104, 0, c.bg)
+            s.statusbar(); entete_titre(s, "Communes et alertes")
     s.rect(0, 880, W, 35, 0, c.bg)
     s.navpill()
+    return s
+
+
+def fil_puce_commune(th):
+    """Le Fil, puces défilées jusqu'au bout : la dernière, « + Commune », ouvre « Communes et alertes »."""
+    s = S(th); c = s.c
+    s.statusbar(); entete_accueil(s)
+    puces(s, 118, alertes=True, x0=-306)
+    y = carte(s, 168, "Mairie de Fillols", "Aujourd'hui, 11 h 20", ["Coupure d'eau mardi 22 décembre,", "de 9 h à 12 h"],
+              ["Travaux sur le réseau, route du Col."], nouveau=True)
+    y = carte(s, y, "CC Conflent Canigó", "Hier", ["Médiathèque fermée pendant les", "fêtes, réouverture le 5 janvier"], mairie=False)
+    y = carte(s, y, "Mairie de Catllar", "16 déc.", ["Marché de Noël sur la place,", "dimanche 20 décembre"],
+              ["Vin chaud et artisans du village."])
+    s.add(t(206, 768, "Mis à jour aujourd'hui à 18 h", 12.5, c.muted, 400, "middle"))
+    s.add(t(206, 788, "Appli non officielle : la source fait foi.", 12.5, c.muted, 400, "middle"))
+    onglets(s, 0)
     return s
 
 
@@ -1492,7 +1551,9 @@ def main():
               ("60-sources-communes", sources_communes),
               ("61-sources-recherche", lambda th: sources_communes(th, "co")),
               ("62-sources-communes-defile", lambda th: sources_communes(th, defile=True)),
-              ("63-ta-commune-hors-ligne", lambda th: ta_commune(th, hors_ligne=True))]
+              ("63-ta-commune-hors-ligne", lambda th: ta_commune(th, hors_ligne=True)),
+              ("65-fil-puce-commune", fil_puce_commune),
+              ("66-source-pas-suivie", source_pas_suivie)]
     for nom, fn in ecrans:
         for th in k.THEMES:
             open(f"{OUT}/{nom}-{th}.svg", "w").write(fn(th).svg())
