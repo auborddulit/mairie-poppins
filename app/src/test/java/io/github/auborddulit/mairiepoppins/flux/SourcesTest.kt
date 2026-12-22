@@ -43,17 +43,6 @@ class SourcesTest {
 
 class SourcesAVerifierTest {
     @Test
-    fun suivieOuCloche() {
-        val suivies = setOf("fillols")
-        val cloches = setOf("catllar")
-        assertEquals(
-            listOf(Sources.FILLOLS, Sources.CATLLAR),
-            sourcesAVerifier(Sources.ECRITES, { it.id in suivies }, { it.id in cloches }),
-        )
-        assertEquals(emptyList<Source>(), sourcesAVerifier(Sources.ECRITES, { false }, { false }))
-    }
-
-    @Test
     fun chaqueSourceASaFicheDansLAnnuaire() {
         // Les mairies et l'intercommunalité ont leur fiche ; les alertes (crues) n'en ont pas.
         assertTrue(Sources.ECRITES.filter { it.genre != Genre.ALERTE }.all { !it.annuaire.isNullOrEmpty() })

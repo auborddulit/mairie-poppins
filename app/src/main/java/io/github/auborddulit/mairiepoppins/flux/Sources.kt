@@ -171,13 +171,6 @@ object Sources {
     }
 }
 
-/**
- * Les sources que l'appli va voir : celles suivies sur l'accueil, et celles dont la cloche est active
- * (une source ni suivie ni à cloche n'est plus interrogée).
- */
-fun sourcesAVerifier(sources: List<Source>, suivie: (Source) -> Boolean, cloche: (Source) -> Boolean): List<Source> =
-    sources.filter { suivie(it) || cloche(it) }
-
 /** Les sites que l'appli interroge, pour « À propos » : « auborddulit.github.io, catllar.fr… ». */
 fun sitesDesSources(adresses: List<String>): String =
     adresses.mapNotNull { runCatching { URI(it).host }.getOrNull() }.distinct().sorted().joinToString(", ")

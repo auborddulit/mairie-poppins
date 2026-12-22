@@ -50,12 +50,15 @@ import kotlinx.coroutines.withContext
 import java.text.Collator
 
 /** Un groupe de l'écran Sources : son titre et ses sources, avec le nom à montrer. */
+/** L'ordre des genres dans « Ce que tu suis ». */
+private val GENRES = listOf(Genre.ALERTE, Genre.INTERCOMMUNALITE, Genre.TERRITOIRE, Genre.MAIRIE)
+
 private class Groupe(val titre: String, val lignes: List<Pair<Source, String>>)
 
 /**
- * Sources (maquettes 60 à 62) : une recherche, puis les alertes, l'intercommunalité, le territoire, « Tes communes »
- * (suivies ou à cloche) et les autres communes, les plus nombreuses, en dernier. Chaque ligne ouvre l'écran de la
- * source ; la cloche se touche à part. Pendant une recherche, les sources trouvées sont rangées par genre.
+ * « Communes et alertes » (maquettes 60 à 62) : une recherche, puis « Ce que tu suis » en premier, et ce qu'on peut
+ * encore suivre : alertes, intercommunalité, territoire, et les autres communes, les plus nombreuses, en dernier.
+ * Chaque ligne ouvre l'écran de la commune ou de l'alerte ; « Suivre » (ou la coche) se touche à part.
  */
 @Composable
 fun EcranSources(reglages: Reglages, onRetour: () -> Unit, onSource: (String) -> Unit) {
@@ -71,19 +74,19 @@ fun EcranSources(reglages: Reglages, onRetour: () -> Unit, onSource: (String) ->
 
     val cherche = recherche.isNotBlank()
     val trouves = if (cherche) noms.filter { (s, nom) -> nomTrouve(nom, recherche) || nomTrouve(s.nom.texte(), recherche) } else noms
+    // « Ce que tu suis » en premier (maquettes 60 à 62). Le rangement est celui de l'ouverture de l'écran : une ligne
+    // ne change pas de groupe sous le doigt quand on touche « Suivre », seulement son bouton.
+    val suivisAuDepart = rememberSaveable { ArrayList(reglages.sourcesSuivies().map { it.id }) }
+    val (tiens, autres) = trouves.partition { it.first.id in suivisAuDepart }
     val groupes = buildList {
-        add(Groupe(stringResource(R.string.groupe_alertes), duGenre(Genre.ALERTE, trouves)))
-        add(Groupe(stringResource(R.string.groupe_intercommunalite), duGenre(Genre.INTERCOMMUNALITE, trouves)))
-        add(Groupe(stringResource(R.string.groupe_territoire), duGenre(Genre.TERRITOIRE, trouves)))
-        val mairies = duGenre(Genre.MAIRIE, trouves)
-        if (cherche) {
-            add(Groupe(stringResource(R.string.groupe_mairies), mairies))
-        } else {
-            val (tiennes, autres) = mairies.partition { reglages.suivie(it.first) || reglages.cloche(it.first) }
-            add(Groupe(stringResource(R.string.groupe_tes_communes), tiennes))
-            val titre = if (tiennes.isEmpty()) stringResource(R.string.groupe_mairies) else stringResource(R.string.groupe_autres_communes, autres.size)
-            add(Groupe(titre, autres))
-        }
+        add(Groupe(stringResource(R.string.section_sources), GENRES.flatMap { duGenre(it, tiens) }))
+        add(Groupe(stringResource(R.string.groupe_alertes), duGenre(Genre.ALERTE, autres)))
+        add(Groupe(stringResource(R.string.groupe_intercommunalite), duGenre(Genre.INTERCOMMUNALITE, autres)))
+        add(Groupe(stringResource(R.string.groupe_territoire), duGenre(Genre.TERRITOIRE, autres)))
+        val mairies = duGenre(Genre.MAIRIE, autres)
+        val titre = if (cherche || tiens.none { it.first.genre == Genre.MAIRIE }) stringResource(R.string.groupe_communes)
+        else stringResource(R.string.groupe_autres_communes, mairies.size)
+        add(Groupe(titre, mairies))
     }.filter { it.lignes.isNotEmpty() }
 
     Column(Modifier.fillMaxSize().background(c.fond).safeDrawingPadding()) {
@@ -105,7 +108,7 @@ fun EcranSources(reglages: Reglages, onRetour: () -> Unit, onSource: (String) ->
                         g.lignes.forEachIndexed { i, (s, nom) ->
                             if (i > 0) Separateur()
                             LigneSource(
-                                s, nom, reglages.suivie(s), reglages.cloche(s), { reglages.changerCloche(s, it) },
+                                s, nom, reglages.suivie(s), reglages.notifiee(s), { reglages.changerSuivie(s, it) },
                                 onClick = { onSource(s.id) },
                             )
                         }
@@ -131,24 +134,30 @@ private fun AucuneSource(recherche: String) {
     }
 }
 
-/** Une source : son icône, son nom (sur deux lignes s'il est long), « Sur l'accueil » ou non ; la cloche se touche à part. */
+/**
+ * Une ligne : son icône, son nom (sur deux lignes s'il est long), « Avec notifications » ou « Sans notifications » si
+ * elle est suivie ; à droite, « Suivre » ou la coche, qui se touche à part.
+ */
 @Composable
-private fun LigneSource(source: Source, nom: String, suivie: Boolean, cloche: Boolean, onCloche: (Boolean) -> Unit, onClick: () -> Unit) {
+private fun LigneSource(source: Source, nom: String, suivie: Boolean, notifiee: Boolean, onSuivre: (Boolean) -> Unit, onClick: () -> Unit) {
     val c = Kit.couleurs
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 60.dp)
-            .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(R.string.ouvrir_source), onClick = onClick)
+            .heightIn(min = if (suivie) 60.dp else 52.dp).padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icones.pour(source), contentDescription = null, tint = c.texte)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(nom, style = MaterialTheme.typography.bodyLarge, color = c.texte)
-            Text(
-                stringResource(if (suivie) R.string.sur_accueil else R.string.pas_sur_accueil),
-                style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire,
-            )
+            if (suivie) {
+                Text(
+                    stringResource(if (notifiee) R.string.avec_notifications else R.string.sans_notifications),
+                    style = MaterialTheme.typography.bodySmall, color = c.texteSecondaire,
+                )
+            }
         }
-        BoutonCloche(cloche, onCloche, stringResource(R.string.me_prevenir_source, source.nom.texte()))
+        Spacer(Modifier.width(8.dp))
+        BoutonSuivre(suivie, source.nom.texte(), onSuivre)
     }
 }

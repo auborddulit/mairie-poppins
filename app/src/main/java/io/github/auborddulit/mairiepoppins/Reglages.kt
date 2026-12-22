@@ -12,7 +12,6 @@ import io.github.auborddulit.mairiepoppins.flux.Genre
 import io.github.auborddulit.mairiepoppins.flux.Rubrique
 import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
-import io.github.auborddulit.mairiepoppins.flux.sourcesAVerifier
 import java.io.File
 
 /** Accent par défaut : Prune (écart voulu avec le guide du kit, qui dit « Système » ; voir le cahier des charges, § 5). */
@@ -32,8 +31,39 @@ fun adresseALire(enregistree: String?, source: Source): String? =
     if (source.adresseFlux == null) null else enregistree?.trim()?.takeIf { it.isNotEmpty() } ?: source.adresseFlux
 
 /**
- * Ce que « Ta commune ? » règle au premier lancement : les communes choisies, la CC et les alertes sont suivies et à
- * cloche ; tout le reste (les sources de départ comprises) ne l'est pas.
+ * Ce que le passage à « Suivre d'abord » (lot 4) change dans d'anciens réglages, où le suivi et la cloche étaient
+ * indépendants : [aSuivre], ce qui était notifié sans être suivi (rien n'est perdu) ; [sansNotifications], ce qui était
+ * suivi sans cloche (reste silencieux, alors que suivre prévient désormais d'office) ; [clochesAOublier], la cloche
+ * éteinte de ce qui n'est pas suivi (pour que « Suivre » y allume les notifications).
+ */
+data class RepriseDuSuivi(val aSuivre: Set<String>, val sansNotifications: Set<String>, val clochesAOublier: Set<String>)
+
+/** [reglages] : les anciens réglages (`suivie_<id>` et `cloche_<id>`) ; [parDefaut] : les sources suivies et à cloche au départ. */
+fun repriseDuSuivi(reglages: Map<String, Any?>, parDefaut: Set<String>): RepriseDuSuivi {
+    fun ids(prefixe: String) = reglages.keys.filter { it.startsWith(prefixe) }.map { it.removePrefix(prefixe) }
+    val tous = (ids(CLE_SUIVIE) + ids(CLE_CLOCHE) + parDefaut).toSet()
+    val aSuivre = mutableSetOf<String>()
+    val sansNotifications = mutableSetOf<String>()
+    val clochesAOublier = mutableSetOf<String>()
+    for (id in tous) {
+        val suivie = reglages[CLE_SUIVIE + id] as? Boolean ?: (id in parDefaut)
+        val clocheEcrite = reglages[CLE_CLOCHE + id] as? Boolean
+        val cloche = clocheEcrite ?: (id in parDefaut)
+        when {
+            cloche && !suivie -> aSuivre += id
+            suivie && !cloche && clocheEcrite == null -> sansNotifications += id
+            !suivie && clocheEcrite == false -> clochesAOublier += id
+        }
+    }
+    return RepriseDuSuivi(aSuivre, sansNotifications, clochesAOublier)
+}
+
+private const val CLE_SUIVIE = "suivie_"
+private const val CLE_CLOCHE = "cloche_"
+
+/**
+ * Ce que « Ta commune ? » règle au premier lancement : les communes choisies, la CC et les alertes sont suivies (donc
+ * avec notifications) ; tout le reste (les sources de départ comprises) ne l'est pas.
  */
 fun choixDeDepart(sources: List<Source>, choisies: Set<String>): Map<String, Boolean> =
     sources.associate { s -> s.id to (s.id in choisies || s.genre == Genre.INTERCOMMUNALITE || s.genre == Genre.ALERTE) }
@@ -61,13 +91,15 @@ class Reglages(context: Context) {
         prefs.edit { putString(CLE_ACCENT, choix.cle) }
     }
 
-    // Suivie sur l'accueil, et cloche (« Me prévenir ») : oui au départ pour les sources de départ, non pour les autres.
+    // « Suivre d'abord » (lot 4) : suivre met dans le Fil ; les notifications sont une option de ce qui est suivi.
+    // Suivie : oui au départ pour les sources de départ, non pour les autres. La cloche, tant qu'on n'y a pas touché,
+    // est allumée : suivre prévient d'office.
     // Les sources du catalogue arrivent après : ce qui n'est pas encore en mémoire se lit dans les préférences.
     private val suivies = mutableStateMapOf<String, Boolean>()
     private val cloches = mutableStateMapOf<String, Boolean>()
     private val adresses = mutableStateMapOf<String, String>()
 
-    /** Ses annonces et sa puce sont sur l'accueil. */
+    /** Ses annonces et sa puce sont dans le Fil ; l'appli ne lit que ce qui est suivi. */
     fun suivie(source: Source): Boolean = suivies[source.id] ?: prefs.getBoolean(CLE_SUIVIE + source.id, source.parDefaut)
 
     fun changerSuivie(source: Source, oui: Boolean) {
@@ -75,18 +107,21 @@ class Reglages(context: Context) {
         prefs.edit { putBoolean(CLE_SUIVIE + source.id, oui) }
     }
 
-    /** « Me prévenir » : une notification par nouvelle annonce de cette source. */
-    fun cloche(source: Source): Boolean = cloches[source.id] ?: prefs.getBoolean(CLE_CLOCHE + source.id, source.parDefaut)
+    /** Le choix « Notifications » de cette source, gardé même quand elle n'est plus suivie. Voir [notifiee]. */
+    fun cloche(source: Source): Boolean = cloches[source.id] ?: prefs.getBoolean(CLE_CLOCHE + source.id, true)
+
+    /** Une notification par nouvelle annonce : seulement pour ce qui est suivi. Ne plus suivre coupe les notifications. */
+    fun notifiee(source: Source): Boolean = suivie(source) && cloche(source)
 
     fun changerCloche(source: Source, oui: Boolean) {
         cloches[source.id] = oui
         prefs.edit { putBoolean(CLE_CLOCHE + source.id, oui) }
     }
 
-    // « Me prévenir pour » : rubrique par rubrique, sous la cloche (qui coupe tout d'un coup).
+    // « Me prévenir pour » : rubrique par rubrique, sous « Notifications » (qui coupe tout d'un coup).
     private val rubriques = mutableStateMapOf<String, Boolean>()
 
-    /** L'interrupteur de cette rubrique, sans tenir compte de la cloche. */
+    /** L'interrupteur de cette rubrique, sans tenir compte de « Notifications ». */
     fun prevenirPour(source: Source, rubrique: Rubrique): Boolean =
         rubriques[cleRubrique(source, rubrique)] ?: prefs.getBoolean(CLE_PREVENIR + cleRubrique(source, rubrique), rubrique.prevenirParDefaut)
 
@@ -96,15 +131,15 @@ class Reglages(context: Context) {
     }
 
     /** Une notification pour cette rubrique de cette source : sa cloche, puis son interrupteur. */
-    fun prevenir(source: Source, rubrique: Rubrique): Boolean = cloche(source) && prevenirPour(source, rubrique)
+    fun prevenir(source: Source, rubrique: Rubrique): Boolean = notifiee(source) && prevenirPour(source, rubrique)
 
     private fun cleRubrique(source: Source, rubrique: Rubrique) = source.id + "_" + rubrique.name.lowercase()
 
-    /** Les sources suivies sur l'accueil. */
+    /** Les sources suivies : celles du Fil. */
     fun sourcesSuivies(): List<Source> = Sources.toutes.filter(::suivie)
 
-    /** Les sources que l'appli va voir : suivies, ou à cloche active. */
-    fun sourcesAVerifier(): List<Source> = sourcesAVerifier(Sources.toutes, ::suivie, ::cloche)
+    /** Les sources que l'appli va voir : celles qui sont suivies, et elles seules. */
+    fun sourcesAVerifier(): List<Source> = sourcesSuivies()
 
     /** Adresse du premier flux d'annonces à lire pour [source] ; null si elle ne publie que des documents. */
     fun adresseFlux(source: Source): String? = adresseALire(adresses[source.id] ?: prefs.getString(CLE_ADRESSE + source.id, null), source)
@@ -133,15 +168,28 @@ class Reglages(context: Context) {
     )
         private set
 
+    // D'anciens réglages (suivi et cloche indépendants) sont repris une seule fois. Après [premierChoixFait], qui regarde
+    // si des réglages existent ; une appli neuve n'a rien à reprendre, et ne note rien avant « Ta commune ? ».
+    init {
+        if (premierChoixFait && !prefs.getBoolean(CLE_SUIVRE_DABORD, false)) {
+            val reprise = repriseDuSuivi(prefs.all, Sources.ECRITES.filter { it.parDefaut }.map { it.id }.toSet())
+            prefs.edit {
+                reprise.aSuivre.forEach { putBoolean(CLE_SUIVIE + it, true) }
+                reprise.sansNotifications.forEach { putBoolean(CLE_CLOCHE + it, false) }
+                reprise.clochesAOublier.forEach { remove(CLE_CLOCHE + it) }
+                putBoolean(CLE_SUIVRE_DABORD, true)
+            }
+        }
+    }
+
     /** Les communes choisies (aucune : « Passer pour l'instant ») ; la CC et les alertes sont suivies d'office. */
     fun choisirCommunes(choisies: Set<String>) {
         choixDeDepart(Sources.toutes, choisies).forEach { (id, oui) ->
             val s = Sources.parId(id) ?: return@forEach
             changerSuivie(s, oui)
-            changerCloche(s, oui)
         }
         premierChoixFait = true
-        prefs.edit { putBoolean(CLE_PREMIER_CHOIX, true) }
+        prefs.edit { putBoolean(CLE_PREMIER_CHOIX, true).putBoolean(CLE_SUIVRE_DABORD, true) }
     }
 
     /** La carte « Une notification par nouvelle annonce ? » de l'accueil a eu sa réponse (Autoriser ou Plus tard). */
@@ -158,9 +206,8 @@ class Reglages(context: Context) {
         const val CLE_THEME = "theme"
         const val CLE_ACCENT = "accent"
         const val CLE_ADRESSE = "adresse_flux_"
-        const val CLE_SUIVIE = "suivie_"
-        const val CLE_CLOCHE = "cloche_"
         const val CLE_PREVENIR = "prevenir_"
+        const val CLE_SUIVRE_DABORD = "suivre_dabord"
         const val CLE_CARTE_NOTIFICATIONS = "carte_notifications_vue"
         const val CLE_PREMIER_CHOIX = "premier_choix_fait"
     }

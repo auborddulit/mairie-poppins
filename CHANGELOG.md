@@ -56,6 +56,10 @@
 - La carte « Alertes en cours » dit quand elle a été mise à jour, et un toucher ouvre l'écran de l'alerte.
 - Sans mise à jour depuis plus de 24 heures, une alerte affiche « Inconnu » au lieu de « Pas de vigilance ».
 - Sur chaque alerte et dans « À propos » : « En cas d'urgence, suis FR-Alert et les consignes de la préfecture. »
+- Suivre en deux gestes : un bouton « Suivre » sur chaque ligne de « Communes et alertes », et une puce « + Commune » au bout des puces du Fil.
+- Suivre une commune ou une alerte allume ses notifications ; « Notifications », en haut de son écran, les coupe. Ne plus suivre les coupe aussi.
+- « Communes et alertes » montre d'abord ce que tu suis.
+- Écran d'une commune : les infos pratiques et « Voir le site officiel » d'abord, les réglages ensuite ; « Adresse du flux » est rangée sous « Avancé ».
 
 ### English
 - First app skeleton: home, settings and About.
@@ -112,3 +116,7 @@
 - The “Current alerts” card says when it was last updated, and a tap opens the alert’s screen.
 - With no update for more than 24 hours, an alert shows “Unknown” instead of “No warning”.
 - On each alert and in “About”: “In an emergency, follow FR-Alert and the prefecture’s instructions.”
+- Following in two taps: a “Follow” button on each line of “Communes and alerts”, and a “+ Commune” chip at the end of the Feed’s chips.
+- Following a commune or an alert turns its notifications on; “Notifications”, at the top of its screen, turns them off. Unfollowing turns them off too.
+- “Communes and alerts” shows what you follow first.
+- A commune’s screen: practical information and “See the official website” first, settings after; “Feed address” now sits under “Advanced”.

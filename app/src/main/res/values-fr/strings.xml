@@ -79,8 +79,6 @@
     <string name="pieces_jointes">Pièces jointes</string>
     <!-- Étape 4 : sources suivies -->
     <string name="section_sources">Ce que tu suis</string>
-    <string name="me_prevenir">Me prévenir</string>
-    <string name="me_prevenir_source">Me prévenir · %1$s</string>
     <string name="infos_pratiques">Infos pratiques</string>
     <string name="appeler">Appeler</string>
     <string name="ecrire">Écrire</string>
@@ -93,10 +91,17 @@
     <string name="documents_publies">Documents publiés</string>
     <string name="documents_aucun">Aucun PDF dans ses annonces pour l\'instant.</string>
     <string name="pdf_date">PDF · %1$s</string>
-    <string name="cette_source">Suivi</string>
     <string name="suivre_accueil">Suivre</string>
+    <string name="suivre_source">Suivre · %1$s</string>
+    <string name="suivre_explication">Ses annonces dans ton Fil, avec une notification à chaque nouvelle.</string>
+    <string name="suivre_explication_alerte">Sur la carte «\u00A0Alertes en cours\u00A0» de ton Fil, avec une notification à chaque changement.</string>
+    <string name="avec_notifications">Avec notifications</string>
+    <string name="sans_notifications">Sans notifications</string>
+    <string name="site_officiel">Voir le site officiel</string>
+    <string name="avance">Avancé</string>
+    <string name="puce_commune">Commune</string>
+    <string name="ajouter_commune">Ajouter une commune ou une alerte</string>
     <string name="adresse_flux">Adresse du flux</string>
-    <string name="source_ignoree">Ni suivi ni notifications\u00A0: l\'appli ne lit plus rien ici.</string>
     <string name="ouvrir_source">Ouvrir sa fiche</string>
     <string name="adresse_flux_aide">Un flux RSS ou Atom. L\'appli le lit pour le tester avant d\'enregistrer l\'adresse.</string>
     <string name="enregistrer_tester">Enregistrer et tester</string>
@@ -155,9 +160,8 @@
     <string name="verification_jamais">Seulement avec du réseau. Aucune mise à jour pour l\'instant.</string>
     <string name="groupe_alertes">Alertes</string>
     <string name="groupe_intercommunalite">Intercommunalité</string>
-    <string name="groupe_mairies">Mairies</string>
+    <string name="groupe_communes">Communes</string>
     <string name="sur_accueil">Dans ton Fil</string>
-    <string name="pas_sur_accueil">Pas dans ton Fil</string>
     <string name="carte_notifications_titre">Une notification par nouvelle annonce\u00A0?</string>
     <string name="carte_notifications_texte">L\'appli regarde 4\u00A0fois par jour s\'il y a du nouveau. Les notifications se règlent dans Réglages, commune par commune.</string>
     <string name="notif_marquer_lu">Marquer comme lu</string>
@@ -266,8 +270,8 @@
 
     <!-- Rubriques : « Me prévenir pour » sur l'écran d'une source, et titres des notifications -->
     <string name="me_prevenir_pour">Me prévenir pour</string>
-    <string name="me_prevenir_pour_aide">Rien n\'est notifié pour ce qui était déjà publié. La cloche en haut coupe tout d\'un coup.</string>
-    <string name="me_prevenir_pour_coupee">Notifications coupées\u00A0: touche la cloche en haut pour les remettre.</string>
+    <string name="me_prevenir_pour_aide">Rien n\'est notifié pour ce qui était déjà publié. «\u00A0Notifications\u00A0», en haut, coupe tout d\'un coup.</string>
+    <string name="me_prevenir_pour_coupee">Notifications coupées\u00A0: pour les remettre, touche «\u00A0Sans notifications\u00A0», en haut de l\'écran.</string>
     <string name="rubrique_annonces">Les annonces</string>
     <string name="rubrique_annonces_detail">coupures, travaux, fermetures, avis</string>
     <string name="rubrique_agenda">L\'agenda</string>
@@ -339,7 +343,6 @@
     <string name="documents_recherche_aide">La recherche regarde les titres, pas le contenu des PDF.</string>
     <!-- Catalogue : écran Sources, « Ta commune ? », Fil sans mairie (maquettes 57 à 63) -->
     <string name="groupe_territoire">Territoire</string>
-    <string name="groupe_tes_communes">Tes communes</string>
     <string name="groupe_autres_communes">Autres communes · %1$d</string>
     <string name="sources_chercher">Chercher une commune ou une alerte</string>
     <plurals name="sources_resultats">
