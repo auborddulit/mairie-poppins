@@ -37,8 +37,10 @@ open(dest_trait, "w").write(
     '<!-- Icône au trait de l\'en-tête : elle prend la couleur du texte (tint). -->\n'
     '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n    android:width="48dp"\n    android:height="48dp"\n'
     '    android:viewportWidth="48"\n    android:viewportHeight="48">\n' + paths("    ") + "\n</vector>\n")
-# Icône du lanceur : 108 x 108, dessin agrandi 1,25 fois et centré dans la zone sûre (cercle de 66).
-echelle, cx, cy = 1.25, 24.5, 26.0
+# Icône du lanceur : 108 x 108, dessin agrandi 1,40 fois et centré dans la zone sûre (cercle de 66, que ne coupe
+# aucune forme d'icône). Le point le plus loin du centre, la pointe du parapluie (41,5 ; 42,5), est à 23,7 du centre
+# du dessin : 23,7 x 1,40 = 33,2, juste au bord. Au-delà, un lanceur peut la rogner (choix du 2026-12-23 : 1,25 paraissait petit).
+echelle, cx, cy = 1.40, 24.5, 26.0
 tx, ty = 54 - cx * echelle, 54 - cy * echelle
 open(dest_lanceur, "w").write(
     '<?xml version="1.0" encoding="utf-8"?>\n' + entete +

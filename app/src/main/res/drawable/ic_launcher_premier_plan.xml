@@ -7,10 +7,10 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:scaleX="1.25"
-        android:scaleY="1.25"
-        android:translateX="23.375"
-        android:translateY="21.5">
+        android:scaleX="1.4"
+        android:scaleY="1.4"
+        android:translateX="19.7"
+        android:translateY="17.6">
         <path
             android:pathData="M6.5,21h25a1.5,1.5 0 0 1 1.5,1.5v12a1.5,1.5 0 0 1 -1.5,1.5h-25a1.5,1.5 0 0 1 -1.5,-1.5v-12a1.5,1.5 0 0 1 1.5,-1.5z"
             android:strokeColor="@android:color/white"
