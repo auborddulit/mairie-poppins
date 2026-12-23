@@ -86,6 +86,7 @@
 - Réglages, « L'appli » : « Rechercher » une mise à jour, et un interrupteur pour la recherche automatique (éteint d'office si l'appli vient d'Obtainium ou d'un magasin).
 - À la première ouverture, trois étapes courtes : ta commune, les alertes à suivre, puis les notifications.
 - Réglages, « L'appli » : « Revoir les premiers réglages » rouvre ces étapes, avec tes choix actuels déjà remplis.
+- L'icône de l'appli est plus grande sur l'écran d'accueil, sans rien de coupé.
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -171,3 +172,4 @@
 - Settings, “The app”: “Check” for an update, and a switch for the automatic check (off from the start if the app comes from Obtainium or a store).
 - On first launch, three short steps: your commune, the alerts to follow, then notifications.
 - Settings, “The app”: “Go through the first settings again” reopens these steps, with your current choices already filled in.
+- The app icon is bigger on the home screen, with nothing cut off.
