@@ -150,7 +150,7 @@ Choix du 22 décembre 2026 ; maquettes `104-web-commune`, `105-web-fil`, `106-we
 - **Alertes** : une ligne par couleur et par jour pour la vigilance météo. Sans nouvelles depuis plus de 24 heures, une alerte est « inconnue », comme dans l'appli. La puce « Alertes » montre aussi ce qui va bien, et rappelle FR-Alert.
 - **Commune qui ne publie que des documents** (sept le 22 décembre 2026) : la liste le dit, et sa puce mène au site de la mairie.
 - **Téléphone** : deux onglets en bas, Fil et Agenda. **Ordinateur** : une seule page, les annonces à gauche, les alertes et l'agenda à droite.
-- **Aspect** : les couleurs du kit, accent Prune ; clair ou sombre selon l'appareil. Français et anglais selon la langue du navigateur, mêmes mots que l'appli (§ 4 bis).
+- **Aspect** : les couleurs du kit, accent Grenat ; clair ou sombre selon l'appareil. Français et anglais selon la langue du navigateur, mêmes mots que l'appli (§ 4 bis).
 - **Hébergement** : GitHub Pages, comme les flux, à l'adresse `https://auborddulit.github.io/mairie-poppins/`. Pas de serveur à nous. Le code est dans ce dépôt.
 - **Flux** : le navigateur ne lit que `https://auborddulit.github.io/flux-conflent/`. Les sources qui ont leur propre flux (CC, Catllar, Villefranche-de-Conflent, le Parc… : 13 flux) doivent donc y être recopiées, réduites à ce qui est dit plus haut : c'est la demande D à `flux-conflent` (`docs/demandes-flux-conflent.md`, § 9), à faire avant de coder le site. Le catalogue donne l'adresse de chaque copie. L'appli Android continue de lire les flux d'origine.
 - **PanneauPocket** n'est pas lu, comme dans l'appli.

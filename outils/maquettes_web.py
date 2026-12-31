@@ -29,8 +29,8 @@ def i(n,s=24,c=""): return f'<svg class="i {c}" width="{s}" height="{s}" viewBox
 logo=lambda s:f'<svg class="i logo" width="{s}" height="{s}" viewBox="0 0 48 48">{MP}</svg>'
 CSS=f"""@font-face{{font-family:Outfit;font-weight:300;src:url(file://{F}/kit_outfit_light.ttf)}}@font-face{{font-family:Outfit;font-weight:700;src:url(file://{F}/kit_outfit_bold.ttf)}}
 *{{box-sizing:border-box;margin:0}}
-.clair{{--bg:#fff;--card:#F3F3F3;--text:#14181A;--muted:#566064;--faded:#8A9397;--line:#DFE3E1;--accent:#6750A4;--on:#fff;--soft:#EDE7F6;--st:#4F378B;--or:#E8590C;--ja:#D9A400}}
-.sombre{{--bg:#000;--card:#161616;--text:#ECEFEE;--muted:#A3ADB0;--faded:#6F7A7E;--line:#2A3134;--accent:#D0BCFF;--on:#21005D;--soft:#2B2340;--st:#E0D2FF;--or:#FF7B00;--ja:#FFD600}}
+.clair{{--bg:#fff;--card:#F3F3F3;--text:#14181A;--muted:#566064;--faded:#8A9397;--line:#DFE3E1;--accent:#9C144A;--on:#fff;--soft:#FFE6EA;--st:#8F2448;--or:#E8590C;--ja:#D9A400}}
+.sombre{{--bg:#000;--card:#161616;--text:#ECEFEE;--muted:#A3ADB0;--faded:#6F7A7E;--line:#2A3134;--accent:#F58CA6;--on:#280B13;--soft:#402028;--st:#FBAFBF;--or:#FF7B00;--ja:#FFD600}}
 body{{font:400 15px/1.35 Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}}
 .i{{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}} .logo{{stroke-width:1.2}}
 .r{{display:flex;align-items:center}} .g{{flex:1;min-width:0}} .m{{color:var(--muted);font-size:13px}} .f{{color:var(--faded)}} .a{{color:var(--accent)}}
