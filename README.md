@@ -16,6 +16,10 @@ Les annonces de ta mairie et de ta communauté de communes sur ton téléphone, 
 
 Le détail est dans le [cahier des charges](docs/cahier-des-charges.md), et les écrans dans les [maquettes](docs/maquettes/).
 
+## Sur iPhone ou ordinateur
+
+Une [version web](https://auborddulit.github.io/mairie-poppins/), à ouvrir par un simple lien : les alertes en cours, les annonces et l'agenda des communes choisies, sans compte. Elle n'envoie pas de notifications. Le code est dans `web/`.
+
 ## Installer
 
 Android 8.0 ou plus récent. Un seul APK, pour tous les téléphones.
@@ -43,6 +47,8 @@ Chaque [version](https://github.com/auborddulit/mairie-poppins/releases) a son A
 
 L'appli demande les pages et les flux des seules sources que tu suis. Ces sites, et GitHub pour les flux fabriqués par [flux-conflent](https://github.com/auborddulit/flux-conflent), voient l'adresse IP de ton téléphone, comme pour n'importe quelle page web. Les images des annonces sont demandées au site qui les publie, une seule fois chacune, pour les vignettes. GitHub est aussi consulté au plus une fois par jour pour savoir s'il y a une nouvelle version de l'appli (réglable). Rien d'autre ne sort : ni position, ni identifiant, ni statistique.
 
+La version web ne lit que GitHub, qui la publie avec les flux ; les communes choisies et ce qui a déjà été vu restent dans le navigateur.
+
 ## Licence
 
 Code : [AGPL-3.0-or-later](LICENSE). Icône au trait (style Arcticons) : CC BY-SA 4.0.
@@ -54,5 +60,7 @@ Code : [AGPL-3.0-or-later](LICENSE). Icône au trait (style Arcticons) : CC BY-S
 Your town hall's and your community of communes' notices on your phone, with a notification for each new one, **no Google, no account, no tracker**. Unofficial app: the source is always authoritative.
 
 **Install** (Android 8.0 or later): download [MairiePoppins.apk](https://github.com/auborddulit/mairie-poppins/releases/latest/download/MairiePoppins.apk) from the phone, or add this repository to Obtainium. The app can then update itself: it asks GitHub for a new version at most once a day (can be turned off, and off by default when installed by Obtainium or a store), downloads nothing without your consent, and checks the SHA-256, application ID, version and signing certificate before installing.
+
+**iPhone or computer**: a [web version](https://auborddulit.github.io/mairie-poppins/) shows the current alerts, notices and events of your communes, without an account or notifications.
 
 License: AGPL-3.0-or-later. Line icon: CC BY-SA 4.0.
