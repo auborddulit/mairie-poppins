@@ -189,7 +189,7 @@ Choix du 19 décembre 2026 (lot 2 de `docs/analyse-experience.md`) : un mot par 
 - Français et anglais (`values/` en anglais, `values-fr/` en français), **tutoiement**, aucun texte en dur dans le code.
 - Chaque requête porte un `User-Agent` qui dit « Mairie Poppins » et sa version. L'appli ménage les sites des communes : 4 vérifications par jour au plus, plus celles que l'utilisateur demande.
 - Sans réseau, l'appli montre ce qu'elle a déjà, avec l'heure de la dernière vérification et « Réessayer ».
-- Accent par défaut : **Prune** (écart voulu avec le guide, qui dit « Système »).
+- Accent par défaut : **Système**, comme le guide (choix du 31 décembre 2026 ; c'était Prune, retiré du kit). L'icône reste violette.
 - **Couleurs de vigilance** (écart voulu avec le kit, qui n'a que le rouge de sens ; choix du 19 décembre 2026) : jaune, orange et rouge, écrites à un seul endroit de l'appli (`ui/CouleursVigilance.kt`), plus soutenues en clair, plus vives en sombre. Elles ne servent qu'au contour du rond d'une alerte et au bord de la carte « Alertes en cours » ; pas de vert (sans vigilance, le rond est gris). Le niveau reste toujours écrit en mots. À proposer au kit.
 - Fabrication et publication : la fabrication commune du kit (guide du kit, § 13), version `0.1.N`, APK `MairiePoppins.apk`.
 

@@ -28,7 +28,7 @@ Je ne suis pas développeur. Je travaille depuis le navigateur et je teste sur u
   - Accueil : `EnTeteAccueil` (icône, « Mairie » + « Poppins », ⋮, ⚙). Écrans secondaires : `EnTeteSecondaire`.
   - Réglages dans l'ordre du guide (§ 7) : réglages de l'appli, `SectionApparence`, Langue, L'appli → À propos, puis `PiedDeVersion`.
   - À propos au modèle du guide (§ 8), avec la mention « non officielle ».
-  - Accent par défaut : **Prune** (écart voulu avec le guide, noté dans le cahier, § 5).
+  - Accent par défaut : **Système** (cahier, § 5). L'icône garde son violet.
 - Licence AGPL-3.0-or-later. Vérifier la licence de toute bibliothèque (libre seulement) et l'ajouter à `Bibliotheques.kt` (affichée dans « À propos »).
 - Français et anglais : `values/` en anglais, `values-fr/` en français. **Tutoiement**, aucun texte en dur dans le code. Tourner les phrases pour éviter un accord au genre de la personne. Typographie française : « », espace insécable (`\u00A0`) avant « : » et dans les guillemets, point médian ·.
 - Réseau : chaque requête porte un User-Agent `MairiePoppins/<version>` ; l'adresse de chaque source est définie à un seul endroit (`Adresses.kt`). Sans réseau, l'appli montre ce qu'elle a, avec l'heure de la dernière vérification et « Réessayer ».

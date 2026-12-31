@@ -6,14 +6,24 @@ import org.junit.Test
 
 class ReglagesTest {
     @Test
-    fun accentParDefautPrune() {
-        assertEquals(Accent.PRUNE, accentDepuisCle(null))
+    fun accentParDefautSysteme() {
+        assertEquals(Accent.SYSTEME, accentDepuisCle(null))
     }
 
     @Test
     fun accentEnregistreGarde() {
         assertEquals(Accent.SYSTEME, accentDepuisCle("systeme"))
-        assertEquals(Accent.VERT, accentDepuisCle("vert"))
+        assertEquals(Accent.SAPIN, accentDepuisCle("sapin"))
+    }
+
+    @Test
+    fun accentDeLAnciennePaletteRemplace() {
+        assertEquals(Accent.TORRENT, accentDepuisCle("sarcelle"))
+        assertEquals(Accent.GENTIANE, accentDepuisCle("bleu"))
+        assertEquals(Accent.GRENAT, accentDepuisCle("prune"))
+        assertEquals(Accent.ABRICOT, accentDepuisCle("cuivre"))
+        assertEquals(Accent.GENET, accentDepuisCle("ocre"))
+        assertEquals(Accent.SAPIN, accentDepuisCle("vert"))
     }
 
     @Test
