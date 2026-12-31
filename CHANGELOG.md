@@ -87,6 +87,8 @@
 - À la première ouverture, trois étapes courtes : ta commune, les alertes à suivre, puis les notifications.
 - Réglages, « L'appli » : « Revoir les premiers réglages » rouvre ces étapes, avec tes choix actuels déjà remplis.
 - L'icône de l'appli est plus grande sur l'écran d'accueil, sans rien de coupé.
+- Six nouvelles couleurs d'accent, inspirées du Conflent : Grenat, Abricot, Genêt, Sapin, Torrent et Gentiane. La couleur que tu avais choisie devient celle qui la remplace. Au départ, l'appli prend maintenant la couleur de ton téléphone, au lieu de Prune.
+
 ### English
 - First app skeleton: home, settings and About.
 - Light or dark theme, and accent colour (Plum by default).
@@ -173,3 +175,4 @@
 - On first launch, three short steps: your commune, the alerts to follow, then notifications.
 - Settings, “The app”: “Go through the first settings again” reopens these steps, with your current choices already filled in.
 - The app icon is bigger on the home screen, with nothing cut off.
+- Six new accent colours, inspired by the Conflent valley: Garnet, Apricot, Broom, Fir, Torrent and Gentian. The colour you had chosen becomes the one that replaces it. To start with, the app now takes your phone's colour instead of Plum.

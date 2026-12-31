@@ -14,12 +14,12 @@ import io.github.auborddulit.mairiepoppins.flux.Source
 import io.github.auborddulit.mairiepoppins.flux.Sources
 import java.io.File
 
-/** Accent par défaut : Prune (écart voulu avec le guide du kit, qui dit « Système » ; voir le cahier des charges, § 5). */
-val ACCENT_PAR_DEFAUT = Accent.PRUNE
+/** Accent par défaut : Système, comme le veut le guide du kit (cahier des charges, § 5). */
+val ACCENT_PAR_DEFAUT = Accent.SYSTEME
 
 /**
- * Accent enregistré → choix. Rien d'enregistré : Prune. Une valeur inconnue (accent disparu) :
- * Système, comme le veut le kit.
+ * Accent enregistré → choix. Rien d'enregistré : Système. Un accent de l'ancienne palette du kit donne
+ * celui qui le remplace ; une valeur inconnue donne Système.
  */
 fun accentDepuisCle(cle: String?): Accent = if (cle == null) ACCENT_PAR_DEFAUT else Accent.depuisCle(cle)
 
