@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fabriqué par kit-graphisme-app/outils/icones.py : ne pas modifier à la main. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.25"
+        android:scaleY="1.25"
+        android:translateX="24"
+        android:translateY="24">
+        <path
+            android:pathData="M 5.95 19.05 H 30.95 A 1.5 1.5 0 0 1 32.45 20.55 V 32.55 A 1.5 1.5 0 0 1 30.95 34.05 H 5.95 A 1.5 1.5 0 0 1 4.45 32.55 V 20.55 A 1.5 1.5 0 0 1 5.95 19.05 Z"
+            android:strokeColor="#14181A"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 8.45 24.05 h 16 M 8.45 28.55 h 11 M 9.45 34.05 v 7 M 27.45 34.05 v 7"
+            android:strokeColor="#14181A"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 8.95 19.05 c 2.8 -1.9 16.2 -1.9 19 0"
+            android:strokeColor="#14181A"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 12.45 18.25 v -5.4 c 0 -1.7 12 -1.7 12 0 v 5.4 M 12.45 15.45 h 12"
+            android:strokeColor="#14181A"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 22.65 13.25 A 1.2 1.2 0 1 1 20.25 13.25 A 1.2 1.2 0 1 1 22.65 13.25 Z"
+            android:strokeColor="#14181A"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 40.95 9.55 a 2.6 2.6 0 0 0 -5.2 0 M 40.95 9.55 v 6.5"
+            android:strokeColor="#14181A"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 40.95 16.05 l 2.6 4 l -1.4 16 h -2.4 l -1.4 -16 z"
+            android:strokeColor="#14181A"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M 39.25 24.55 h 3.4 M 40.95 36.05 v 4.5"
+            android:strokeColor="#14181A"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>
