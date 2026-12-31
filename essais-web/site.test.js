@@ -54,6 +54,14 @@ essai("à la première visite, on choisit ses communes, et le choix est gardé",
   assert.equal(await page.locator(".puce").count(), 5);
 });
 
+essai("le cadre d'une commune se voit au clavier, pas au toucher", { communes: null }, async (page) => {
+  const cadre = (nom) => page.locator(".commune", { hasText: nom }).evaluate((e) => getComputedStyle(e).outlineStyle);
+  await page.getByText("Fillols", { exact: true }).click();
+  assert.equal(await cadre("Fillols"), "none");
+  await page.keyboard.press("Tab");
+  assert.equal(await cadre("Nohèdes"), "solid");
+});
+
 essai("sans commune choisie, le site montre la CC et les alertes", { communes: null, fichiers: { "cc-copie.xml": flux([{ id: "c1", titre: "Déchèterie" }]) } }, async (page) => {
   await page.getByRole("button", { name: "Voir les annonces" }).click();
   await attendreLecture(page);
